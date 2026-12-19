@@ -48,7 +48,12 @@ const owned=()=>yo?.owned||{};
 async function arrancar(){
   if(!CFG.url||!CFG.anonKey||!window.supabase){$('save').textContent='Falta configurar el servidor';puerta('config');return}
   sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});
-  const {data:{session}}=await sb.auth.getSession();
+  let {data:{session}}=await sb.auth.getSession();
+  if(session){
+    /* si la cuenta guardada en este navegador ya no existe en el servidor (por ejemplo, tras borrar los datos), se olvida */
+    const {data:ud,error:ue}=await sb.auth.getUser();
+    if(!ud?.user&&ue&&ue.status&&ue.status<500){await sb.auth.signOut({scope:'local'}).catch(()=>{});localStorage.clear();session=null}
+  }
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'){location.reload()}else if(ev==='SIGNED_IN'&&s&&s.user.id!==uid){entrar(s)}});
   if(session)entrar(session);else{ready=true;renderAll();puerta('login')}
 }
@@ -59,7 +64,7 @@ async function entrar(session){
     await Promise.all([cargarJugadores(),cargarCustom(),cargarDuelos(),cargarCambios()]);
     escuchar();ready=true;$('save').textContent='Partida guardada en tu cuenta';
     renderAll();if(!yo.alias)puerta('nombre');
-  }catch(e){console.error(e);$('save').textContent='No se ha podido conectar con el servidor';ready=true;renderAll()}
+  }catch(e){console.error(e);$('save').textContent='No se ha podido conectar con el servidor';ready=true;renderAll();puerta('error')}
 }
 async function refrescar(){
   yo=await rpc('mi_estado');desfase=yo.ahora_ms-Date.now();
@@ -85,6 +90,8 @@ const limpio=v=>String(v||'').replace(/\s+/g,' ').trim();
 function puerta(modo){
   const g=$('gate'),b=$('gatein');g.classList.add('on');document.body.style.overflow='hidden';
   if(modo==='config'){b.innerHTML=`<img src="img/EU-060.jpg" alt=""><h2 id="gt" style="margin-top:12px">GachaBirds</h2><p>Falta conectar la app con su servidor.</p><p class="small muted">Rellena la URL y la clave pública de Supabase (mira APP.md en el repositorio).</p>`;return}
+  if(modo==='error'){b.innerHTML=`<img src="img/EU-060.jpg" alt=""><h2 id="gt" style="margin-top:12px">No se ha podido cargar tu partida</h2><p class="muted">Puede que no haya conexión o que tu cuenta ya no exista. Prueba otra vez o entra de nuevo.</p><div class="row" style="justify-content:center"><button class="pri" id="reint">Reintentar</button><button id="relog">Entrar con otra cuenta</button></div>`;
+    $('reint').onclick=()=>location.reload();$('relog').onclick=async()=>{await sb.auth.signOut({scope:'local'}).catch(()=>{});localStorage.clear();location.reload()};return}
   if(modo==='login'){
     b.innerHTML=`<img src="img/EU-060.jpg" alt=""><h2 id="gt" style="margin-top:12px">GachaBirds</h2><p class="muted">Entra con tu cuenta para guardar tu pajarera y jugar contra los demás.</p>
 <form id="lf"><input id="em" type="email" autocomplete="email" placeholder="Tu correo" aria-label="Correo" required><input id="pw" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña" minlength="6" required>
