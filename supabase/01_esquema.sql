@@ -430,7 +430,7 @@ end $$;
 
 create or replace function public.responder_juego(tipo text, carta text) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare u uuid := _uid(); f date := _hoy(); m int := _min_ahora(); jc jsonb := _cfg()->'juegos'; ini int; fin int; j juegos_dia; ok boolean;
+declare u uuid := _uid(); f date := _hoy(); m int := _min_ahora(); jc jsonb := _cfg()->'juegos'; ini int; fin int; j juegos_dia; ok boolean; premio boolean;
 begin
   if tipo not in ('silueta', 'canto') then raise exception 'tipo_invalido'; end if;
   ini := split_part(jc->>'hora', ':', 1)::int * 60 + split_part(jc->>'hora', ':', 2)::int;
@@ -441,11 +441,13 @@ begin
     raise exception 'ya_respondido';
   end if;
   j := _generar_juego(f, tipo);
-  if not (carta = any (j.opciones)) then raise exception 'opcion_invalida'; end if;
+  if carta is null or not (carta = any (j.opciones)) then raise exception 'opcion_invalida'; end if;
   ok := carta = j.solucion;
   insert into respuestas (jugador, fecha, tipo, elegida, ok) values (u, f, tipo, carta, ok);
-  if ok then update perfiles set extras = extras + 1 where id = u; end if;
-  return jsonb_build_object('ok', ok, 'solucion', case when ok then j.solucion end);
+  -- un solo sobre de premio, y solo si aciertas los dos juegos del día
+  premio := ok and (select count(*) from respuestas r where r.jugador = u and r.fecha = f and r.ok) = 2;
+  if premio then update perfiles set extras = extras + 1 where id = u; end if;
+  return jsonb_build_object('ok', ok, 'premio', premio, 'solucion', case when ok then j.solucion end);
 end $$;
 
 -- ---------- duelos ----------

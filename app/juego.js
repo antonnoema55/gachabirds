@@ -133,7 +133,7 @@ function renderSobres(){
 <div class="panel"><div class="sob">${packHTML('abrirD','',s.portada,s.nombre,s.cartas+' cartas',ok,'Abrir sobre diario')}<div><h2>${esc(s.nombre)}</h2><p class="muted">${s.cartas} cartas, uno al día. Se recarga a las 00:00, hora española.</p>${oddsHTML(s.prob)}
 <p class="small muted">Probabilidad por carta. Cada carta suma puntos al top según lo difícil que es que salga: ${D.rarezas.map(r=>`${esc(r.nombre.toLowerCase())} ${PTS[r.id]}`).join(', ')}.</p>
 <p class="big">${!yo?'Cargando…':ok?(prueba?'Toca el sobre (modo prueba)':'¡Toca el sobre para abrirlo!'):'Ya lo has abierto hoy'}</p></div></div></div>
-<div class="panel"><div class="sob">${packHTML('abrirE','oro',e.portada,e.nombre,e.cartas+' carta',okE,'Abrir sobre de premio')}<div><h2>${esc(e.nombre)}</h2><p class="muted">${e.cartas} carta con más opciones de rareza. Se gana acertando un juego del día o ganando un duelo.</p>${oddsHTML(e.prob)}
+<div class="panel"><div class="sob">${packHTML('abrirE','oro',e.portada,e.nombre,e.cartas+' carta',okE,'Abrir sobre de premio')}<div><h2>${esc(e.nombre)}</h2><p class="muted">${e.cartas} carta con más opciones de rareza. Se gana acertando los dos juegos del día o ganando un duelo.</p>${oddsHTML(e.prob)}
 <p class="big">Tienes ${yo?.extras||0}</p></div></div></div>
 ${yo?.es_admin?`<div class="panel"><h2>Modo prueba</h2><p class="muted small">Solo lo ves tú, como administrador. Con el modo prueba abres sobres y juegas a los juegos del día cuando quieras, y no se guarda nada.</p><button id="prueba" aria-pressed="${prueba}">${prueba?'Modo prueba activado':'Activar modo prueba'}</button></div>`:''}
 </div>`;
@@ -201,7 +201,7 @@ function renderJuegos(){
   if(!juegos.t&&!juegos.error){$('t-juegos').innerHTML='<p>Cargando…</p>';cargarJuegos();return}
   if(juegos.error){$('t-juegos').innerHTML=`<div class="msg err">${esc(juegos.error)}</div>`;return}
   const g=juegos.silueta;
-  const head=`<p class="muted">Cada día a las <b>${hm(g.ini)}</b> (hora española) se abren los dos juegos durante ${g.fin-g.ini} minutos. Tienes un intento en cada uno. Si aciertas, ganas un sobre de premio de 1 carta con más opciones de rareza.</p>`;
+  const head=`<p class="muted">Cada día a las <b>${hm(g.ini)}</b> (hora española) se abren los dos juegos durante ${g.fin-g.ini} minutos. Tienes un intento en cada uno. Si aciertas los dos, ganas un sobre de premio de 1 carta con más opciones de rareza.</p>`;
   $('t-juegos').innerHTML=head+`<div class="panels">${Object.keys(TIPOS).map(t=>panelJuego(juegos[t])).join('')}</div>`;
   $('t-juegos').querySelectorAll('.opts button[data-c]').forEach(b=>b.onclick=()=>responder(b.dataset.t,b.dataset.c));
 }
@@ -214,13 +214,15 @@ function panelJuego(g){
     const btn=o=>{let cl='';if(sol&&o.id===sol.id&&(g.estado==='cerrado'||hecho?.ok))cl='ok';if(hecho&&hecho.elegida===o.id)cl=hecho.ok?'ok':'ko';
       return `<button data-t="${tipo}" ${ver?'disabled':`data-c="${esc(o.id)}"`} class="${cl}">${esc(o.nombre)}</button>`};
     let res='';
-    if(hecho)res=`<div class="msg${hecho.ok?'':' err'}">${hecho.ok?'¡Correcto! Has ganado un sobre de premio.':'No es esa.'+(g.estado==='cerrado'?'':' La solución se verá cuando cierre el juego, a las '+hm(g.fin)+'.')}</div>`;
+    if(hecho)res=`<div class="msg${hecho.ok?'':' err'}">${hecho.ok?'¡Correcto! '+premioTxt(tipo):'No es esa.'+(g.estado==='cerrado'?'':' La solución se verá cuando cierre el juego, a las '+hm(g.fin)+'.')}</div>`;
     else if(g.estado==='cerrado')res=`<div class="msg">El juego de hoy ya ha cerrado. Vuelve mañana a las ${hm(g.ini)}.</div>`;
     const cred=sol&&(hecho?.ok||g.estado==='cerrado')?`<p class="small muted">Era ${esc(sol.nombre)} (<i>${esc(sol.cientifico)}</i>).${tipo==='canto'?` Grabación: ${esc(sol.canto.autor)}, ${esc(sol.canto.licencia)}, xeno-canto ${esc(sol.canto.xc)}.`:' Silueta sacada de la foto de '+esc(sol.foto.autor)+'.'}</p>`:'';
     body=medio+`<div class="opts">${(g.opciones||[]).map(btn).join('')}</div>`+res+cred;
   }
   return `<div class="panel"><h2>${TIPOS[tipo].nombre}</h2>${body}</div>`;
 }
+function premioTxt(tipo){const o=juegos[tipo==='silueta'?'canto':'silueta']?.respuesta;
+  return !o?'Acierta también el otro juego para ganar el sobre de premio.':o.ok?'Has acertado los dos: ¡ganas un sobre de premio!':'Para el sobre había que acertar los dos.'}
 async function responder(tipo,id){
   if(prueba){const ok=id===juegos[tipo].solucion;const m=document.createElement('div');m.className='msg'+(ok?'':' err');m.textContent=(ok?'Correcto':'Incorrecto')+' (modo prueba, no se guarda)';$('t-juegos').prepend(m);setTimeout(()=>m.remove(),2500);return}
   $('t-juegos').querySelectorAll('.opts button').forEach(b=>b.disabled=true);
