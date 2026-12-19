@@ -129,7 +129,8 @@ create table if not exists public.duelos (
   actualizado timestamptz not null default now()
 );
 create index if not exists duelos_creado on public.duelos (creado desc);
-alter table public.duelos add column if not exists bot boolean not null default false;  -- true = contra el bot (b queda vacío)
+alter table public.duelos add column if not exists bot boolean not null default false;
+alter table public.duelos add column if not exists invitado uuid references public.perfiles (id) on delete cascade;  -- revancha: solo él puede aceptar  -- true = contra el bot (b queda vacío)
 
 -- Cartas elegidas en cada ronda. Nadie puede leerlas: así el rival no ve
 -- tu carta hasta que el servidor resuelve la ronda.
@@ -202,7 +203,7 @@ grant select on public.perfiles, public.personalizadas, public.coleccion, public
                 public.respuestas, public.cambios, public.tienda_compras to authenticated;
 -- Duelos: las manos (cartas_a, cartas_b) no se pueden leer; cada uno ve la suya con ver_duelo()
 revoke select on public.duelos from anon, authenticated;
-grant select (id, estado, a, b, bot, cats, rondas, ganador, cobrado_en, creado, actualizado) on public.duelos to authenticated;
+grant select (id, estado, a, b, bot, invitado, cats, rondas, ganador, cobrado_en, creado, actualizado) on public.duelos to authenticated;
 
 -- ---------------------------------------------------------------------
 -- Ayudas internas
@@ -588,13 +589,15 @@ language sql stable set search_path = public as $$
      and (select bool_and(_tiene_carta(u, x)) from unnest(mano) x)
 $$;
 
-create or replace function public.crear_duelo(mano text[]) returns uuid
+drop function if exists public.crear_duelo(text[]);
+create or replace function public.crear_duelo(mano text[], invitado uuid default null) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare u uuid := _uid(); nid uuid;
 begin
   if not _mano_valida(u, mano) then raise exception 'mano_invalida'; end if;
   if (select count(*) from duelos where a = u and estado = 'abierto') >= 3 then raise exception 'demasiados_duelos_abiertos'; end if;
-  insert into duelos (a, cartas_a) values (u, mano) returning id into nid;
+  if invitado = u then raise exception 'duelo_propio'; end if;
+  insert into duelos (a, cartas_a, invitado) values (u, mano, crear_duelo.invitado) returning id into nid;
   return nid;
 end $$;
 
@@ -605,6 +608,7 @@ begin
   select * into d from duelos where id = duelo for update;
   if not found or d.estado <> 'abierto' or d.b is not null then raise exception 'duelo_no_libre'; end if;
   if d.a = u then raise exception 'duelo_propio'; end if;
+  if d.invitado is not null and d.invitado <> u then raise exception 'duelo_no_libre'; end if;
   if not _mano_valida(u, mano) then raise exception 'mano_invalida'; end if;
   select array_agg(id) into cs from (
     -- una categoría por ronda y, si el juego tiene desempate, una más para la ronda de desempate
