@@ -177,3 +177,9 @@ Grabaciones de xeno-canto, recortadas a 15 segundos y normalizadas. Cada una man
 # Siluetas
 
 Las siluetas de `siluetas/` se han recortado a partir de las fotos de cada ave (mismos autores y licencias que las fotos).
+
+# Aves personalizadas
+
+| Ave | Foto | Licencia | Fuente |
+|---|---|---|---|
+| Malvasía cabeciblanca (`img/P-malvasia-cabeciblanca.jpg`) | Looby Loo Loo | CC BY 4.0 | https://www.inaturalist.org/photos/651632388 |
