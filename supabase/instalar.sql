@@ -208,7 +208,7 @@ grant select on public.perfiles, public.personalizadas, public.coleccion, public
                 public.respuestas, public.cambios, public.tienda_compras to authenticated;
 -- Duelos: las manos (cartas_a, cartas_b) no se pueden leer; cada uno ve la suya con ver_duelo()
 revoke select on public.duelos from anon, authenticated;
-grant select (id, estado, a, b, bot, invitado, cats, rondas, ganador, cobrado_en, creado, actualizado) on public.duelos to authenticated;
+grant select (id, estado, a, b, bot, invitado, premio, cats, rondas, ganador, cobrado_en, creado, actualizado) on public.duelos to authenticated;
 
 -- ---------------------------------------------------------------------
 -- Ayudas internas
@@ -666,6 +666,7 @@ begin
       update duelos set rondas = rs, estado = 'fin', actualizado = now(),
         ganador = case when wa > wb then d.a::text when wb > wa then coalesce(d.b::text, 'bot') else 'empate' end
        where id = d.id;
+      perform _repucoins_auto(d.id);
       return;
     end if;
   end if;
@@ -762,6 +763,24 @@ begin
   return nid;
 end $$;
 
+-- Si el ganador ya ha cobrado hoy sus premios de duelo, se le dan los repucoins al momento, sin elegir
+create or replace function public._repucoins_auto(did uuid) returns void
+language plpgsql volatile set search_path = public as $$
+declare d duelos; g uuid; n int; dc jsonb := _cfg()->'duelos';
+begin
+  select * into d from duelos where id = did;
+  if d.estado <> 'fin' or d.ganador is null or d.ganador in ('empate', 'bot') or d.cobrado_en is not null then return; end if;
+  if d.bot and coalesce(dc->>'bot_premio', 'ninguno') <> 'normal' then return; end if;
+  g := d.ganador::uuid;
+  perform 1 from perfiles where id = g for update;
+  select count(*) into n from duelos
+   where ganador = g::text and id <> did and cobrado_en is not null and premio is distinct from 'monedas'
+     and (cobrado_en at time zone _tz())::date = _hoy();
+  if n < coalesce((dc->>'premios_por_dia')::int, 5) then return; end if;  -- aún puede elegir premio
+  update perfiles set monedas = monedas + coalesce((dc->>'monedas_victoria')::int, 10) where id = g;
+  update duelos set cobrado_en = now(), premio = 'monedas' where id = did;
+end $$;
+
 -- Datos del duelo + si tú y tu rival ya habéis elegido carta en la ronda actual
 create or replace function public.ver_duelo(duelo uuid) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
@@ -798,7 +817,7 @@ begin
     end if;
   end if;
   select count(*) into n from duelos
-   where ganador = u::text and cobrado_en is not null and (cobrado_en at time zone _tz())::date = _hoy();
+   where ganador = u::text and cobrado_en is not null and premio is distinct from 'monedas' and (cobrado_en at time zone _tz())::date = _hoy();
   if n >= coalesce((dc->>'premios_por_dia')::int, 5) then
     -- agotados los premios del día: cada victoria da monedas
     if tipo <> 'monedas' then raise exception 'limite_premios'; end if;
@@ -813,7 +832,7 @@ end $$;
 create or replace function public.premios_hoy() returns int
 language sql stable security definer set search_path = public as $$
   select count(*)::int from duelos
-   where ganador = auth.uid()::text and cobrado_en is not null and (cobrado_en at time zone _tz())::date = _hoy()
+   where ganador = auth.uid()::text and cobrado_en is not null and premio is distinct from 'monedas' and (cobrado_en at time zone _tz())::date = _hoy()
 $$;
 
 -- ---------- cambios ----------
@@ -892,7 +911,7 @@ begin
               'mi_estado','poner_alias','lista_jugadores','abrir_sobre','juego_hoy','responder_juego','crear_duelo',
               'unirse_duelo','cancelar_duelo','jugar_carta','ver_duelo','cobrar_premio','premios_hoy','publicar_cambio',
               'aceptar_cambio','cancelar_cambio','top_semanal','crear_personalizada',
-              '_abrir_cartas','_precio','_generar_tienda','_bot_elige','crear_duelo_bot','guardar_equipo','renombrar_equipo','_equipos','tienda_hoy','comprar_carta','comprar_sobre','vender_carta')
+              '_abrir_cartas','_precio','_generar_tienda','_bot_elige','crear_duelo_bot','_repucoins_auto','guardar_equipo','renombrar_equipo','_equipos','tienda_hoy','comprar_carta','comprar_sobre','vender_carta')
   loop
     execute format('revoke all on function %s from public', f.sig);
     if exists (select 1 from pg_roles where rolname = 'anon') then execute format('revoke all on function %s from anon', f.sig); end if;
