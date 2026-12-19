@@ -183,3 +183,9 @@ Las siluetas de `siluetas/` se han recortado a partir de las fotos de cada ave (
 | Ave | Foto | Licencia | Fuente |
 |---|---|---|---|
 | Malvasía cabeciblanca (`img/P-malvasia-cabeciblanca.jpg`) | Looby Loo Loo | CC BY 4.0 | https://www.inaturalist.org/photos/651632388 |
+
+# Datos de las aves
+
+- **Longitud y huevos por puesta** (categorías de duelo): Storchová, L. & Hořák, D. (2018). *Life-history characteristics of European birds*. Global Ecology and Biogeography 27: 400–406. Valores medios tomados de *The Birds of the Western Palearctic*. Se ha usado la copia del paquete `traitdata` (github.com/RS-eco/traitdata).
+- **Paíño de Wilson** (no cría en Europa) y **tórtola europea** (puesta normal de 2): Myhrvold, N. P. et al. (2015). *An amniote life-history database to perform comparative analyses with birds, mammals, and reptiles*. Ecology 96: 3109.
+- En el **cuco común**, los huevos por puesta son los que pone cada hembra en una temporada, repartidos en nidos de otras aves.

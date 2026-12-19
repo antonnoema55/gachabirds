@@ -115,7 +115,7 @@ create table if not exists public.tienda_compras (
   primary key (jugador, fecha, carta)
 );
 
--- Duelos al mejor de 3
+-- Duelos al mejor de 5 (tantas rondas como aves por equipo)
 create table if not exists public.duelos (
   id         uuid primary key default gen_random_uuid(),
   estado     text not null default 'abierto' check (estado in ('abierto', 'jugando', 'fin', 'cancelado')),
@@ -587,10 +587,16 @@ begin
 end $$;
 
 -- ---------- duelos ----------
+-- Cada equipo tiene tantas aves como rondas tiene el duelo (5)
+create or replace function public._tam_mano() returns int
+language sql stable set search_path = public as $$
+  select coalesce((_cfg()->'duelos'->>'rondas')::int, 3)
+$$;
+
 create or replace function public._mano_valida(u uuid, mano text[]) returns boolean
 language sql stable set search_path = public as $$
-  select coalesce(array_length(mano, 1), 0) = 3
-     and (select count(distinct x) from unnest(mano) x) = 3
+  select coalesce(array_length(mano, 1), 0) = _tam_mano()
+     and (select count(distinct x) from unnest(mano) x) = _tam_mano()
      and (select bool_and(_tiene_carta(u, x)) from unnest(mano) x)
 $$;
 
@@ -608,10 +614,11 @@ end $$;
 
 create or replace function public.unirse_duelo(duelo uuid, mano text[]) returns void
 language plpgsql security definer set search_path = public as $$
-declare u uuid := _uid(); d duelos; cs text[]; n int := coalesce((_cfg()->'duelos'->>'rondas')::int, 3);
+declare u uuid := _uid(); d duelos; cs text[]; n int;
 begin
   select * into d from duelos where id = duelo for update;
   if not found or d.estado <> 'abierto' or d.b is not null then raise exception 'duelo_no_libre'; end if;
+  n := coalesce(array_length(d.cartas_a, 1), _tam_mano());
   if d.a = u then raise exception 'duelo_propio'; end if;
   if d.invitado is not null and d.invitado <> u then raise exception 'duelo_no_libre'; end if;
   if not _mano_valida(u, mano) then raise exception 'mano_invalida'; end if;
@@ -634,16 +641,17 @@ end $$;
 create or replace function public.jugar_carta(duelo uuid, carta text) returns void
 language plpgsql security definer set search_path = public as $$
 declare u uuid := _uid(); d duelos; lado text; mano text[]; r int; ca text; cb text; cat jsonb; va numeric; vb numeric; g int;
-        wa int; wb int; n int := coalesce((_cfg()->'duelos'->>'rondas')::int, 3); rs jsonb;
+        wa int; wb int; n int; rs jsonb; quedan int;
 begin
   select * into d from duelos where id = duelo for update;
   if not found or d.estado <> 'jugando' then raise exception 'duelo_no_activo'; end if;
+  n := coalesce(array_length(d.cartas_a, 1), _tam_mano());  -- rondas = aves por equipo (los duelos antiguos eran de 3)
   if u = d.a then lado := 'a'; mano := d.cartas_a;
   elsif u = d.b then lado := 'b'; mano := d.cartas_b;
   else raise exception 'no_eres_jugador'; end if;
   r := jsonb_array_length(d.rondas);
   if not (carta = any (mano)) then raise exception 'carta_no_en_mano'; end if;
-  -- en las rondas normales cada carta se usa una vez; en la de desempate vale cualquiera de las 3
+  -- en las rondas normales cada carta se usa una vez; en la de desempate vale cualquiera del equipo
   if r < n and exists (select 1 from jsonb_array_elements(d.rondas) e where e->>('c' || lado) = carta) then raise exception 'carta_usada'; end if;
   insert into duelo_jugadas (duelo, ronda, jugador, carta) values (duelo, r, u, carta) on conflict do nothing;
   if not found then raise exception 'ya_elegida'; end if;
@@ -659,8 +667,10 @@ begin
     g := case when va = vb then 0 when (cat->>'gana' = 'mayor') = (va > vb) then 1 else 2 end;
     rs := rs || jsonb_build_array(jsonb_build_object('cat', cat->>'id', 'ca', ca, 'cb', cb, 'va', va, 'vb', vb, 'g', g));
     select count(*) filter (where (e->>'g')::int = 1), count(*) filter (where (e->>'g')::int = 2) into wa, wb from jsonb_array_elements(rs) e;
-    if wa = 2 or wb = 2 or jsonb_array_length(rs) > n
-       or (jsonb_array_length(rs) = n and (wa <> wb or coalesce(array_length(d.cats, 1), 0) <= n)) then
+    quedan := n - jsonb_array_length(rs);
+    -- se acaba antes si uno ya no puede ser alcanzado (al mejor de n), o al llegar a n rondas sin empate, o tras el desempate
+    if (quedan > 0 and abs(wa - wb) > quedan) or jsonb_array_length(rs) > n
+       or (quedan = 0 and (wa <> wb or coalesce(array_length(d.cats, 1), 0) <= n)) then
       update duelos set rondas = rs, estado = 'fin', actualizado = now(),
         ganador = case when wa > wb then d.a::text when wb > wa then coalesce(d.b::text, 'bot') else 'empate' end
        where id = d.id;
@@ -671,7 +681,7 @@ begin
   update duelos set rondas = rs, actualizado = now() where id = d.id;
 end $$;
 
--- Equipos predeterminados para duelos: 3 huecos, cada uno {"nombre": "...", "cartas": [3 cartas]} o null
+-- Equipos predeterminados para duelos: 3 huecos, cada uno {"nombre": "...", "cartas": [5 cartas]} o null
 create or replace function public._equipos(u uuid) returns jsonb
 language plpgsql stable set search_path = public as $$
 declare e jsonb; res jsonb := '[]'; x jsonb;
@@ -725,7 +735,7 @@ end $$;
 -- saca la carta que mejor queda en ella y, si aún quedan rondas, guarda las que valen para muchas categorías.
 create or replace function public._bot_elige(d public.duelos, r int) returns text
 language plpgsql volatile set search_path = public as $$
-declare n int := coalesce((_cfg()->'duelos'->>'rondas')::int, 3); cats jsonb := _cfg()->'duelos'->'categorias';
+declare n int := coalesce(array_length(d.cartas_b, 1), _tam_mano()); cats jsonb := _cfg()->'duelos'->'categorias';
         cact text := d.cats[r + 1]; libres text[]; res text; guardar boolean;
 begin
   if r < n then
@@ -747,13 +757,13 @@ begin
   return res;
 end $$;
 
--- Duelo contra el bot: el bot coge 3 aves cualesquiera del juego
+-- Duelo contra el bot: el bot coge tantas aves cualesquiera del juego como lleva el jugador (5)
 create or replace function public.crear_duelo_bot(mano text[]) returns uuid
 language plpgsql security definer set search_path = public as $$
-declare u uuid := _uid(); nid uuid; mb text[]; cs text[]; n int := coalesce((_cfg()->'duelos'->>'rondas')::int, 3);
+declare u uuid := _uid(); nid uuid; mb text[]; cs text[]; n int := _tam_mano();
 begin
   if not _mano_valida(u, mano) then raise exception 'mano_invalida'; end if;
-  select array_agg(id) into mb from (select id from cartas order by random() limit 3) z;
+  select array_agg(id) into mb from (select id from cartas order by random() limit n) z;
   select array_agg(id) into cs from (
     select e->>'id' as id from jsonb_array_elements(_cfg()->'duelos'->'categorias') e order by random()
      limit n + case when coalesce((_cfg()->'duelos'->>'desempate')::boolean, false) then 1 else 0 end) z;
@@ -905,7 +915,7 @@ begin
   for f in select p.oid::regprocedure as sig, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and p.proname in (
               '_cfg','_tz','_hoy','_min_ahora','_semana','_azar','_puntos_rareza','_puntos_carta','_sumar','_tirar',
-              '_parecido','_generar_juego','_uid','_es_admin','_tiene_carta','_valor','_nuevo_perfil','_mano_valida',
+              '_parecido','_generar_juego','_uid','_es_admin','_tiene_carta','_valor','_nuevo_perfil','_mano_valida','_tam_mano',
               'mi_estado','poner_alias','lista_jugadores','abrir_sobre','juego_hoy','responder_juego','crear_duelo',
               'unirse_duelo','cancelar_duelo','jugar_carta','ver_duelo','cobrar_premio','premios_hoy','publicar_cambio',
               'aceptar_cambio','cancelar_cambio','top_semanal','crear_personalizada',
