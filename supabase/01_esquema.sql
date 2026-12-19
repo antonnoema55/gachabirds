@@ -604,7 +604,9 @@ begin
   if d.a = u then raise exception 'duelo_propio'; end if;
   if not _mano_valida(u, mano) then raise exception 'mano_invalida'; end if;
   select array_agg(id) into cs from (
-    select e->>'id' as id from jsonb_array_elements(_cfg()->'duelos'->'categorias') e order by random() limit n) z;
+    -- una categoría por ronda y, si el juego tiene desempate, una más para la ronda de desempate
+    select e->>'id' as id from jsonb_array_elements(_cfg()->'duelos'->'categorias') e order by random()
+     limit n + case when coalesce((_cfg()->'duelos'->>'desempate')::boolean, false) then 1 else 0 end) z;
   update duelos set b = u, cartas_b = mano, cats = cs, estado = 'jugando', actualizado = now() where id = duelo;
 end $$;
 
@@ -629,7 +631,8 @@ begin
   else raise exception 'no_eres_jugador'; end if;
   r := jsonb_array_length(d.rondas);
   if not (carta = any (mano)) then raise exception 'carta_no_en_mano'; end if;
-  if exists (select 1 from jsonb_array_elements(d.rondas) e where e->>('c' || lado) = carta) then raise exception 'carta_usada'; end if;
+  -- en las rondas normales cada carta se usa una vez; en la de desempate vale cualquiera de las 3
+  if r < n and exists (select 1 from jsonb_array_elements(d.rondas) e where e->>('c' || lado) = carta) then raise exception 'carta_usada'; end if;
   insert into duelo_jugadas (duelo, ronda, jugador, carta) values (duelo, r, u, carta) on conflict do nothing;
   if not found then raise exception 'ya_elegida'; end if;
 
@@ -643,7 +646,8 @@ begin
     g := case when va = vb then 0 when (cat->>'gana' = 'mayor') = (va > vb) then 1 else 2 end;
     rs := rs || jsonb_build_array(jsonb_build_object('cat', cat->>'id', 'ca', ca, 'cb', cb, 'va', va, 'vb', vb, 'g', g));
     select count(*) filter (where (e->>'g')::int = 1), count(*) filter (where (e->>'g')::int = 2) into wa, wb from jsonb_array_elements(rs) e;
-    if wa = 2 or wb = 2 or jsonb_array_length(rs) >= n then
+    if wa = 2 or wb = 2 or jsonb_array_length(rs) > n
+       or (jsonb_array_length(rs) = n and (wa <> wb or coalesce(array_length(d.cats, 1), 0) <= n)) then
       update duelos set rondas = rs, estado = 'fin', actualizado = now(),
         ganador = case when wa > wb then d.a::text when wb > wa then d.b::text else 'empate' end
        where id = d.id;

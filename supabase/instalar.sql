@@ -606,7 +606,9 @@ begin
   if d.a = u then raise exception 'duelo_propio'; end if;
   if not _mano_valida(u, mano) then raise exception 'mano_invalida'; end if;
   select array_agg(id) into cs from (
-    select e->>'id' as id from jsonb_array_elements(_cfg()->'duelos'->'categorias') e order by random() limit n) z;
+    -- una categoría por ronda y, si el juego tiene desempate, una más para la ronda de desempate
+    select e->>'id' as id from jsonb_array_elements(_cfg()->'duelos'->'categorias') e order by random()
+     limit n + case when coalesce((_cfg()->'duelos'->>'desempate')::boolean, false) then 1 else 0 end) z;
   update duelos set b = u, cartas_b = mano, cats = cs, estado = 'jugando', actualizado = now() where id = duelo;
 end $$;
 
@@ -631,7 +633,8 @@ begin
   else raise exception 'no_eres_jugador'; end if;
   r := jsonb_array_length(d.rondas);
   if not (carta = any (mano)) then raise exception 'carta_no_en_mano'; end if;
-  if exists (select 1 from jsonb_array_elements(d.rondas) e where e->>('c' || lado) = carta) then raise exception 'carta_usada'; end if;
+  -- en las rondas normales cada carta se usa una vez; en la de desempate vale cualquiera de las 3
+  if r < n and exists (select 1 from jsonb_array_elements(d.rondas) e where e->>('c' || lado) = carta) then raise exception 'carta_usada'; end if;
   insert into duelo_jugadas (duelo, ronda, jugador, carta) values (duelo, r, u, carta) on conflict do nothing;
   if not found then raise exception 'ya_elegida'; end if;
 
@@ -645,7 +648,8 @@ begin
     g := case when va = vb then 0 when (cat->>'gana' = 'mayor') = (va > vb) then 1 else 2 end;
     rs := rs || jsonb_build_array(jsonb_build_object('cat', cat->>'id', 'ca', ca, 'cb', cb, 'va', va, 'vb', vb, 'g', g));
     select count(*) filter (where (e->>'g')::int = 1), count(*) filter (where (e->>'g')::int = 2) into wa, wb from jsonb_array_elements(rs) e;
-    if wa = 2 or wb = 2 or jsonb_array_length(rs) >= n then
+    if wa = 2 or wb = 2 or jsonb_array_length(rs) > n
+       or (jsonb_array_length(rs) = n and (wa <> wb or coalesce(array_length(d.cats, 1), 0) <= n)) then
       update duelos set rondas = rs, estado = 'fin', actualizado = now(),
         ganador = case when wa > wb then d.a::text when wb > wa then d.b::text else 'empate' end
        where id = d.id;
@@ -801,7 +805,7 @@ end $$;
 -- Se puede pegar en Supabase tantas veces como haga falta: actualiza lo que ya existe.
 
 insert into public.config (id, juego, rarezas, expansiones)
-values (1, '{"zona_horaria":"Europe/Madrid","sobre":{"nombre":"Sobre diario","cartas":5,"prob":{"comun":62,"rareza":26,"historica":9,"nacheira":3},"portada":"img/EU-049.jpg","precio":100},"sobre_extra":{"nombre":"Sobre de premio","cartas":1,"prob":{"comun":62,"rareza":26,"historica":9,"nacheira":3},"portada":"img/EU-008.jpg","precio":20},"juegos":{"hora":"18:00","duracion_min":60,"opciones":6},"duelos":{"puntos_victoria":2,"premios_por_dia":5,"rondas":3,"categorias":[{"id":"envergadura","nombre":"Envergadura superior","campo":"envergadura_cm","unidad":"cm","gana":"mayor"},{"id":"envergadura_inf","nombre":"Envergadura inferior","campo":"envergadura_cm","unidad":"cm","gana":"menor"},{"id":"peso","nombre":"Peso","campo":"peso_g","unidad":"g","gana":"mayor"},{"id":"citas","nombre":"Citas en eBird","campo":"citas_ebird_europa","unidad":"citas","gana":"mayor"},{"id":"esquiva","nombre":"La más esquiva","campo":"citas_ebird_europa","unidad":"citas","gana":"menor"}],"monedas_victoria":10},"nombre":"GachaBirds","tienda":{"cartas":3,"sin_rarezas":["nacheira"],"precios":{"comun":10,"rareza":25,"historica":60,"nacheira":150},"venta":0.5},"puntos":{"comun":1,"rareza":2,"historica":4,"nacheira":7}}'::jsonb, '[{"id":"comun","nombre":"Común","color":"#8fa37a"},{"id":"rareza","nombre":"Rareza","color":"#3d8bff"},{"id":"historica","nombre":"Histórica","color":"#c0782e"},{"id":"nacheira","nombre":"Nacheira","color":"#e8c547"}]'::jsonb, '[{"id":"europa","nombre":"Aves de Europa","juego":"GachaBirds"}]'::jsonb)
+values (1, '{"zona_horaria":"Europe/Madrid","sobre":{"nombre":"Sobre diario","cartas":5,"prob":{"comun":62,"rareza":26,"historica":9,"nacheira":3},"portada":"img/EU-049.jpg","precio":100},"sobre_extra":{"nombre":"Sobre de premio","cartas":1,"prob":{"comun":62,"rareza":26,"historica":9,"nacheira":3},"portada":"img/EU-008.jpg","precio":20},"juegos":{"hora":"18:00","duracion_min":60,"opciones":6},"duelos":{"puntos_victoria":2,"premios_por_dia":5,"rondas":3,"categorias":[{"id":"envergadura","nombre":"Envergadura superior","campo":"envergadura_cm","unidad":"cm","gana":"mayor"},{"id":"envergadura_inf","nombre":"Envergadura inferior","campo":"envergadura_cm","unidad":"cm","gana":"menor"},{"id":"peso","nombre":"Peso superior","campo":"peso_g","unidad":"g","gana":"mayor"},{"id":"peso_inf","nombre":"Peso inferior","campo":"peso_g","unidad":"g","gana":"menor"},{"id":"citas","nombre":"Citas en eBird","campo":"citas_ebird_europa","unidad":"citas","gana":"mayor"},{"id":"esquiva","nombre":"La más esquiva","campo":"citas_ebird_europa","unidad":"citas","gana":"menor"}],"monedas_victoria":10,"desempate":true},"nombre":"GachaBirds","tienda":{"cartas":3,"sin_rarezas":["nacheira"],"precios":{"comun":10,"rareza":25,"historica":60,"nacheira":150},"venta":0.5},"puntos":{"comun":1,"rareza":2,"historica":4,"nacheira":7}}'::jsonb, '[{"id":"comun","nombre":"Común","color":"#8fa37a"},{"id":"rareza","nombre":"Rareza","color":"#3d8bff"},{"id":"historica","nombre":"Histórica","color":"#c0782e"},{"id":"nacheira","nombre":"Nacheira","color":"#e8c547"}]'::jsonb, '[{"id":"europa","nombre":"Aves de Europa","juego":"GachaBirds"}]'::jsonb)
 on conflict (id) do update set juego = excluded.juego, rarezas = excluded.rarezas, expansiones = excluded.expansiones;
 
 insert into public.cartas (id, set, rareza, nombre, en_sobres, datos) values

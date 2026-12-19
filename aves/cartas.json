@@ -3540,10 +3540,17 @@
     },
     {
      "id": "peso",
-     "nombre": "Peso",
+     "nombre": "Peso superior",
      "campo": "peso_g",
      "unidad": "g",
      "gana": "mayor"
+    },
+    {
+     "id": "peso_inf",
+     "nombre": "Peso inferior",
+     "campo": "peso_g",
+     "unidad": "g",
+     "gana": "menor"
     },
     {
      "id": "citas",
@@ -3560,7 +3567,8 @@
      "gana": "menor"
     }
    ],
-   "monedas_victoria": 10
+   "monedas_victoria": 10,
+   "desempate": true
   },
   "nombre": "GachaBirds",
   "tienda": {

@@ -249,7 +249,7 @@ async function renderDuelos(){
   if(!yo){el.innerHTML='<p>Cargando…</p>';return}
   if(duActual)return renderDuelo();
   const abiertos=duelos.filter(d=>d.estado==='abierto'&&d.a!==uid),mios=duelos.filter(d=>(d.a===uid||d.b===uid)&&d.estado!=='cancelado').slice(0,12);
-  el.innerHTML=`<p class="muted">Elige 3 de tus cartas. Se juega al mejor de 3 rondas: en cada ronda sale al azar una de las 5 categorías (${CATS().map(c=>esc(c.nombre.toLowerCase())).join(', ')}) y los dos elegís a la vez, sin ver la del otro, qué carta sacar. Cada carta se usa una vez. Quien gane elige ${J.duelos.puntos_victoria} puntos o un sobre de 1 carta. Cuando ya has cobrado los ${J.duelos.premios_por_dia} premios del día, cada victoria te da ${J.duelos.monedas_victoria} repucoins. Premios de duelo hoy: ${premiosHoy} de ${J.duelos.premios_por_dia}.</p>
+  el.innerHTML=`<p class="muted">Elige 3 de tus cartas. Se juega al mejor de 3 rondas: en cada ronda sale al azar una de las ${CATS().length} categorías (${CATS().map(c=>esc(c.nombre.toLowerCase())).join(', ')}) y los dos elegís a la vez, sin ver la del otro, qué carta sacar. Cada carta se usa una vez. Si al final hay empate, se juega una ronda de desempate con otra categoría y podéis sacar cualquiera de vuestras 3 cartas. Quien gane elige ${J.duelos.puntos_victoria} puntos o un sobre de 1 carta. Cuando ya has cobrado los ${J.duelos.premios_por_dia} premios del día, cada victoria te da ${J.duelos.monedas_victoria} repucoins. Premios de duelo hoy: ${premiosHoy} de ${J.duelos.premios_por_dia}.</p>
 <div class="panels"><div class="panel"><h2>Crear un duelo</h2>${misCartas().length<3?'<p>Necesitas al menos 3 cartas. Abre tu sobre diario.</p>':`<p class="small muted">Elige 3 cartas (${selec.length}/3).</p><div class="pick" id="pk"></div><div class="row" style="margin-top:10px"><button class="pri" id="crear" ${selec.length===3?'':'disabled'}>Crear duelo</button></div>`}</div>
 <div class="panel"><h2>Duelos abiertos</h2>${abiertos.length?`<table>${abiertos.map(d=>`<tr><td>${esc(nombre(d.a))}</td><td class="n"><button data-unir="${esc(d.id)}" ${selec.length===3?'':'disabled'}>Aceptar</button></td></tr>`).join('')}</table><p class="small muted">Para aceptar, elige antes tus 3 cartas a la izquierda.</p>`:'<p class="muted">No hay ninguno. Crea uno y espera a que alguien lo acepte.</p>'}
 <h2 style="margin-top:18px">Tus duelos</h2>${mios.length?`<table>${mios.map(d=>`<tr><td>${d.b?esc(nombre(d.a===uid?d.b:d.a)):'Esperando rival'}</td><td>${d.estado==='fin'?(d.ganador===uid?'Ganado':d.ganador==='empate'?'Empate':'Perdido'):d.estado==='jugando'?'En juego':'Abierto'}</td><td class="n"><button data-ver="${esc(d.id)}">${d.estado==='abierto'?'Ver':'Abrir'}</button></td></tr>`).join('')}</table>`:'<p class="muted">Aún no has jugado ninguno.</p>'}</div></div>`;
@@ -291,17 +291,17 @@ function renderDuelo(){
   const volver=()=>{cerrarDuelo();cargarDuelos().then(renderDuelos)};
   if(d.estado==='abierto'||d.estado==='cancelado'){el.innerHTML=`<div class="panel"><h2>${d.estado==='cancelado'?'Duelo cancelado':'Esperando rival'}</h2><p class="muted">${d.estado==='cancelado'?'Este duelo se canceló.':'Tu duelo está abierto. Cuando alguien lo acepte, empezará aquí.'}</p><div class="hand">${(d.mi_mano||[]).map(i=>C(i)?cardHTML(C(i)):'').join('')}</div><div class="row" style="margin-top:12px">${back}${yoL==='a'&&d.estado==='abierto'?'<button id="canc">Cancelar duelo</button>':''}</div></div>`;
     $('vol').onclick=volver;if($('canc'))$('canc').onclick=async()=>{try{await rpc('cancelar_duelo',{duelo:duActual})}catch(e){}volver()};return}
-  const R=rondasDe(d),fin=d.estado==='fin',mine=d.mi_mano||[],suyas=R.rs.map(x=>yoL==='b'?x.ca:x.cb);
-  const yoIdx=yoL==='b'?2:1,usadas=R.rs.map(x=>yoL==='b'?x.cb:x.ca),r=R.rs.length;
-  const marc=`<div class="rounds">${R.rs.map((x,i)=>`<span class="${x.g===0?'':x.g===yoIdx?'w':'l'}">Ronda ${i+1}: ${esc(x.cat.nombre)} · ${x.g===0?'empate':x.g===yoIdx?'ganada':'perdida'}</span>`).join('')}</div>`;
+  const R=rondasDe(d),fin=d.estado==='fin',mine=d.mi_mano||[],suyas=[...new Set(R.rs.slice(0,J.duelos.rondas).map(x=>yoL==='b'?x.ca:x.cb))];
+  const N=J.duelos.rondas,yoIdx=yoL==='b'?2:1,r=R.rs.length,desemp=r>=N,usadas=desemp?[]:R.rs.map(x=>yoL==='b'?x.cb:x.ca);
+  const marc=`<div class="rounds">${R.rs.map((x,i)=>`<span class="${x.g===0?'':x.g===yoIdx?'w':'l'}">${i>=J.duelos.rondas?'Desempate':'Ronda '+(i+1)}: ${esc(x.cat.nombre)} · ${x.g===0?'empate':x.g===yoIdx?'ganada':'perdida'}</span>`).join('')}</div>`;
   let cuerpo='';
   if(fin){const g=d.ganador;cuerpo=`<p class="big">${!yoL?'Duelo terminado':g===uid?'¡Has ganado el duelo!':g==='empate'?'Empate':'Has perdido el duelo'}</p>`+premioHTML(d)}
   else{
     const cat=catDe(d.cats[r]);
-    cuerpo=`<p>Ronda ${r+1} de ${J.duelos.rondas}. Categoría: <span class="cat">${esc(cat.nombre)}</span> <span class="muted small">(gana ${cat.gana==='mayor'?'el valor más alto':'el valor más bajo'})</span></p>`;
+    cuerpo=`<p>${desemp?'<b>Ronda de desempate.</b>':`Ronda ${r+1} de ${N}.`} Categoría: <span class="cat">${esc(cat.nombre)}</span> <span class="muted small">(gana ${cat.gana==='mayor'?'el valor más alto':'el valor más bajo'})</span></p>`;
     if(!yoL)cuerpo+='<p class="muted">Estás viendo un duelo de otros jugadores.</p>';
     else if(d.mi_eleccion)cuerpo+=`<p class="muted">Has elegido ${esc(C(d.mi_eleccion)?.nombre)}. Esperando a que tu rival elija…</p>`;
-    else cuerpo+=`<p>Elige qué carta sacas en esta ronda:${d.rival_eligio?' <b>(tu rival ya ha elegido)</b>':''}</p>`;
+    else cuerpo+=`<p>Elige qué carta sacas en esta ronda${desemp?' (puedes usar cualquiera de tus 3 cartas)':''}:${d.rival_eligio?' <b>(tu rival ya ha elegido)</b>':''}</p>`;
   }
   const hand=`<h3 style="margin:16px 0 0">Tus cartas</h3><div class="hand" id="hand">${mine.map(i=>`<div data-j="${esc(i)}" class="${usadas.includes(i)||d.mi_eleccion===i?'used':''}">${C(i)?cardHTML(C(i)):''}</div>`).join('')}</div>
 <h3 style="margin:16px 0 0">Cartas de ${esc(nombre(otro))}</h3><p class="small muted" style="margin:2px 0 0">Solo ves las que ya ha jugado.</p><div class="hand">${suyas.map(i=>`<div class="used">${C(i)?cardHTML(C(i)):''}</div>`).join('')}${Array.from({length:Math.max(0,3-suyas.length)},()=>'<div><div class="dorso" aria-label="Carta oculta">Gacha<br>Birds</div></div>').join('')}</div>`;
