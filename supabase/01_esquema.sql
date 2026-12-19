@@ -128,6 +128,7 @@ create table if not exists public.duelos (
   actualizado timestamptz not null default now()
 );
 create index if not exists duelos_creado on public.duelos (creado desc);
+alter table public.duelos add column if not exists bot boolean not null default false;  -- true = contra el bot (b queda vacío)
 
 -- Cartas elegidas en cada ronda. Nadie puede leerlas: así el rival no ve
 -- tu carta hasta que el servidor resuelve la ronda.
@@ -200,7 +201,7 @@ grant select on public.perfiles, public.personalizadas, public.coleccion, public
                 public.respuestas, public.cambios, public.tienda_compras to authenticated;
 -- Duelos: las manos (cartas_a, cartas_b) no se pueden leer; cada uno ve la suya con ver_duelo()
 revoke select on public.duelos from anon, authenticated;
-grant select (id, estado, a, b, cats, rondas, ganador, cobrado_en, creado, actualizado) on public.duelos to authenticated;
+grant select (id, estado, a, b, bot, cats, rondas, ganador, cobrado_en, creado, actualizado) on public.duelos to authenticated;
 
 -- ---------------------------------------------------------------------
 -- Ayudas internas
@@ -637,7 +638,8 @@ begin
   if not found then raise exception 'ya_elegida'; end if;
 
   select j.carta into ca from duelo_jugadas j where j.duelo = d.id and j.ronda = r and j.jugador = d.a;
-  select j.carta into cb from duelo_jugadas j where j.duelo = d.id and j.ronda = r and j.jugador = d.b;
+  if d.bot then cb := _bot_elige(d, r);  -- el bot elige sin saber qué has sacado tú
+  else select j.carta into cb from duelo_jugadas j where j.duelo = d.id and j.ronda = r and j.jugador = d.b; end if;
   rs := d.rondas;
   if ca is not null and cb is not null then
     select e into cat from jsonb_array_elements(_cfg()->'duelos'->'categorias') e where e->>'id' = d.cats[r + 1];
@@ -649,12 +651,53 @@ begin
     if wa = 2 or wb = 2 or jsonb_array_length(rs) > n
        or (jsonb_array_length(rs) = n and (wa <> wb or coalesce(array_length(d.cats, 1), 0) <= n)) then
       update duelos set rondas = rs, estado = 'fin', actualizado = now(),
-        ganador = case when wa > wb then d.a::text when wb > wa then d.b::text else 'empate' end
+        ganador = case when wa > wb then d.a::text when wb > wa then coalesce(d.b::text, 'bot') else 'empate' end
        where id = d.id;
       return;
     end if;
   end if;
   update duelos set rondas = rs, actualizado = now() where id = d.id;
+end $$;
+
+-- ---------- bot ----------
+-- Elige la carta del bot para la ronda r. Solo mira la categoría de esta ronda (como un jugador):
+-- saca la carta que mejor queda en ella y, si aún quedan rondas, guarda las que valen para muchas categorías.
+create or replace function public._bot_elige(d public.duelos, r int) returns text
+language plpgsql volatile set search_path = public as $$
+declare n int := coalesce((_cfg()->'duelos'->>'rondas')::int, 3); cats jsonb := _cfg()->'duelos'->'categorias';
+        cact text := d.cats[r + 1]; libres text[]; res text; guardar boolean;
+begin
+  if r < n then
+    select array_agg(x) into libres from unnest(d.cartas_b) x
+     where not exists (select 1 from jsonb_array_elements(d.rondas) e where e->>'cb' = x);
+  else
+    libres := d.cartas_b;  -- desempate: vale cualquiera
+  end if;
+  guardar := r < n - 1 and array_length(libres, 1) > 1;
+  with cs as (select e->>'id' as cid, e->>'campo' as campo, e->>'gana' as gana from jsonb_array_elements(cats) e),
+       pr as (select cs.cid, x.id as carta,
+                     percent_rank() over (partition by cs.cid order by case when cs.gana = 'mayor' then _valor(x.id, cs.campo) else -_valor(x.id, cs.campo) end) as p
+                from cs cross join cartas x)
+  select l into res from unnest(libres) l
+   order by (select p from pr where pr.cid = cact and pr.carta = l)
+          - case when guardar then 0.5 * (select avg(p) from pr where pr.carta = l and pr.cid <> cact) else 0 end
+          + random() * 0.08 desc
+   limit 1;
+  return res;
+end $$;
+
+-- Duelo contra el bot: el bot coge 3 aves cualesquiera del juego
+create or replace function public.crear_duelo_bot(mano text[]) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); nid uuid; mb text[]; cs text[]; n int := coalesce((_cfg()->'duelos'->>'rondas')::int, 3);
+begin
+  if not _mano_valida(u, mano) then raise exception 'mano_invalida'; end if;
+  select array_agg(id) into mb from (select id from cartas order by random() limit 3) z;
+  select array_agg(id) into cs from (
+    select e->>'id' as id from jsonb_array_elements(_cfg()->'duelos'->'categorias') e order by random()
+     limit n + case when coalesce((_cfg()->'duelos'->>'desempate')::boolean, false) then 1 else 0 end) z;
+  insert into duelos (a, cartas_a, bot, cartas_b, cats, estado) values (u, mano, true, mb, cs, 'jugando') returning id into nid;
+  return nid;
 end $$;
 
 -- Datos del duelo + si tú y tu rival ya habéis elegido carta en la ronda actual
@@ -682,6 +725,16 @@ begin
   select * into d from duelos where id = duelo for update;
   if not found or d.estado <> 'fin' or d.ganador is distinct from u::text then raise exception 'no_has_ganado'; end if;
   if d.cobrado_en is not null then raise exception 'ya_cobrado'; end if;
+  if d.bot then
+    -- premio contra el bot según cartas.json → duelos.bot_premio: 'ninguno', 'repucoins' o 'normal'
+    if coalesce(dc->>'bot_premio', 'ninguno') = 'ninguno' then raise exception 'sin_premio_bot'; end if;
+    if dc->>'bot_premio' = 'repucoins' then
+      if tipo <> 'monedas' then raise exception 'tipo_invalido'; end if;
+      update perfiles set monedas = monedas + coalesce((dc->>'bot_repucoins')::int, 5) where id = u;
+      update duelos set cobrado_en = now() where id = d.id;
+      return;
+    end if;
+  end if;
   select count(*) into n from duelos
    where ganador = u::text and cobrado_en is not null and (cobrado_en at time zone _tz())::date = _hoy();
   if n >= coalesce((dc->>'premios_por_dia')::int, 5) then
@@ -777,7 +830,7 @@ begin
               'mi_estado','poner_alias','lista_jugadores','abrir_sobre','juego_hoy','responder_juego','crear_duelo',
               'unirse_duelo','cancelar_duelo','jugar_carta','ver_duelo','cobrar_premio','premios_hoy','publicar_cambio',
               'aceptar_cambio','cancelar_cambio','top_semanal','crear_personalizada',
-              '_abrir_cartas','_precio','_generar_tienda','tienda_hoy','comprar_carta','comprar_sobre','vender_carta')
+              '_abrir_cartas','_precio','_generar_tienda','_bot_elige','crear_duelo_bot','tienda_hoy','comprar_carta','comprar_sobre','vender_carta')
   loop
     execute format('revoke all on function %s from public', f.sig);
     if exists (select 1 from pg_roles where rolname = 'anon') then execute format('revoke all on function %s from anon', f.sig); end if;

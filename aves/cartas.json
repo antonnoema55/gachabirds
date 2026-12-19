@@ -3568,7 +3568,8 @@
     }
    ],
    "monedas_victoria": 10,
-   "desempate": true
+   "desempate": true,
+   "bot_premio": "normal"
   },
   "nombre": "GachaBirds",
   "tienda": {
