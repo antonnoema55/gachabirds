@@ -165,8 +165,8 @@ background-image:radial-gradient(ellipse 34% 40% at 50% 48%,#9fdbd6 0 98%,transp
 .mon{color:#a8780a;font-weight:800;white-space:nowrap}.pri .mon{color:#fff}.rc{width:1.15em;height:1.15em;vertical-align:-.22em;margin-right:3px}
 .tcard .row{justify-content:center;margin-top:8px}.tcard .precio{text-align:center;font-weight:800;margin:6px 0 0}
 .tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:16px;margin-top:10px}
-.equipos{display:grid;gap:6px;margin:4px 0 12px}.eq{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px 10px}.eq.act{border-color:var(--robin);background:#fff4ea}.eq .row{gap:6px;flex-wrap:wrap}.eq button{font-size:13px;padding:4px 10px;min-height:0}
-@media (max-width:640px){.eq{grid-template-columns:1fr}}
+.equipos{display:grid;gap:6px;margin:4px 0 12px}.eq{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px 10px}.eq.act{border-color:var(--robin);background:#fff4ea}.eq .row{gap:6px;flex-wrap:wrap;grid-row:1;grid-column:2;justify-content:flex-end}.eq>.small{grid-column:1/-1;grid-row:2}.eqn{font:800 15px "Nunito Sans",sans-serif;border:1px dashed transparent;background:transparent;padding:2px 6px;min-height:0;width:9.5em;border-radius:8px}.eqn:hover,.eqn:focus{border-color:var(--line);background:#fff}.eq button{font-size:13px;padding:4px 10px;min-height:0}
+@media (max-width:640px){.eq{grid-template-columns:1fr}.eq .row{grid-row:3;grid-column:1;justify-content:flex-start}}
 </style>
 </head>
 <body>

@@ -364,7 +364,7 @@ begin
     'es_admin', p.es_admin,
     'extras', p.extras,
     'monedas', p.monedas,
-    'equipos', p.equipos,
+    'equipos', _equipos(u),
     'diario_abierto', p.ultimo_diario = f,
     'owned', coalesce((select jsonb_object_agg(carta, cantidad) from coleccion where jugador = u and cantidad > 0), '{}'),
     'puntos_semana', coalesce((select puntos from puntos where jugador = u and semana = _semana(f)), 0),
@@ -661,16 +661,51 @@ begin
   update duelos set rondas = rs, actualizado = now() where id = d.id;
 end $$;
 
--- Guarda (o borra, con mano vacía) uno de los 3 equipos predeterminados para duelos
-create or replace function public.guardar_equipo(hueco int, mano text[]) returns jsonb
+-- Equipos predeterminados para duelos: 3 huecos, cada uno {"nombre": "...", "cartas": [3 cartas]} o null
+create or replace function public._equipos(u uuid) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare e jsonb; res jsonb := '[]'; x jsonb;
+begin
+  select coalesce(equipos, '[]') into e from perfiles where id = u;
+  for i in 0 .. 2 loop
+    x := e->i;
+    if x is null or jsonb_typeof(x) = 'null' then res := res || 'null'::jsonb;
+    elsif jsonb_typeof(x) = 'array' then res := res || jsonb_build_array(jsonb_build_object('nombre', 'Equipo ' || (i + 1), 'cartas', x));  -- formato antiguo
+    else res := res || jsonb_build_array(x); end if;
+  end loop;
+  return res;
+end $$;
+
+-- Guarda las cartas de un equipo (o lo borra, con mano vacía). El nombre es opcional.
+drop function if exists public.guardar_equipo(int, text[]);
+create or replace function public.guardar_equipo(hueco int, mano text[], nombre text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare u uuid := _uid(); e jsonb;
+declare u uuid := _uid(); e jsonb; n text;
 begin
   if hueco not between 1 and 3 then raise exception 'hueco_invalido'; end if;
-  if coalesce(array_length(mano, 1), 0) > 0 and not _mano_valida(u, mano) then raise exception 'mano_invalida'; end if;
-  select coalesce(equipos, '[null,null,null]') into e from perfiles where id = u for update;
-  while jsonb_array_length(e) < 3 loop e := e || 'null'::jsonb; end loop;
-  e := jsonb_set(e, array[(hueco - 1)::text], case when coalesce(array_length(mano, 1), 0) = 0 then 'null'::jsonb else to_jsonb(mano) end);
+  perform 1 from perfiles where id = u for update;
+  e := _equipos(u);
+  if coalesce(array_length(mano, 1), 0) = 0 then
+    e := jsonb_set(e, array[(hueco - 1)::text], 'null'::jsonb);
+  else
+    if not _mano_valida(u, mano) then raise exception 'mano_invalida'; end if;
+    n := left(btrim(coalesce(nullif(btrim(nombre), ''), e->(hueco - 1)->>'nombre', 'Equipo ' || hueco)), 24);
+    e := jsonb_set(e, array[(hueco - 1)::text], jsonb_build_object('nombre', n, 'cartas', to_jsonb(mano)));
+  end if;
+  update perfiles set equipos = e where id = u;
+  return e;
+end $$;
+
+create or replace function public.renombrar_equipo(hueco int, nombre text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); e jsonb; n text := left(btrim(coalesce(nombre, '')), 24);
+begin
+  if hueco not between 1 and 3 then raise exception 'hueco_invalido'; end if;
+  if n = '' then raise exception 'falta_nombre'; end if;
+  perform 1 from perfiles where id = u for update;
+  e := _equipos(u);
+  if jsonb_typeof(e->(hueco - 1)) <> 'object' then raise exception 'equipo_vacio'; end if;
+  e := jsonb_set(e, array[(hueco - 1)::text, 'nombre'], to_jsonb(n));
   update perfiles set equipos = e where id = u;
   return e;
 end $$;
@@ -846,7 +881,7 @@ begin
               'mi_estado','poner_alias','lista_jugadores','abrir_sobre','juego_hoy','responder_juego','crear_duelo',
               'unirse_duelo','cancelar_duelo','jugar_carta','ver_duelo','cobrar_premio','premios_hoy','publicar_cambio',
               'aceptar_cambio','cancelar_cambio','top_semanal','crear_personalizada',
-              '_abrir_cartas','_precio','_generar_tienda','_bot_elige','crear_duelo_bot','guardar_equipo','tienda_hoy','comprar_carta','comprar_sobre','vender_carta')
+              '_abrir_cartas','_precio','_generar_tienda','_bot_elige','crear_duelo_bot','guardar_equipo','renombrar_equipo','_equipos','tienda_hoy','comprar_carta','comprar_sobre','vender_carta')
   loop
     execute format('revoke all on function %s from public', f.sig);
     if exists (select 1 from pg_roles where rolname = 'anon') then execute format('revoke all on function %s from anon', f.sig); end if;

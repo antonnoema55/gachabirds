@@ -17,8 +17,8 @@ const ERR={sin_sesion:'Tienes que entrar con tu cuenta.',diario_ya_abierto:'Ya h
   demasiados_duelos_abiertos:'Ya tienes 3 duelos esperando rival.',duelo_no_libre:'Ese duelo ya no está libre.',duelo_propio:'No puedes aceptar tu propio duelo.',
   ya_elegida:'Ya has elegido carta en esta ronda.',carta_usada:'Esa carta ya la has usado.',no_has_ganado:'Este premio no es tuyo.',ya_cobrado:'Ya has cobrado este premio.',
   limite_premios:'Hoy ya has cobrado todos los premios de duelo.',no_repetida:'Necesitas esa carta repetida.',misma_rareza:'Tiene que ser de la misma rareza.',
-  cambio_no_disponible:'Ese cambio ya no está disponible.',cambio_propio:'No puedes aceptar tu propio cambio.',sin_monedas:'No tienes repucoins suficientes.',ya_comprada:'Ya has comprado esa carta hoy.',no_esta_en_tienda:'Esa carta ya no está en la tienda.',aun_quedan_premios:'Aún te quedan premios de duelo hoy.',solo_admin:'Solo lo puede hacer el administrador.'};
-const msgErr=(e,def)=>{const m=String(e?.message||e||'');const k=Object.keys(ERR).find(k=>m.includes(k));return k?ERR[k]:def||'Algo ha fallado. Inténtalo de nuevo.'};
+  cambio_no_disponible:'Ese cambio ya no está disponible.',cambio_propio:'No puedes aceptar tu propio cambio.',sin_monedas:'No tienes repucoins suficientes.',ya_comprada:'Ya has comprado esa carta hoy.',no_esta_en_tienda:'Esa carta ya no está en la tienda.',aun_quedan_premios:'Aún te quedan premios de duelo hoy.',falta_nombre:'Escribe un nombre.',equipo_vacio:'Ese equipo está vacío.',solo_admin:'Solo lo puede hacer el administrador.'};
+const msgErr=(e,def)=>{const m=String(e?.message||e||'');if(/Could not find the function|schema cache|does not exist/i.test(m))return 'Falta actualizar el servidor: pega otra vez supabase/instalar.sql en Supabase.';const k=Object.keys(ERR).find(k=>m.includes(k));return k?ERR[k]:def||'Algo ha fallado. Inténtalo de nuevo.'};
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data}
 
 /* ---------- tiempo (hora del servidor, en hora española) ---------- */
@@ -256,7 +256,8 @@ async function renderDuelos(){
   if($('pk')){$('pk').innerHTML=misCartas().map(c=>`<div data-s="${esc(c.id)}" class="${selec.includes(c.id)?'sel':''}">${cardHTML(c)}</div>`).join('');
     $('pk').querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const id=x.dataset.s;if(selec.includes(id))selec=selec.filter(i=>i!==id);else if(selec.length<3)selec.push(id);renderDuelos()})}
   if($('crear'))$('crear').onclick=crearDuelo;
-  el.querySelectorAll('[data-usaeq]').forEach(b=>b.onclick=()=>{selec=(yo.equipos||[])[+b.dataset.usaeq].slice();renderDuelos()});
+  el.querySelectorAll('[data-usaeq]').forEach(b=>b.onclick=()=>{const q=(yo.equipos||[])[+b.dataset.usaeq];selec=(q?.cartas||q||[]).slice();renderDuelos()});
+  el.querySelectorAll('[data-nomeq]').forEach(x=>{x.onkeydown=e=>{if(e.key==='Enter')x.blur()};x.onchange=()=>renombrarEquipo(+x.dataset.nomeq,x.value)});
   el.querySelectorAll('[data-guardaeq]').forEach(b=>b.onclick=()=>guardarEquipo(+b.dataset.guardaeq,selec.slice()));
   el.querySelectorAll('[data-borraeq]').forEach(b=>b.onclick=()=>guardarEquipo(+b.dataset.borraeq,[]));
   if($('bot'))$('bot').onclick=async()=>{if(selec.length!==3)return;try{const id=await rpc('crear_duelo_bot',{mano:selec});selec=[];await cargarDuelos();abrirDuelo(id)}catch(e){alertaEn('t-duelos',msgErr(e,'No se ha podido empezar el duelo.'))}};
@@ -266,14 +267,19 @@ async function renderDuelos(){
 /* 3 equipos guardados: cada uno son 3 cartas para elegirlas de un toque */
 function equiposHTML(){
   const eqs=yo.equipos||[],tengo=id=>misCartas().some(c=>c.id===id);
-  return `<div class="equipos"><p class="small" style="margin:0 0 6px;font-weight:800">Tus equipos</p>${[0,1,2].map(i=>{const e=eqs[i];
+  return `<div class="equipos"><p class="small" style="margin:0 0 6px;font-weight:800">Tus equipos</p>${[0,1,2].map(i=>{const q=eqs[i],e=q?.cartas||(Array.isArray(q)?q:null),nom=q?.nombre||'Equipo '+(i+1);
     const ok=e&&e.every(tengo),act=e&&selec.length===3&&e.every(x=>selec.includes(x));
-    return `<div class="eq${act?' act':''}"><b>Equipo ${i+1}</b><span class="small">${e?e.map(x=>esc(C(x)?.nombre||x)).join(', ')+(ok?'':' <i class="muted">(ya no tienes alguna)</i>'):'<i class="muted">Vacío</i>'}</span>
-<span class="row">${e&&ok?`<button data-usaeq="${i}">Usar</button>`:''}<button data-guardaeq="${i}" ${selec.length===3?'':'disabled'} title="Guarda aquí las 3 cartas que tienes elegidas">Guardar elegidas</button>${e?`<button data-borraeq="${i}" aria-label="Borrar equipo ${i+1}">Borrar</button>`:''}</span></div>`}).join('')}</div>`;
+    return `<div class="eq${act?' act':''}">${e?`<input class="eqn" data-nomeq="${i}" value="${esc(nom)}" maxlength="24" aria-label="Nombre del equipo ${i+1}" title="Toca para cambiar el nombre">`:`<b>${esc(nom)}</b>`}<span class="small">${e?e.map(x=>esc(C(x)?.nombre||x)).join(', ')+(ok?'':' <i class="muted">(ya no tienes alguna)</i>'):'<i class="muted">Vacío</i>'}</span>
+<span class="row">${e&&ok?`<button data-usaeq="${i}">Usar</button>`:''}<button data-guardaeq="${i}" ${selec.length===3?'':'disabled'} title="Guarda aquí las 3 cartas que tienes elegidas">Guardar elegidas</button>${e?`<button data-borraeq="${i}" aria-label="Borrar ${esc(nom)}">Borrar</button>`:''}</span></div>`}).join('')}<p class="small muted" style="margin:2px 0 0">Elige 3 cartas y pulsa «Guardar elegidas». Toca el nombre de un equipo para cambiarlo.</p></div>`;
 }
 async function guardarEquipo(i,mano){
-  try{yo.equipos=await rpc('guardar_equipo',{hueco:i+1,mano});renderDuelos();alertaEn('t-duelos',mano.length?'Equipo '+(i+1)+' guardado.':'Equipo '+(i+1)+' borrado.',true)}
+  try{yo.equipos=await rpc('guardar_equipo',{hueco:i+1,mano});renderDuelos();alertaEn('t-duelos',mano.length?'Equipo guardado.':'Equipo borrado.',true)}
   catch(e){alertaEn('t-duelos',msgErr(e))}
+}
+async function renombrarEquipo(i,nombre){
+  nombre=limpio(nombre);if(!nombre)return renderDuelos();
+  try{yo.equipos=await rpc('renombrar_equipo',{hueco:i+1,nombre});renderDuelos();alertaEn('t-duelos','Nombre guardado.',true)}
+  catch(e){alertaEn('t-duelos',msgErr(e));renderDuelos()}
 }
 async function crearDuelo(){
   if(selec.length!==3)return;
