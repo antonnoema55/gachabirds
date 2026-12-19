@@ -173,16 +173,25 @@ function cerrar(){$('ov').classList.remove('on');document.body.style.overflow=''
 /* ---------- pajarera ---------- */
 function misCustom(){return CUSTOM.filter(c=>c.dueno===uid)}
 const listas=()=>misCustom().filter(c=>!c.pendiente);
+/* orden de la Pajarera: alfabético, por rareza (de la más rara a la más común) o por fecha (las últimas conseguidas primero) */
+let orden=(()=>{try{return localStorage.getItem('gb-orden')||'alfa'}catch(e){return 'alfa'}})();
+function ordenCol(a,b){
+  const alfa=a.nombre.localeCompare(b.nombre,'es');
+  if(orden==='rareza'){const o=D.rarezas.map(r=>r.id);return o.indexOf(b.rareza)-o.indexOf(a.rareza)||alfa}
+  if(orden==='fecha'){const f=yo?.adquiridas||{},fa=f[a.id]||0,fb=f[b.id]||0;return fb-fa||alfa}
+  return alfa;
+}
 function renderCol(){
   const own=owned(),EXP=D.expansiones||[],VIS=BASE.filter(c=>!expSel||c.set===expSel),n=VIS.filter(c=>own[c.id]).length;
   $('expbar').innerHTML=`<span class="small muted" style="font-weight:800">Expansiones:</span><button aria-pressed="${!expSel}" data-e="">Todas</button>`+EXP.map(e=>`<button aria-pressed="${expSel===e.id}" data-e="${esc(e.id)}">${esc(e.nombre)} (${BASE.filter(c=>c.set===e.id&&own[c.id]).length}/${BASE.filter(c=>c.set===e.id).length})</button>`).join('');
   $('expbar').querySelectorAll('button[data-e]').forEach(b=>b.onclick=()=>{expSel=b.dataset.e;renderCol()});
   const cnt=r=>VIS.filter(c=>c.rareza===r).length;
   $('bar').innerHTML=`<button aria-pressed="${!filtro}" data-r="">Todas (${n}/${VIS.length})</button>`+D.rarezas.map(r=>`<button class="chip" style="--c:${r.color}" aria-pressed="${filtro===r.id}" data-r="${r.id}"><i></i>${esc(r.nombre)} (${VIS.filter(c=>c.rareza===r.id&&own[c.id]).length}/${cnt(r.id)})</button>`).join('')+
-  `<button aria-pressed="${soloMias}" id="solo">Solo las que tengo</button>`;
+  `<button aria-pressed="${soloMias}" id="solo">Solo las que tengo</button><label class="orden">Ordenar <select id="orden"><option value="alfa" ${orden==='alfa'?'selected':''}>Alfabéticamente</option><option value="rareza" ${orden==='rareza'?'selected':''}>Por rareza</option><option value="fecha" ${orden==='fecha'?'selected':''}>Por fecha de adquisición</option></select></label>`;
   $('bar').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{filtro=b.dataset.r||null;renderCol()});
   $('solo').onclick=()=>{soloMias=!soloMias;renderCol()};
-  const l=[...(expSel?[]:misCustom()),...VIS.filter(c=>(!filtro||c.rareza===filtro)&&(!soloMias||own[c.id])).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))];
+  $('orden').onchange=e=>{orden=e.target.value;try{localStorage.setItem('gb-orden',orden)}catch(x){}renderCol()};
+  const l=[...(expSel?[]:misCustom()),...VIS.filter(c=>(!filtro||c.rareza===filtro)&&(!soloMias||own[c.id])).sort(ordenCol)];
   $('grid').innerHTML=l.map(c=>{const has=c.rareza==='personalizada'||own[c.id];return cardHTML(c,{miss:!has,qty:own[c.id],tab:has})}).join('');
   $('grid').querySelectorAll('.card:not(.miss)').forEach(el=>{el.onclick=()=>zoom(el.dataset.id);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom(el.dataset.id)}}});
 }

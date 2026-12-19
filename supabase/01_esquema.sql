@@ -70,6 +70,8 @@ create table if not exists public.coleccion (
   cantidad int  not null default 0 check (cantidad >= 0),
   primary key (jugador, carta)
 );
+-- cuándo consiguió el jugador esa ave por primera vez (para ordenar la Pajarera)
+alter table public.coleccion add column if not exists adquirida timestamptz not null default now();
 
 -- Puntos por semana (para el top semanal)
 create table if not exists public.puntos (
@@ -368,6 +370,7 @@ begin
     'equipos', _equipos(u),
     'diario_abierto', p.ultimo_diario = f,
     'owned', coalesce((select jsonb_object_agg(carta, cantidad) from coleccion where jugador = u and cantidad > 0), '{}'),
+    'adquiridas', coalesce((select jsonb_object_agg(carta, floor(extract(epoch from adquirida) * 1000)) from coleccion where jugador = u and cantidad > 0), '{}'),
     'puntos_semana', coalesce((select puntos from puntos where jugador = u and semana = _semana(f)), 0),
     'hoy', f,
     'semana', _semana(f),
@@ -407,7 +410,7 @@ begin
     c := _tirar(cfg->'prob');
     nueva := not exists (select 1 from coleccion where jugador = u and carta = c and cantidad > 0);
     insert into coleccion (jugador, carta, cantidad) values (u, c, 1)
-      on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1;
+      on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1, adquirida = case when coleccion.cantidad = 0 then now() else coleccion.adquirida end;
     pts := _puntos_carta(c);
     tot := tot + pts;
     res := res || jsonb_build_object('id', c, 'nueva', nueva, 'puntos', pts);
@@ -500,7 +503,7 @@ begin
   if not found then raise exception 'sin_monedas'; end if;
   nueva := not exists (select 1 from coleccion c where c.jugador = u and c.carta = comprar_carta.carta and cantidad > 0);
   insert into coleccion (jugador, carta, cantidad) values (u, carta, 1)
-    on conflict on constraint coleccion_pkey do update set cantidad = coleccion.cantidad + 1;
+    on conflict on constraint coleccion_pkey do update set cantidad = coleccion.cantidad + 1, adquirida = case when coleccion.cantidad = 0 then now() else coleccion.adquirida end;
   pts := _puntos_carta(carta);
   perform _sumar(u, pts);
   return jsonb_build_object('cartas', jsonb_build_array(jsonb_build_object('id', carta, 'nueva', nueva, 'puntos', pts)), 'puntos', pts);
@@ -835,9 +838,9 @@ begin
   update coleccion set cantidad = cantidad - 1 where jugador = u and carta = mia and cantidad >= 2;
   if not found then raise exception 'no_repetida'; end if;
   insert into coleccion (jugador, carta, cantidad) values (u, x.doy, 1)
-    on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1;
+    on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1, adquirida = case when coleccion.cantidad = 0 then now() else coleccion.adquirida end;
   insert into coleccion (jugador, carta, cantidad) values (x.de, mia, 1)
-    on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1;
+    on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1, adquirida = case when coleccion.cantidad = 0 then now() else coleccion.adquirida end;
   update cambios set estado = 'completado', b = u, recibe = mia where id = x.id;
 end $$;
 
@@ -849,7 +852,7 @@ begin
   if not found or x.de <> u or x.estado <> 'abierto' then raise exception 'no_se_puede_cancelar'; end if;
   update cambios set estado = 'cancelado' where id = x.id;
   insert into coleccion (jugador, carta, cantidad) values (u, x.doy, 1)
-    on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1;
+    on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1, adquirida = case when coleccion.cantidad = 0 then now() else coleccion.adquirida end;
 end $$;
 
 -- ---------- top semanal ----------
