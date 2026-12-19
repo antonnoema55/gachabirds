@@ -345,7 +345,7 @@
     "Asia",
     "África"
    ],
-   "envergadura_cm": 33,
+   "envergadura_cm": 26,
    "arte": {
     "forma": "pajaro",
     "cabeza": "#8a96a4",
@@ -817,7 +817,7 @@
     "Europa",
     "Asia"
    ],
-   "envergadura_cm": 16,
+   "envergadura_cm": 19,
    "arte": {
     "forma": "pajaro",
     "cabeza": "#161616",
@@ -1807,7 +1807,7 @@
     "Europa",
     "África"
    ],
-   "envergadura_cm": 132,
+   "envergadura_cm": 125,
    "arte": {
     "forma": "gaviota",
     "cabeza": "#ffffff",
@@ -1893,7 +1893,7 @@
     "Europa",
     "Asia"
    ],
-   "envergadura_cm": 22,
+   "envergadura_cm": 24,
    "arte": {
     "forma": "pajaro",
     "cabeza": "#8a8e96",
@@ -1909,7 +1909,7 @@
     "fuente": "https://www.inaturalist.org/photos/605187560"
    },
    "longitud_cm": 15,
-   "peso_g": 30,
+   "peso_g": 28,
    "canto": {
     "archivo": "cantos/EU-044.mp3",
     "autor": "Olivier SWIFT",
@@ -2740,7 +2740,7 @@
     "Europa",
     "Asia"
    ],
-   "envergadura_cm": 23,
+   "envergadura_cm": 26,
    "arte": {
     "forma": "pajaro",
     "cabeza": "#6a7a94",
@@ -3592,5 +3592,5 @@
    "nacheira": 7
   }
  },
- "fuente_medidas": "Longitud y peso: valores medios aproximados de guías de campo europeas."
+ "fuente_medidas": "Longitud, envergadura y peso: valores medios de guías de campo europeas y de las medias de anillamiento del BTO; revisados el 2026-12-19."
 }
