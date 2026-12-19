@@ -50,6 +50,7 @@ create table if not exists public.perfiles (
   creado        timestamptz not null default now()
 );
 create unique index if not exists perfiles_alias_unico on public.perfiles (lower(alias));
+alter table public.perfiles add column if not exists monedas int not null default 0 check (monedas >= 0);
 
 -- Aves personalizadas (premio del top semanal)
 create table if not exists public.personalizadas (
@@ -94,6 +95,21 @@ create table if not exists public.respuestas (
   ok      boolean not null,
   creado  timestamptz not null default now(),
   primary key (jugador, fecha, tipo)
+);
+
+-- Tienda: 3 cartas al día, iguales para todos (se generan solas la primera vez que alguien las pide)
+create table if not exists public.tienda_dia (
+  fecha  date primary key,
+  cartas text[] not null
+);
+
+-- Qué carta de la tienda ha comprado cada jugador cada día (cada uno puede comprar cada carta una vez)
+create table if not exists public.tienda_compras (
+  jugador uuid not null references public.perfiles (id) on delete cascade,
+  fecha   date not null,
+  carta   text not null references public.cartas (id),
+  creado  timestamptz not null default now(),
+  primary key (jugador, fecha, carta)
 );
 
 -- Duelos al mejor de 3
@@ -152,6 +168,8 @@ alter table public.respuestas     enable row level security;
 alter table public.duelos         enable row level security;
 alter table public.duelo_jugadas  enable row level security;
 alter table public.cambios        enable row level security;
+alter table public.tienda_dia     enable row level security;
+alter table public.tienda_compras enable row level security;
 
 drop policy if exists "leer config" on public.config;
 create policy "leer config" on public.config for select to anon, authenticated using (true);
@@ -169,6 +187,8 @@ drop policy if exists "leer mis respuestas" on public.respuestas;
 create policy "leer mis respuestas" on public.respuestas for select to authenticated using (jugador = auth.uid());
 drop policy if exists "leer duelos" on public.duelos;
 create policy "leer duelos" on public.duelos for select to authenticated using (true);
+drop policy if exists "leer mis compras" on public.tienda_compras;
+create policy "leer mis compras" on public.tienda_compras for select to authenticated using (jugador = auth.uid());
 drop policy if exists "leer cambios" on public.cambios;
 create policy "leer cambios" on public.cambios for select to authenticated using (true);
 -- secreto, juegos_dia y duelo_jugadas: sin políticas = nadie puede leerlas.
@@ -177,7 +197,7 @@ create policy "leer cambios" on public.cambios for select to authenticated using
 grant usage on schema public to anon, authenticated;
 grant select on public.config, public.cartas to anon, authenticated;
 grant select on public.perfiles, public.personalizadas, public.coleccion, public.puntos,
-                public.respuestas, public.cambios to authenticated;
+                public.respuestas, public.cambios, public.tienda_compras to authenticated;
 -- Duelos: las manos (cartas_a, cartas_b) no se pueden leer; cada uno ve la suya con ver_duelo()
 revoke select on public.duelos from anon, authenticated;
 grant select (id, estado, a, b, cats, rondas, ganador, cobrado_en, creado, actualizado) on public.duelos to authenticated;
@@ -339,6 +359,7 @@ begin
     'alias', p.alias,
     'es_admin', p.es_admin,
     'extras', p.extras,
+    'monedas', p.monedas,
     'diario_abierto', p.ultimo_diario = f,
     'owned', coalesce((select jsonb_object_agg(carta, cantidad) from coleccion where jugador = u and cantidad > 0), '{}'),
     'puntos_semana', coalesce((select puntos from puntos where jugador = u and semana = _semana(f)), 0),
@@ -371,9 +392,27 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- Abre el sobre diario ('diario') o un sobre de premio ('extra')
+-- Saca las cartas de un sobre, las mete en la pajarera y suma los puntos
+create or replace function public._abrir_cartas(u uuid, cfg jsonb) returns jsonb
+language plpgsql volatile set search_path = public as $$
+declare c text; nueva boolean; pts int; tot int := 0; res jsonb := '[]';
+begin
+  for i in 1 .. (cfg->>'cartas')::int loop
+    c := _tirar(cfg->'prob');
+    nueva := not exists (select 1 from coleccion where jugador = u and carta = c and cantidad > 0);
+    insert into coleccion (jugador, carta, cantidad) values (u, c, 1)
+      on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1;
+    pts := _puntos_carta(c);
+    tot := tot + pts;
+    res := res || jsonb_build_object('id', c, 'nueva', nueva, 'puntos', pts);
+  end loop;
+  perform _sumar(u, tot);
+  return jsonb_build_object('cartas', res, 'puntos', tot);
+end $$;
+
 create or replace function public.abrir_sobre(tipo text) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare u uuid := _uid(); p perfiles; cfg jsonb; c text; nueva boolean; pts int; tot int := 0; res jsonb := '[]';
+declare u uuid := _uid(); p perfiles; cfg jsonb;
 begin
   select * into p from perfiles where id = u for update;
   if not found then raise exception 'sin_perfil'; end if;
@@ -388,17 +427,103 @@ begin
   else
     raise exception 'tipo_invalido';
   end if;
-  for i in 1 .. (cfg->>'cartas')::int loop
-    c := _tirar(cfg->'prob');
-    nueva := not exists (select 1 from coleccion where jugador = u and carta = c and cantidad > 0);
-    insert into coleccion (jugador, carta, cantidad) values (u, c, 1)
-      on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1;
-    pts := _puntos_carta(c);
-    tot := tot + pts;
-    res := res || jsonb_build_object('id', c, 'nueva', nueva, 'puntos', pts);
+  return _abrir_cartas(u, cfg);
+end $$;
+
+-- ---------- tienda y monedas ----------
+-- Precio de una carta en la tienda (valor de mercado) según su rareza
+create or replace function public._precio(c text) returns int
+language sql stable set search_path = public as $$
+  select coalesce((_cfg()->'tienda'->'precios'->>(select rareza from cartas where id = c))::int, 0)
+$$;
+
+-- Genera (una sola vez) las cartas de la tienda de un día: mismas probabilidades que los sobres, sin las rarezas excluidas
+create or replace function public._generar_tienda(f date) returns text[]
+language plpgsql volatile set search_path = public as $$
+declare t tienda_dia; s text; tc jsonb := _cfg()->'tienda'; prob jsonb := _cfg()->'sobre'->'prob'; n int;
+        tot numeric; x numeric; r record; rz text; c text; res text[] := '{}'; intento int := 0;
+begin
+  select * into t from tienda_dia where fecha = f;
+  if found then return t.cartas; end if;
+  select sal into s from secreto where id = 1;
+  n := coalesce((tc->>'cartas')::int, 3);
+  -- quita las rarezas que no salen en la tienda
+  select coalesce(jsonb_object_agg(key, value), '{}') into prob from jsonb_each(prob)
+   where not (coalesce(tc->'sin_rarezas', '[]') ? key);
+  select sum(value::numeric) into tot from jsonb_each_text(prob);
+  while coalesce(array_length(res, 1), 0) < n and intento < 50 loop
+    intento := intento + 1;
+    x := _azar(s || f || 'tienda-rareza' || intento) * tot; rz := null;
+    for r in select e->>'id' as id from config, jsonb_array_elements(rarezas) with ordinality q(e, i) order by i loop
+      x := x - coalesce((prob->>r.id)::numeric, 0);
+      if x < 0 then rz := r.id; exit; end if;
+    end loop;
+    if rz is null then continue; end if;
+    select id into c from cartas where rareza = rz and en_sobres and not (id = any (res))
+     order by _azar(s || f || 'tienda-carta' || intento || id) limit 1;
+    if c is not null then res := res || c; end if;
   end loop;
-  perform _sumar(u, tot);
-  return jsonb_build_object('cartas', res, 'puntos', tot);
+  insert into tienda_dia (fecha, cartas) values (f, res) on conflict do nothing;
+  select cartas into res from tienda_dia where fecha = f;
+  return res;
+end $$;
+
+create or replace function public.tienda_hoy() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); f date := _hoy(); cs text[];
+begin
+  cs := _generar_tienda(f);
+  return jsonb_build_object(
+    'fecha', f,
+    'monedas', (select monedas from perfiles where id = u),
+    'cartas', (select coalesce(jsonb_agg(jsonb_build_object('id', x, 'precio', _precio(x),
+                 'comprada', exists (select 1 from tienda_compras t where t.jugador = u and t.fecha = f and t.carta = x)) order by o), '[]')
+                 from unnest(cs) with ordinality q(x, o)));
+end $$;
+
+create or replace function public.comprar_carta(carta text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); f date := _hoy(); precio int; nueva boolean; pts int;
+begin
+  if carta is null or not (carta = any (_generar_tienda(f))) then raise exception 'no_esta_en_tienda'; end if;
+  precio := _precio(carta);
+  perform 1 from perfiles where id = u for update;
+  insert into tienda_compras (jugador, fecha, carta) values (u, f, carta) on conflict do nothing;
+  if not found then raise exception 'ya_comprada'; end if;
+  update perfiles set monedas = monedas - precio where id = u and monedas >= precio;
+  if not found then raise exception 'sin_monedas'; end if;
+  nueva := not exists (select 1 from coleccion c where c.jugador = u and c.carta = comprar_carta.carta and cantidad > 0);
+  insert into coleccion (jugador, carta, cantidad) values (u, carta, 1)
+    on conflict on constraint coleccion_pkey do update set cantidad = coleccion.cantidad + 1;
+  pts := _puntos_carta(carta);
+  perform _sumar(u, pts);
+  return jsonb_build_object('cartas', jsonb_build_array(jsonb_build_object('id', carta, 'nueva', nueva, 'puntos', pts)), 'puntos', pts);
+end $$;
+
+-- Compra un sobre con monedas ('diario' = el de 5 cartas, 'extra' = el de 1) y lo abre
+create or replace function public.comprar_sobre(tipo text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); cfg jsonb; precio int;
+begin
+  if tipo = 'diario' then cfg := _cfg()->'sobre'; elsif tipo = 'extra' then cfg := _cfg()->'sobre_extra'; else raise exception 'tipo_invalido'; end if;
+  precio := (cfg->>'precio')::int;
+  if precio is null or precio <= 0 then raise exception 'no_se_vende'; end if;
+  update perfiles set monedas = monedas - precio where id = u and monedas >= precio;
+  if not found then raise exception 'sin_monedas'; end if;
+  return _abrir_cartas(u, cfg);
+end $$;
+
+-- Vende una carta repetida por la mitad de su valor de mercado
+create or replace function public.vender_carta(carta text) returns int
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); gana int;
+begin
+  gana := floor(_precio(carta) * coalesce((_cfg()->'tienda'->>'venta')::numeric, 0.5))::int;
+  if gana <= 0 then raise exception 'carta_invalida'; end if;
+  update coleccion c set cantidad = cantidad - 1 where c.jugador = u and c.carta = vender_carta.carta and cantidad >= 2;
+  if not found then raise exception 'no_repetida'; end if;
+  update perfiles set monedas = monedas + gana where id = u;
+  return gana;
 end $$;
 
 -- Estado del juego del día ('silueta' o 'canto'). Con prueba = true, un admin lo ve abierto siempre.
@@ -553,8 +678,12 @@ begin
   if d.cobrado_en is not null then raise exception 'ya_cobrado'; end if;
   select count(*) into n from duelos
    where ganador = u::text and cobrado_en is not null and (cobrado_en at time zone _tz())::date = _hoy();
-  if n >= coalesce((dc->>'premios_por_dia')::int, 5) then raise exception 'limite_premios'; end if;
-  if tipo = 'puntos' then perform _sumar(u, coalesce((dc->>'puntos_victoria')::int, 2));
+  if n >= coalesce((dc->>'premios_por_dia')::int, 5) then
+    -- agotados los premios del día: cada victoria da monedas
+    if tipo <> 'monedas' then raise exception 'limite_premios'; end if;
+    update perfiles set monedas = monedas + coalesce((dc->>'monedas_victoria')::int, 10) where id = u;
+  elsif tipo = 'monedas' then raise exception 'aun_quedan_premios';
+  elsif tipo = 'puntos' then perform _sumar(u, coalesce((dc->>'puntos_victoria')::int, 2));
   elsif tipo = 'sobre' then update perfiles set extras = extras + 1 where id = u;
   else raise exception 'tipo_invalido'; end if;
   update duelos set cobrado_en = now() where id = d.id;
@@ -641,7 +770,8 @@ begin
               '_parecido','_generar_juego','_uid','_es_admin','_tiene_carta','_valor','_nuevo_perfil','_mano_valida',
               'mi_estado','poner_alias','lista_jugadores','abrir_sobre','juego_hoy','responder_juego','crear_duelo',
               'unirse_duelo','cancelar_duelo','jugar_carta','ver_duelo','cobrar_premio','premios_hoy','publicar_cambio',
-              'aceptar_cambio','cancelar_cambio','top_semanal','crear_personalizada')
+              'aceptar_cambio','cancelar_cambio','top_semanal','crear_personalizada',
+              '_abrir_cartas','_precio','_generar_tienda','tienda_hoy','comprar_carta','comprar_sobre','vender_carta')
   loop
     execute format('revoke all on function %s from public', f.sig);
     if exists (select 1 from pg_roles where rolname = 'anon') then execute format('revoke all on function %s from anon', f.sig); end if;

@@ -3494,23 +3494,25 @@
    "nombre": "Sobre diario",
    "cartas": 5,
    "prob": {
-    "comun": 68,
-    "rareza": 23,
-    "historica": 7,
-    "nacheira": 2
+    "comun": 62,
+    "rareza": 26,
+    "historica": 9,
+    "nacheira": 3
    },
-   "portada": "img/EU-049.jpg"
+   "portada": "img/EU-049.jpg",
+   "precio": 100
   },
   "sobre_extra": {
    "nombre": "Sobre de premio",
    "cartas": 1,
    "prob": {
-    "comun": 50,
-    "rareza": 32,
-    "historica": 13,
-    "nacheira": 5
+    "comun": 62,
+    "rareza": 26,
+    "historica": 9,
+    "nacheira": 3
    },
-   "portada": "img/EU-008.jpg"
+   "portada": "img/EU-008.jpg",
+   "precio": 20
   },
   "juegos": {
    "hora": "18:00",
@@ -3557,9 +3559,23 @@
      "unidad": "citas",
      "gana": "menor"
     }
-   ]
+   ],
+   "monedas_victoria": 10
   },
-  "nombre": "GachaBirds"
+  "nombre": "GachaBirds",
+  "tienda": {
+   "cartas": 3,
+   "sin_rarezas": [
+    "nacheira"
+   ],
+   "precios": {
+    "comun": 10,
+    "rareza": 25,
+    "historica": 60,
+    "nacheira": 150
+   },
+   "venta": 0.5
+  }
  },
  "fuente_medidas": "Longitud y peso: valores medios aproximados de guías de campo europeas."
 }

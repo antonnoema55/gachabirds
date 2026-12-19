@@ -54,6 +54,12 @@ Como administrador ves el **modo prueba** (abrir sobres y jugar a los juegos cua
 - **Android (Chrome):** abre la dirección y toca *Instalar app* o *Añadir a pantalla de inicio*.
 - **iPhone (Safari):** abre la dirección, toca el botón de compartir y luego *Añadir a pantalla de inicio*.
 
+## Tienda y monedas
+
+- **Tienda:** 3 cartas al día, iguales para todos y elegidas al azar con las probabilidades de los sobres (sin nacheira). Cada jugador puede comprar cada carta una vez. También se venden los dos sobres.
+- **Monedas:** se ganan vendiendo repetidas (a mitad de precio) y, cuando ya se han cobrado los 5 premios de duelo del día, con cada victoria.
+- Precios, probabilidades y monedas por victoria están en `aves/cartas.json` → `juego` (`sobre.precio`, `sobre_extra.precio`, `tienda`, `duelos.monedas_victoria`). Si se cambian, se vuelve a pegar `supabase/instalar.sql`.
+
 ## Añadir aves nuevas o expansiones
 
 1. Se añaden a `aves/cartas.json` (con su foto, silueta y canto), como hasta ahora.

@@ -162,13 +162,16 @@ background-image:radial-gradient(ellipse 34% 40% at 50% 48%,#9fdbd6 0 98%,transp
 #gate form input{margin:6px 0}
 .me .salir{margin-left:8px;font-size:12px;padding:2px 10px;min-height:0}
 .dorso{aspect-ratio:5/7;border-radius:12px;border:4px solid #fff;display:grid;place-items:center;text-align:center;color:#fff;font:800 22px/1 "Baloo 2",sans-serif;text-shadow:0 2px 0 #0003;box-shadow:0 4px 12px #0f3a5a30;background:#3aa8dc radial-gradient(ellipse 34% 40% at 50% 48%,#9fdbd6 0 98%,transparent 100%)}
+.mon{color:#a8780a;font-weight:800}
+.tcard .row{justify-content:center;margin-top:8px}.tcard .precio{text-align:center;font-weight:800;margin:6px 0 0}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:16px;margin-top:10px}
 </style>
 </head>
 <body>
 <header><div class="sunb"></div><div class="flock" aria-hidden="true"><img src="siluetas/EU-078.png" alt="" style="left:38%;top:18px;width:70px;transform:rotate(-8deg)"><img src="siluetas/EU-001.png" alt="" style="left:55%;top:52px;width:54px"><img src="siluetas/EU-009.png" alt="" style="left:47%;top:70px;width:44px;transform:scaleX(-1)"><img src="siluetas/EU-050.png" alt="" style="left:68%;top:12px;width:80px"><img src="siluetas/EU-046.png" alt="" style="left:82%;top:96px;width:46px"></div><div class="wrap">
 <div class="top"><div><h1>GachaBirds</h1><p class="exp">Expansión América · Próximamente</p><p id="save">Conectando…</p></div><div class="me" id="me"></div></div>
 <nav aria-label="Secciones">
-<button data-t="sobres" aria-current="true">Sobres</button><button data-t="col">Pajarera</button><button data-t="juegos">Juegos del día</button><button data-t="duelos">Duelos</button><button data-t="cambios">Cambios</button><button data-t="top">Top semanal</button>
+<button data-t="sobres" aria-current="true">Sobres</button><button data-t="col">Pajarera</button><button data-t="juegos">Juegos del día</button><button data-t="duelos">Duelos</button><button data-t="cambios">Cambios</button><button data-t="tienda">Tienda</button><button data-t="top">Top semanal</button>
 </nav></div></header>
 <main class="wrap">
 <section id="t-sobres"></section>
@@ -176,6 +179,7 @@ background-image:radial-gradient(ellipse 34% 40% at 50% 48%,#9fdbd6 0 98%,transp
 <section id="t-juegos" hidden></section>
 <section id="t-duelos" hidden></section>
 <section id="t-cambios" hidden></section>
+<section id="t-tienda" hidden></section>
 <section id="t-top" hidden></section>
 </main>
 <div id="ov" role="dialog" aria-modal="true"><div id="ovin"></div></div>
