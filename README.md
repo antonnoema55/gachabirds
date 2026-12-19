@@ -62,7 +62,7 @@ Como administrador ves el **modo prueba** (abrir sobres y jugar a los juegos cua
 
 ## Duelos contra el bot
 
-Con 3 cartas elegidas se puede jugar contra el bot. El bot coge 3 aves cualesquiera del juego y en cada ronda saca la que mejor queda en esa categoría, guardando las que sirven para muchas. Solo conoce la categoría de la ronda en curso, igual que un jugador. Lo que da ganarle se cambia en `aves/cartas.json` → `juego.duelos.bot_premio` (`normal`, `repucoins` o `ninguno`).
+Con 5 cartas elegidas se puede jugar contra el bot. El bot coge 5 aves cualesquiera del juego y en cada ronda saca la que mejor queda en esa categoría, guardando las que sirven para muchas. Solo conoce la categoría de la ronda en curso, igual que un jugador. Lo que da ganarle se cambia en `aves/cartas.json` → `juego.duelos.bot_premio` (`normal`, `repucoins` o `ninguno`).
 
 ## Añadir aves nuevas o expansiones
 

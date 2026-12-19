@@ -72,7 +72,8 @@
     "fuente": "https://xeno-canto.org/1136050",
     "xc": "XC1136050"
    },
-   "silueta": "siluetas/EU-001.png"
+   "silueta": "siluetas/EU-001.png",
+   "huevos_puesta": 6.5
   },
   {
    "id": "EU-002",
@@ -106,7 +107,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/664345362"
    },
-   "longitud_cm": 55,
+   "longitud_cm": 56,
    "peso_g": 800,
    "canto": {
     "archivo": "cantos/EU-002.mp3",
@@ -115,7 +116,8 @@
     "fuente": "https://xeno-canto.org/914246",
     "xc": "XC914246"
    },
-   "silueta": "siluetas/EU-002.png"
+   "silueta": "siluetas/EU-002.png",
+   "huevos_puesta": 2
   },
   {
    "id": "EU-003",
@@ -148,7 +150,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/605034355"
    },
-   "longitud_cm": 14,
+   "longitud_cm": 14.5,
    "peso_g": 20,
    "canto": {
     "archivo": "cantos/EU-003.mp3",
@@ -157,7 +159,8 @@
     "fuente": "https://xeno-canto.org/1087125",
     "xc": "XC1087125"
    },
-   "silueta": "siluetas/EU-003.png"
+   "silueta": "siluetas/EU-003.png",
+   "huevos_puesta": 5
   },
   {
    "id": "EU-004",
@@ -197,7 +200,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1083073",
     "xc": "XC1083073"
-   }
+   },
+   "huevos_puesta": 6.5
   },
   {
    "id": "EU-005",
@@ -240,7 +244,8 @@
     "fuente": "https://xeno-canto.org/471468",
     "xc": "XC471468"
    },
-   "silueta": "siluetas/EU-005.png"
+   "silueta": "siluetas/EU-005.png",
+   "huevos_puesta": 3.8
   },
   {
    "id": "EU-006",
@@ -275,7 +280,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/605905937"
    },
-   "longitud_cm": 40,
+   "longitud_cm": 42,
    "peso_g": 300,
    "canto": {
     "archivo": "cantos/EU-006.mp3",
@@ -284,7 +289,8 @@
     "fuente": "https://xeno-canto.org/1102013",
     "xc": "XC1102013"
    },
-   "silueta": "siluetas/EU-006.png"
+   "silueta": "siluetas/EU-006.png",
+   "huevos_puesta": 4
   },
   {
    "id": "EU-007",
@@ -318,7 +324,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/625444391"
    },
-   "longitud_cm": 92,
+   "longitud_cm": 93.5,
    "peso_g": 3000,
    "canto": {
     "archivo": "cantos/EU-007.mp3",
@@ -326,7 +332,8 @@
     "licencia": "CC0",
     "fuente": "https://xeno-canto.org/1143445",
     "xc": "XC1143445"
-   }
+   },
+   "huevos_puesta": 1
   },
   {
    "id": "EU-008",
@@ -369,7 +376,8 @@
     "fuente": "https://xeno-canto.org/1107315",
     "xc": "XC1107315"
    },
-   "silueta": "siluetas/EU-008.png"
+   "silueta": "siluetas/EU-008.png",
+   "huevos_puesta": 5
   },
   {
    "id": "EU-009",
@@ -414,7 +422,8 @@
     "fuente": "https://xeno-canto.org/902417",
     "xc": "XC902417"
    },
-   "silueta": "siluetas/EU-009.png"
+   "silueta": "siluetas/EU-009.png",
+   "huevos_puesta": 2.9
   },
   {
    "id": "EU-010",
@@ -447,7 +456,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/606178979"
    },
-   "longitud_cm": 34,
+   "longitud_cm": 34.5,
    "peso_g": 170,
    "canto": {
     "archivo": "cantos/EU-010.mp3",
@@ -455,7 +464,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1087951",
     "xc": "XC1087951"
-   }
+   },
+   "huevos_puesta": 6
   },
   {
    "id": "EU-011",
@@ -489,7 +499,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/710545873"
    },
-   "longitud_cm": 35,
+   "longitud_cm": 35.5,
    "peso_g": 150,
    "canto": {
     "archivo": "cantos/EU-011.mp3",
@@ -498,7 +508,8 @@
     "fuente": "https://xeno-canto.org/1188425",
     "xc": "XC1188425"
    },
-   "silueta": "siluetas/EU-011.png"
+   "silueta": "siluetas/EU-011.png",
+   "huevos_puesta": 5.5
   },
   {
    "id": "EU-012",
@@ -541,7 +552,8 @@
     "fuente": "https://xeno-canto.org/1077683",
     "xc": "XC1077683"
    },
-   "silueta": "siluetas/EU-012.png"
+   "silueta": "siluetas/EU-012.png",
+   "huevos_puesta": 3.5
   },
   {
    "id": "EU-013",
@@ -575,7 +587,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/616887986"
    },
-   "longitud_cm": 100,
+   "longitud_cm": 97.5,
    "peso_g": 7500,
    "canto": {
     "archivo": "cantos/EU-013.mp3",
@@ -583,7 +595,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1002369",
     "xc": "XC1002369"
-   }
+   },
+   "huevos_puesta": 1
   },
   {
    "id": "EU-014",
@@ -619,7 +632,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/605062434"
    },
-   "longitud_cm": 52,
+   "longitud_cm": 54,
    "peso_g": 850,
    "canto": {
     "archivo": "cantos/EU-014.mp3",
@@ -627,7 +640,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1082865",
     "xc": "XC1082865"
-   }
+   },
+   "huevos_puesta": 3
   },
   {
    "id": "EU-015",
@@ -670,7 +684,8 @@
     "fuente": "https://xeno-canto.org/1091929",
     "xc": "XC1091929"
    },
-   "silueta": "siluetas/EU-015.png"
+   "silueta": "siluetas/EU-015.png",
+   "huevos_puesta": 5
   },
   {
    "id": "EU-016",
@@ -705,7 +720,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/334328037"
    },
-   "longitud_cm": 58,
+   "longitud_cm": 59.5,
    "peso_g": 2000,
    "canto": {
     "archivo": "cantos/EU-016.mp3",
@@ -714,7 +729,8 @@
     "fuente": "https://xeno-canto.org/343145",
     "xc": "XC343145"
    },
-   "silueta": "siluetas/EU-016.png"
+   "silueta": "siluetas/EU-016.png",
+   "huevos_puesta": 6
   },
   {
    "id": "EU-017",
@@ -756,7 +772,8 @@
     "fuente": "https://xeno-canto.org/1083703",
     "xc": "XC1083703"
    },
-   "silueta": "siluetas/EU-017.png"
+   "silueta": "siluetas/EU-017.png",
+   "huevos_puesta": 4.5
   },
   {
    "id": "EU-018",
@@ -799,7 +816,8 @@
     "fuente": "https://xeno-canto.org/1074795",
     "xc": "XC1074795"
    },
-   "silueta": "siluetas/EU-018.png"
+   "silueta": "siluetas/EU-018.png",
+   "huevos_puesta": 10
   },
   {
    "id": "EU-019",
@@ -832,7 +850,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/648494607"
    },
-   "longitud_cm": 11,
+   "longitud_cm": 11.5,
    "peso_g": 9,
    "canto": {
     "archivo": "cantos/EU-019.mp3",
@@ -841,7 +859,8 @@
     "fuente": "https://xeno-canto.org/1075336",
     "xc": "XC1075336"
    },
-   "silueta": "siluetas/EU-019.png"
+   "silueta": "siluetas/EU-019.png",
+   "huevos_puesta": 8.5
   },
   {
    "id": "EU-020",
@@ -883,7 +902,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1052187",
     "xc": "XC1052187"
-   }
+   },
+   "huevos_puesta": 4
   },
   {
    "id": "EU-021",
@@ -916,7 +936,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/751054315"
    },
-   "longitud_cm": 33,
+   "longitud_cm": 32.5,
    "peso_g": 170,
    "canto": {
     "archivo": "cantos/EU-021.mp3",
@@ -925,7 +945,8 @@
     "fuente": "https://xeno-canto.org/984693",
     "xc": "XC984693"
    },
-   "silueta": "siluetas/EU-021.png"
+   "silueta": "siluetas/EU-021.png",
+   "huevos_puesta": 3.5
   },
   {
    "id": "EU-022",
@@ -960,7 +981,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/612393120"
    },
-   "longitud_cm": 102,
+   "longitud_cm": 107.5,
    "peso_g": 3400,
    "canto": {
     "archivo": "cantos/EU-022.mp3",
@@ -969,7 +990,8 @@
     "fuente": "https://xeno-canto.org/1088360",
     "xc": "XC1088360"
    },
-   "silueta": "siluetas/EU-022.png"
+   "silueta": "siluetas/EU-022.png",
+   "huevos_puesta": 4
   },
   {
    "id": "EU-023",
@@ -1002,7 +1024,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/604896136"
    },
-   "longitud_cm": 150,
+   "longitud_cm": 152.5,
    "peso_g": 10500,
    "canto": {
     "archivo": "cantos/EU-023.mp3",
@@ -1011,7 +1033,8 @@
     "fuente": "https://xeno-canto.org/1073753",
     "xc": "XC1073753"
    },
-   "silueta": "siluetas/EU-023.png"
+   "silueta": "siluetas/EU-023.png",
+   "huevos_puesta": 5.8
   },
   {
    "id": "EU-024",
@@ -1044,7 +1067,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/669460097"
    },
-   "longitud_cm": 16,
+   "longitud_cm": 17,
    "peso_g": 35,
    "canto": {
     "archivo": "cantos/EU-024.mp3",
@@ -1053,7 +1076,8 @@
     "fuente": "https://xeno-canto.org/1040631",
     "xc": "XC1040631"
    },
-   "silueta": "siluetas/EU-024.png"
+   "silueta": "siluetas/EU-024.png",
+   "huevos_puesta": 3.5
   },
   {
    "id": "EU-025",
@@ -1086,7 +1110,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/396087402"
    },
-   "longitud_cm": 65,
+   "longitud_cm": 65.5,
    "peso_g": 3000,
    "canto": {
     "archivo": "cantos/EU-025.mp3",
@@ -1095,7 +1119,8 @@
     "fuente": "https://xeno-canto.org/1031218",
     "xc": "XC1031218"
    },
-   "silueta": "siluetas/EU-025.png"
+   "silueta": "siluetas/EU-025.png",
+   "huevos_puesta": 2
   },
   {
    "id": "EU-026",
@@ -1138,7 +1163,8 @@
     "fuente": "https://xeno-canto.org/1092528",
     "xc": "XC1092528"
    },
-   "silueta": "siluetas/EU-026.png"
+   "silueta": "siluetas/EU-026.png",
+   "huevos_puesta": 5
   },
   {
    "id": "EU-027",
@@ -1173,7 +1199,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/619927446"
    },
-   "longitud_cm": 26,
+   "longitud_cm": 28,
    "peso_g": 150,
    "canto": {
     "archivo": "cantos/EU-027.mp3",
@@ -1181,7 +1207,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/903292",
     "xc": "XC903292"
-   }
+   },
+   "huevos_puesta": 4
   },
   {
    "id": "EU-028",
@@ -1215,7 +1242,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/658622045"
    },
-   "longitud_cm": 47,
+   "longitud_cm": 46,
    "peso_g": 520,
    "canto": {
     "archivo": "cantos/EU-028.mp3",
@@ -1224,7 +1251,8 @@
     "fuente": "https://xeno-canto.org/1074688",
     "xc": "XC1074688"
    },
-   "silueta": "siluetas/EU-028.png"
+   "silueta": "siluetas/EU-028.png",
+   "huevos_puesta": 4.5
   },
   {
    "id": "EU-029",
@@ -1258,7 +1286,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/605461297"
    },
-   "longitud_cm": 47,
+   "longitud_cm": 46,
    "peso_g": 520,
    "canto": {
     "archivo": "cantos/EU-029.mp3",
@@ -1267,7 +1295,8 @@
     "fuente": "https://xeno-canto.org/1151696",
     "xc": "XC1151696"
    },
-   "silueta": "siluetas/EU-029.png"
+   "silueta": "siluetas/EU-029.png",
+   "huevos_puesta": 4.5
   },
   {
    "id": "EU-030",
@@ -1314,7 +1343,8 @@
     "fuente": "https://xeno-canto.org/1088498",
     "xc": "XC1088498"
    },
-   "silueta": "siluetas/EU-030.png"
+   "silueta": "siluetas/EU-030.png",
+   "huevos_puesta": 3.5
   },
   {
    "id": "EU-031",
@@ -1358,7 +1388,8 @@
     "fuente": "https://xeno-canto.org/1101394",
     "xc": "XC1101394"
    },
-   "silueta": "siluetas/EU-031.png"
+   "silueta": "siluetas/EU-031.png",
+   "huevos_puesta": 9.2
   },
   {
    "id": "EU-032",
@@ -1399,7 +1430,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1104028",
     "xc": "XC1104028"
-   }
+   },
+   "huevos_puesta": 3.5
   },
   {
    "id": "EU-033",
@@ -1443,7 +1475,8 @@
     "fuente": "https://xeno-canto.org/1100170",
     "xc": "XC1100170"
    },
-   "silueta": "siluetas/EU-033.png"
+   "silueta": "siluetas/EU-033.png",
+   "huevos_puesta": 5
   },
   {
    "id": "EU-034",
@@ -1477,7 +1510,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/608638671"
    },
-   "longitud_cm": 16.5,
+   "longitud_cm": 16.2,
    "peso_g": 28,
    "canto": {
     "archivo": "cantos/EU-034.mp3",
@@ -1486,7 +1519,8 @@
     "fuente": "https://xeno-canto.org/1083942",
     "xc": "XC1083942"
    },
-   "silueta": "siluetas/EU-034.png"
+   "silueta": "siluetas/EU-034.png",
+   "huevos_puesta": 4
   },
   {
    "id": "EU-035",
@@ -1521,7 +1555,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/608626431"
    },
-   "longitud_cm": 16,
+   "longitud_cm": 16.5,
    "peso_g": 35,
    "canto": {
     "archivo": "cantos/EU-035.mp3",
@@ -1530,7 +1564,8 @@
     "fuente": "https://xeno-canto.org/1143779",
     "xc": "XC1143779"
    },
-   "silueta": "siluetas/EU-035.png"
+   "silueta": "siluetas/EU-035.png",
+   "huevos_puesta": 5
   },
   {
    "id": "EU-036",
@@ -1564,7 +1599,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/605619894"
    },
-   "longitud_cm": 21,
+   "longitud_cm": 21.5,
    "peso_g": 80,
    "canto": {
     "archivo": "cantos/EU-036.mp3",
@@ -1573,7 +1608,8 @@
     "fuente": "https://xeno-canto.org/1071178",
     "xc": "XC1071178"
    },
-   "silueta": "siluetas/EU-036.png"
+   "silueta": "siluetas/EU-036.png",
+   "huevos_puesta": 5
   },
   {
    "id": "EU-037",
@@ -1616,7 +1652,8 @@
     "fuente": "https://xeno-canto.org/1166698",
     "xc": "XC1166698"
    },
-   "silueta": "siluetas/EU-037.png"
+   "silueta": "siluetas/EU-037.png",
+   "huevos_puesta": 1
   },
   {
    "id": "EU-038",
@@ -1651,7 +1688,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/605662682"
    },
-   "longitud_cm": 33,
+   "longitud_cm": 33.5,
    "peso_g": 300,
    "canto": {
     "archivo": "cantos/EU-038.mp3",
@@ -1660,7 +1697,8 @@
     "fuente": "https://xeno-canto.org/1082218",
     "xc": "XC1082218"
    },
-   "silueta": "siluetas/EU-038.png"
+   "silueta": "siluetas/EU-038.png",
+   "huevos_puesta": 7
   },
   {
    "id": "EU-039",
@@ -1693,7 +1731,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/664997051"
    },
-   "longitud_cm": 45,
+   "longitud_cm": 45.5,
    "peso_g": 300,
    "canto": {
     "archivo": "cantos/EU-039.mp3",
@@ -1702,7 +1740,8 @@
     "fuente": "https://xeno-canto.org/1133221",
     "xc": "XC1133221"
    },
-   "silueta": "siluetas/EU-039.png"
+   "silueta": "siluetas/EU-039.png",
+   "huevos_puesta": 5
   },
   {
    "id": "EU-040",
@@ -1746,7 +1785,8 @@
     "fuente": "https://xeno-canto.org/1088491",
     "xc": "XC1088491"
    },
-   "silueta": "siluetas/EU-040.png"
+   "silueta": "siluetas/EU-040.png",
+   "huevos_puesta": 4.5
   },
   {
    "id": "EU-041",
@@ -1789,7 +1829,8 @@
     "fuente": "https://xeno-canto.org/924517",
     "xc": "XC924517"
    },
-   "silueta": "siluetas/EU-041.png"
+   "silueta": "siluetas/EU-041.png",
+   "huevos_puesta": 4.5
   },
   {
    "id": "EU-042",
@@ -1831,7 +1872,8 @@
     "fuente": "https://xeno-canto.org/471729",
     "xc": "XC471729"
    },
-   "silueta": "siluetas/EU-042.png"
+   "silueta": "siluetas/EU-042.png",
+   "huevos_puesta": 2.5
   },
   {
    "id": "EU-043",
@@ -1866,7 +1908,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/605647193"
    },
-   "longitud_cm": 37,
+   "longitud_cm": 35.5,
    "peso_g": 280,
    "canto": {
     "archivo": "cantos/EU-043.mp3",
@@ -1875,7 +1917,8 @@
     "fuente": "https://xeno-canto.org/1072746",
     "xc": "XC1072746"
    },
-   "silueta": "siluetas/EU-043.png"
+   "silueta": "siluetas/EU-043.png",
+   "huevos_puesta": 2.5
   },
   {
    "id": "EU-044",
@@ -1908,7 +1951,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/605187560"
    },
-   "longitud_cm": 15,
+   "longitud_cm": 14.5,
    "peso_g": 28,
    "canto": {
     "archivo": "cantos/EU-044.mp3",
@@ -1916,7 +1959,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1082761",
     "xc": "XC1082761"
-   }
+   },
+   "huevos_puesta": 4.5
   },
   {
    "id": "EU-045",
@@ -1959,7 +2003,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1077467",
     "xc": "XC1077467"
-   }
+   },
+   "huevos_puesta": 5
   },
   {
    "id": "EU-046",
@@ -1992,7 +2037,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/402515284"
    },
-   "longitud_cm": 40,
+   "longitud_cm": 38,
    "peso_g": 390,
    "canto": {
     "archivo": "cantos/EU-046.mp3",
@@ -2001,7 +2046,8 @@
     "fuente": "https://xeno-canto.org/854570",
     "xc": "XC854570"
    },
-   "silueta": "siluetas/EU-046.png"
+   "silueta": "siluetas/EU-046.png",
+   "huevos_puesta": 2.5
   },
   {
    "id": "EU-047",
@@ -2035,7 +2081,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/651344755"
    },
-   "longitud_cm": 12.5,
+   "longitud_cm": 12,
    "peso_g": 16,
    "canto": {
     "archivo": "cantos/EU-047.mp3",
@@ -2043,7 +2089,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1101931",
     "xc": "XC1101931"
-   }
+   },
+   "huevos_puesta": 5
   },
   {
    "id": "EU-048",
@@ -2087,7 +2134,8 @@
     "fuente": "https://xeno-canto.org/1089961",
     "xc": "XC1089961"
    },
-   "silueta": "siluetas/EU-048.png"
+   "silueta": "siluetas/EU-048.png",
+   "huevos_puesta": 5.5
   },
   {
    "id": "EU-049",
@@ -2121,7 +2169,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/604485726"
    },
-   "longitud_cm": 17,
+   "longitud_cm": 16.5,
    "peso_g": 40,
    "canto": {
     "archivo": "cantos/EU-049.mp3",
@@ -2130,7 +2178,8 @@
     "fuente": "https://xeno-canto.org/1074107",
     "xc": "XC1074107"
    },
-   "silueta": "siluetas/EU-049.png"
+   "silueta": "siluetas/EU-049.png",
+   "huevos_puesta": 6.5
   },
   {
    "id": "EU-050",
@@ -2173,7 +2222,8 @@
     "fuente": "https://xeno-canto.org/1097115",
     "xc": "XC1097115"
    },
-   "silueta": "siluetas/EU-050.png"
+   "silueta": "siluetas/EU-050.png",
+   "huevos_puesta": 2
   },
   {
    "id": "EU-051",
@@ -2214,7 +2264,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1086333",
     "xc": "XC1086333"
-   }
+   },
+   "huevos_puesta": 4.5
   },
   {
    "id": "EU-052",
@@ -2247,7 +2298,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/607141485"
    },
-   "longitud_cm": 25,
+   "longitud_cm": 24.5,
    "peso_g": 100,
    "canto": {
     "archivo": "cantos/EU-052.mp3",
@@ -2255,7 +2306,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1101696",
     "xc": "XC1101696"
-   }
+   },
+   "huevos_puesta": 4
   },
   {
    "id": "EU-053",
@@ -2296,7 +2348,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1075871",
     "xc": "XC1075871"
-   }
+   },
+   "huevos_puesta": 10
   },
   {
    "id": "EU-054",
@@ -2340,7 +2393,8 @@
     "fuente": "https://xeno-canto.org/1107632",
     "xc": "XC1107632"
    },
-   "silueta": "siluetas/EU-054.png"
+   "silueta": "siluetas/EU-054.png",
+   "huevos_puesta": 3.5
   },
   {
    "id": "EU-055",
@@ -2374,7 +2428,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/608775708"
    },
-   "longitud_cm": 11,
+   "longitud_cm": 10.5,
    "peso_g": 8,
    "canto": {
     "archivo": "cantos/EU-055.mp3",
@@ -2382,7 +2436,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1071008",
     "xc": "XC1071008"
-   }
+   },
+   "huevos_puesta": 5.5
   },
   {
    "id": "EU-056",
@@ -2425,7 +2480,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1104227",
     "xc": "XC1104227"
-   }
+   },
+   "huevos_puesta": 3.5
   },
   {
    "id": "EU-057",
@@ -2472,7 +2528,8 @@
     "fuente": "https://xeno-canto.org/622693",
     "xc": "XC622693"
    },
-   "silueta": "siluetas/EU-057.png"
+   "silueta": "siluetas/EU-057.png",
+   "huevos_puesta": 1
   },
   {
    "id": "EU-058",
@@ -2515,7 +2572,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1087695",
     "xc": "XC1087695"
-   }
+   },
+   "huevos_puesta": 5.5
   },
   {
    "id": "EU-059",
@@ -2547,7 +2605,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/607034801"
    },
-   "longitud_cm": 34,
+   "longitud_cm": 33,
    "peso_g": 450,
    "canto": {
     "archivo": "cantos/EU-059.mp3",
@@ -2556,7 +2614,8 @@
     "fuente": "https://xeno-canto.org/1136060",
     "xc": "XC1136060"
    },
-   "silueta": "siluetas/EU-059.png"
+   "silueta": "siluetas/EU-059.png",
+   "huevos_puesta": 13
   },
   {
    "id": "EU-060",
@@ -2598,7 +2657,8 @@
     "fuente": "https://xeno-canto.org/1073191",
     "xc": "XC1073191"
    },
-   "silueta": "siluetas/EU-060.png"
+   "silueta": "siluetas/EU-060.png",
+   "huevos_puesta": 5
   },
   {
    "id": "EU-061",
@@ -2639,7 +2699,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1083706",
     "xc": "XC1083706"
-   }
+   },
+   "huevos_puesta": 5
   },
   {
    "id": "EU-062",
@@ -2672,7 +2733,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/607156077"
    },
-   "longitud_cm": 26,
+   "longitud_cm": 25,
    "peso_g": 105,
    "canto": {
     "archivo": "cantos/EU-062.mp3",
@@ -2680,7 +2741,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1093638",
     "xc": "XC1093638"
-   }
+   },
+   "huevos_puesta": 4
   },
   {
    "id": "EU-063",
@@ -2713,7 +2775,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/604763267"
    },
-   "longitud_cm": 17,
+   "longitud_cm": 18,
    "peso_g": 55,
    "canto": {
     "archivo": "cantos/EU-063.mp3",
@@ -2721,7 +2783,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1138755",
     "xc": "XC1138755"
-   }
+   },
+   "huevos_puesta": 4.5
   },
   {
    "id": "EU-064",
@@ -2755,7 +2818,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/604762164"
    },
-   "longitud_cm": 15,
+   "longitud_cm": 14.5,
    "peso_g": 24,
    "canto": {
     "archivo": "cantos/EU-064.mp3",
@@ -2764,7 +2827,8 @@
     "fuente": "https://xeno-canto.org/1083290",
     "xc": "XC1083290"
    },
-   "silueta": "siluetas/EU-064.png"
+   "silueta": "siluetas/EU-064.png",
+   "huevos_puesta": 4.5
   },
   {
    "id": "EU-065",
@@ -2805,7 +2869,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1099003",
     "xc": "XC1099003"
-   }
+   },
+   "huevos_puesta": 3.5
   },
   {
    "id": "EU-066",
@@ -2846,7 +2911,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1091310",
     "xc": "XC1091310"
-   }
+   },
+   "huevos_puesta": 6
   },
   {
    "id": "EU-067",
@@ -2890,7 +2956,8 @@
     "fuente": "https://xeno-canto.org/1082230",
     "xc": "XC1082230"
    },
-   "silueta": "siluetas/EU-067.png"
+   "silueta": "siluetas/EU-067.png",
+   "huevos_puesta": 9.5
   },
   {
    "id": "EU-068",
@@ -2931,7 +2998,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1097174",
     "xc": "XC1097174"
-   }
+   },
+   "huevos_puesta": 10
   },
   {
    "id": "EU-069",
@@ -2972,7 +3040,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1074487",
     "xc": "XC1074487"
-   }
+   },
+   "huevos_puesta": 4.5
   },
   {
    "id": "EU-070",
@@ -3008,7 +3077,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/642489723"
    },
-   "longitud_cm": 16,
+   "longitud_cm": 16.5,
    "peso_g": 21,
    "canto": {
     "archivo": "cantos/EU-070.mp3",
@@ -3017,7 +3086,8 @@
     "fuente": "https://xeno-canto.org/1101390",
     "xc": "XC1101390"
    },
-   "silueta": "siluetas/EU-070.png"
+   "silueta": "siluetas/EU-070.png",
+   "huevos_puesta": 4.5
   },
   {
    "id": "EU-071",
@@ -3050,7 +3120,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/530094365"
    },
-   "longitud_cm": 43,
+   "longitud_cm": 42.5,
    "peso_g": 800,
    "canto": {
     "archivo": "cantos/EU-071.mp3",
@@ -3059,7 +3129,8 @@
     "fuente": "https://xeno-canto.org/932897",
     "xc": "XC932897"
    },
-   "silueta": "siluetas/EU-071.png"
+   "silueta": "siluetas/EU-071.png",
+   "huevos_puesta": 3.5
   },
   {
    "id": "EU-072",
@@ -3094,7 +3165,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/608255446"
    },
-   "longitud_cm": 48,
+   "longitud_cm": 48.5,
    "peso_g": 1000,
    "canto": {
     "archivo": "cantos/EU-072.mp3",
@@ -3103,7 +3174,8 @@
     "fuente": "https://xeno-canto.org/1033541",
     "xc": "XC1033541"
    },
-   "silueta": "siluetas/EU-072.png"
+   "silueta": "siluetas/EU-072.png",
+   "huevos_puesta": 4
   },
   {
    "id": "EU-073",
@@ -3144,7 +3216,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1077472",
     "xc": "XC1077472"
-   }
+   },
+   "huevos_puesta": 7
   },
   {
    "id": "EU-074",
@@ -3184,7 +3257,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/899175",
     "xc": "XC899175"
-   }
+   },
+   "huevos_puesta": 6
   },
   {
    "id": "EU-075",
@@ -3228,7 +3302,8 @@
     "licencia": "CC BY-NC-SA 4.0",
     "fuente": "https://xeno-canto.org/1105940",
     "xc": "XC1105940"
-   }
+   },
+   "huevos_puesta": 2
   },
   {
    "id": "EU-076",
@@ -3270,7 +3345,8 @@
     "fuente": "https://xeno-canto.org/1078790",
     "xc": "XC1078790"
    },
-   "silueta": "siluetas/EU-076.png"
+   "silueta": "siluetas/EU-076.png",
+   "huevos_puesta": 2
   },
   {
    "id": "EU-077",
@@ -3312,7 +3388,8 @@
     "fuente": "https://xeno-canto.org/1100082",
     "xc": "XC1100082"
    },
-   "silueta": "siluetas/EU-077.png"
+   "silueta": "siluetas/EU-077.png",
+   "huevos_puesta": 6
   },
   {
    "id": "EU-078",
@@ -3346,7 +3423,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/641865904"
    },
-   "longitud_cm": 17,
+   "longitud_cm": 16.5,
    "peso_g": 40,
    "canto": {
     "archivo": "cantos/EU-078.mp3",
@@ -3355,7 +3432,8 @@
     "fuente": "https://xeno-canto.org/994407",
     "xc": "XC994407"
    },
-   "silueta": "siluetas/EU-078.png"
+   "silueta": "siluetas/EU-078.png",
+   "huevos_puesta": 2.5
   },
   {
    "id": "EU-079",
@@ -3389,7 +3467,7 @@
     "licencia": "CC0",
     "fuente": "https://www.inaturalist.org/photos/241794066"
    },
-   "longitud_cm": 80,
+   "longitud_cm": 77.5,
    "peso_g": 3200,
    "canto": {
     "archivo": "cantos/EU-079.mp3",
@@ -3398,7 +3476,8 @@
     "fuente": "https://xeno-canto.org/592676",
     "xc": "XC592676"
    },
-   "silueta": "siluetas/EU-079.png"
+   "silueta": "siluetas/EU-079.png",
+   "huevos_puesta": 2.5
   },
   {
    "id": "EU-080",
@@ -3434,7 +3513,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/349844888"
    },
-   "longitud_cm": 62,
+   "longitud_cm": 68.5,
    "peso_g": 2000,
    "canto": {
     "archivo": "cantos/EU-080.mp3",
@@ -3443,7 +3522,8 @@
     "fuente": "https://xeno-canto.org/654036",
     "xc": "XC654036"
    },
-   "silueta": "siluetas/EU-080.png"
+   "silueta": "siluetas/EU-080.png",
+   "huevos_puesta": 2
   },
   {
    "id": "EU-081",
@@ -3476,7 +3556,7 @@
     "licencia": "CC BY 4.0",
     "fuente": "https://www.inaturalist.org/photos/605461045"
    },
-   "longitud_cm": 83,
+   "longitud_cm": 82.5,
    "peso_g": 3300,
    "canto": {
     "archivo": "cantos/EU-081.mp3",
@@ -3485,7 +3565,8 @@
     "fuente": "https://xeno-canto.org/1076494",
     "xc": "XC1076494"
    },
-   "silueta": "siluetas/EU-081.png"
+   "silueta": "siluetas/EU-081.png",
+   "huevos_puesta": 5
   }
  ],
  "juego": {
@@ -3522,7 +3603,7 @@
   "duelos": {
    "puntos_victoria": 2,
    "premios_por_dia": 5,
-   "rondas": 3,
+   "rondas": 5,
    "categorias": [
     {
      "id": "envergadura",
@@ -3565,6 +3646,34 @@
      "campo": "citas_ebird_europa",
      "unidad": "citas",
      "gana": "menor"
+    },
+    {
+     "id": "longitud",
+     "nombre": "Longitud superior",
+     "campo": "longitud_cm",
+     "unidad": "cm",
+     "gana": "mayor"
+    },
+    {
+     "id": "longitud_inf",
+     "nombre": "Longitud inferior",
+     "campo": "longitud_cm",
+     "unidad": "cm",
+     "gana": "menor"
+    },
+    {
+     "id": "huevos",
+     "nombre": "Más huevos por puesta",
+     "campo": "huevos_puesta",
+     "unidad": "huevos",
+     "gana": "mayor"
+    },
+    {
+     "id": "huevos_inf",
+     "nombre": "Menos huevos por puesta",
+     "campo": "huevos_puesta",
+     "unidad": "huevos",
+     "gana": "menor"
     }
    ],
    "monedas_victoria": 10,
@@ -3592,5 +3701,5 @@
    "nacheira": 7
   }
  },
- "fuente_medidas": "Longitud, envergadura y peso: valores medios de guías de campo europeas y de las medias de anillamiento del BTO; revisados el 2026-12-19."
+ "fuente_medidas": "Longitud y huevos por puesta: Storchová, L. & Hořák, D. (2018). Life-history characteristics of European birds. Global Ecology and Biogeography 27: 400-406 (valores medios tomados de The Birds of the Western Palearctic). Paíño de Wilson (no cría en Europa) y tórtola europea: Myhrvold et al. (2015), An amniote life-history database, Ecology 96: 3109. Peso y envergadura: valores medios de guías de campo europeas y medias de anillamiento del BTO, revisados el 2026-12-19."
 }

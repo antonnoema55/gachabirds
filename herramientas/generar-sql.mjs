@@ -27,10 +27,16 @@ insert into public.cartas (id, set, rareza, nombre, en_sobres, datos) values
 ${filas.join(',\n')}
 on conflict (id) do update set set = excluded.set, rareza = excluded.rareza, nombre = excluded.nombre,
   en_sobres = excluded.en_sobres, datos = excluded.datos;
+
+-- Duelos abiertos con otro tamaño de equipo que el actual (p. ej. de 3 aves tras pasar a 5): se cancelan
+update public.duelos set estado = 'cancelado', actualizado = now()
+ where estado = 'abierto' and coalesce(array_length(cartas_a, 1), 0) <> coalesce((select (juego->'duelos'->>'rondas')::int from public.config where id = 1), 3);
 `;
 
 writeFileSync(join(raiz, 'supabase/02_datos.sql'), datos);
 const esquema = readFileSync(join(raiz, 'supabase/01_esquema.sql'), 'utf8');
+// Las aves personalizadas ya completadas también van en la instalación (son updates, se pueden repetir)
+const personalizadas = readFileSync(join(raiz, 'supabase/personalizadas.sql'), 'utf8');
 writeFileSync(join(raiz, 'supabase/instalar.sql'),
-  '-- GachaBirds · instalación completa: pega TODO este archivo en Supabase → SQL Editor → Run\n\n' + esquema + '\n\n' + datos);
+  '-- GachaBirds · instalación completa: pega TODO este archivo en Supabase → SQL Editor → Run\n\n' + esquema + '\n\n' + datos + '\n' + personalizadas);
 console.log(`OK: ${d.cartas.length} cartas → supabase/02_datos.sql y supabase/instalar.sql`);
