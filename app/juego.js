@@ -129,7 +129,7 @@ const nombreTop=i=>limpio(nombres[i])||'Jugador '+String(i).slice(0,4);
 /* ---------- sobres ---------- */
 function tirarLocal(prob){const rs=D.rarezas.map(r=>r.id),tot=rs.reduce((a,r)=>a+(prob[r]||0),0);let x=Math.random()*tot;for(const r of rs){x-=prob[r]||0;if(x<0)return r}return rs[0]}
 function abrirPrueba(cfg){/* solo modo prueba del admin: no se guarda nada */
-  const res=[];for(let i=0;i<cfg.cartas;i++){const r=tirarLocal(cfg.prob),l=BASE.filter(c=>c.rareza===r),c=l[Math.floor(Math.random()*l.length)];res.push({c,nueva:!owned()[c.id],pts:PTS[c.rareza]})}return res}
+  const res=[];for(let i=0;i<cfg.cartas;i++){const r=tirarLocal(cfg.prob),l=BASE.filter(c=>c.rareza===r),c=l[Math.floor(Math.random()*l.length)];{const n=!owned()[c.id]&&!res.some(x=>x.c.id===c.id);res.push({c,nueva:n,pts:n?PTS[c.rareza]:0})}}return res}
 const ordenar=res=>{const ord=D.rarezas.map(r=>r.id);return res.sort((a,b)=>ord.indexOf(a.c.rareza)-ord.indexOf(b.c.rareza))};
 function oddsHTML(prob){const tot=Object.values(prob).reduce((a,b)=>a+b,0);return `<div class="odds">${D.rarezas.map(r=>`<div style="--c:${r.color}"><span>${esc(r.nombre)}</span><i style="width:${Math.max(2,(prob[r.id]||0)/tot*100)}%"></i><b>${String(+((prob[r.id]||0)/tot*100).toFixed(1)).replace('.',',')}%</b></div>`).join('')}</div>`}
 const ZZ=(()=>{const n=18,d=2.4,pts=[];for(let i=0;i<=n;i++)pts.push(`${i*100/n}% ${i%2?d:0}%`);for(let i=n;i>=0;i--)pts.push(`${i*100/n}% ${100-(i%2?d:0)}%`);return `polygon(${pts.join(',')})`})();
@@ -139,7 +139,7 @@ function renderSobres(){
   const s=J.sobre,e=J.sobre_extra,ok=!!yo&&(prueba||!yo.diario_abierto),okE=!!yo&&(yo.extras>0||prueba);
   $('t-sobres').innerHTML=`<div class="panels">
 <div class="panel"><div class="sob">${packHTML('abrirD','',s.portada,s.nombre,s.cartas+' cartas',ok,'Abrir sobre diario')}<div><h2>${esc(s.nombre)}</h2><p class="muted">${s.cartas} cartas, uno al día. Se recarga a las 00:00, hora española. También puedes comprar sobres en la Tienda.</p>${oddsHTML(s.prob)}
-<p class="small muted">Probabilidad por carta. Cada carta suma puntos al top según lo difícil que es que salga: ${D.rarezas.map(r=>`${esc(r.nombre.toLowerCase())} ${PTS[r.id]}`).join(', ')}.</p>
+<p class="small muted">Probabilidad por carta. Cada ave nueva suma puntos al top según su rareza (las repetidas no suman): ${D.rarezas.map(r=>`${esc(r.nombre.toLowerCase())} ${PTS[r.id]}`).join(', ')}.</p>
 <p class="big">${!yo?'Cargando…':ok?(prueba?'Toca el sobre (modo prueba)':'¡Toca el sobre para abrirlo!'):'Ya lo has abierto hoy'}</p></div></div></div>
 <div class="panel"><div class="sob">${packHTML('abrirE','oro',e.portada,e.nombre,e.cartas+' carta',okE,'Abrir sobre de premio')}<div><h2>${esc(e.nombre)}</h2><p class="muted">${e.cartas} carta con más opciones de rareza. Se gana acertando los dos juegos del día o ganando un duelo.</p>${oddsHTML(e.prob)}
 <p class="big">Tienes ${yo?.extras||0}</p></div></div></div>
@@ -159,7 +159,7 @@ ${yo?.es_admin?`<div class="panel"><h2>Modo prueba</h2><p class="muted small">So
 }
 function mostrar(tit,res){
   const tot=res.reduce((a,x)=>a+x.pts,0);
-  $('ovin').innerHTML=`<h2>${esc(tit)}</h2><p>Toca cada carta para darle la vuelta</p><div class="deal">${res.map(({c,nueva,pts},i)=>`<button class="flip" data-i="${i}" aria-label="Carta ${i+1}, boca abajo"><div><div class="bk">Gacha<br>Birds</div><div class="fr">${cardHTML(c)}</div></div><span class="pts">${nueva?'¡Nueva! ':''}+${pts} pt</span></button>`).join('')}</div>
+  $('ovin').innerHTML=`<h2>${esc(tit)}</h2><p>Toca cada carta para darle la vuelta</p><div class="deal">${res.map(({c,nueva,pts},i)=>`<button class="flip" data-i="${i}" aria-label="Carta ${i+1}, boca abajo"><div><div class="bk">Gacha<br>Birds</div><div class="fr">${cardHTML(c)}</div></div><span class="pts">${nueva?`¡Nueva! +${pts} pt`:'Repetida'}</span></button>`).join('')}</div>
 <p id="sum" style="margin-top:30px" hidden>Has sumado <b>${tot} puntos</b>${prueba?' (modo prueba, no se guardan)':''}.</p><div class="row" style="justify-content:center;margin-top:10px"><button id="todas">Ver todas</button><button id="cerrar">Cerrar</button></div>`;
   $('ov').classList.add('on');document.body.style.overflow='hidden';
   const fs=[...$('ovin').querySelectorAll('.flip')];
@@ -448,7 +448,7 @@ async function renderTop(){
   for(const x of [...topCache.esta,...topCache.ant])if(x.alias)nombres[x.jugador]=x.alias;
   const tabla=l=>l.length?`<table><tr><th>#</th><th>Jugador</th><th class="n">Puntos</th></tr>${l.map((x,i)=>`<tr class="${x.jugador===uid?'yo':''}"><td>${i+1}</td><td>${esc(nombreTop(x.jugador))+(x.jugador===uid?" (tú)":"")}</td><td class="n">${num(x.puntos)}</td></tr>`).join('')}</table>`:'<p class="muted">Todavía nadie ha sumado puntos.</p>';
   const gan=topCache.ant[0];
-  el.innerHTML=`<div class="panels"><div class="panel"><h2>Esta semana</h2><p class="small muted">Semana ${esc(yo.semana)}. Se cierra el domingo a las 23:59, hora española. Suman las cartas que consigues y los duelos que ganas.</p>${tabla(topCache.esta)}</div>
+  el.innerHTML=`<div class="panels"><div class="panel"><h2>Esta semana</h2><p class="small muted">Semana ${esc(yo.semana)}. Se cierra el domingo a las 23:59, hora española. Suman las aves nuevas que consigues (las repetidas no) y los duelos que ganas.</p>${tabla(topCache.esta)}</div>
 <div class="panel"><h2>Semana pasada</h2>${gan?`<div class="msg">🏆 Ganador: <b>${esc(nombreTop(gan.jugador))}</b>. Su premio es un ave personalizada, sin puntos, que puede usar en los duelos.</div>`:''}${tabla(topCache.ant.slice(0,10))}</div>
 ${yo.es_admin?adminHTML(gan):''}</div>`;
   if($('pz'))$('pz').onclick=guardarCustom;

@@ -132,6 +132,7 @@ create table if not exists public.duelos (
 );
 create index if not exists duelos_creado on public.duelos (creado desc);
 alter table public.duelos add column if not exists bot boolean not null default false;
+alter table public.duelos add column if not exists premio text;  -- qué premio cobró el ganador: puntos, sobre o monedas
 alter table public.duelos add column if not exists invitado uuid references public.perfiles (id) on delete cascade;  -- revancha: solo él puede aceptar  -- true = contra el bot (b queda vacío)
 
 -- Cartas elegidas en cada ronda. Nadie puede leerlas: así el rival no ve
@@ -409,9 +410,10 @@ begin
   for i in 1 .. (cfg->>'cartas')::int loop
     c := _tirar(cfg->'prob');
     nueva := not exists (select 1 from coleccion where jugador = u and carta = c and cantidad > 0);
+    -- solo da puntos un ave que aún no tenías; las repetidas no suman
     insert into coleccion (jugador, carta, cantidad) values (u, c, 1)
       on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1, adquirida = case when coleccion.cantidad = 0 then now() else coleccion.adquirida end;
-    pts := _puntos_carta(c);
+    pts := case when nueva then _puntos_carta(c) else 0 end;
     tot := tot + pts;
     res := res || jsonb_build_object('id', c, 'nueva', nueva, 'puntos', pts);
   end loop;
@@ -504,7 +506,7 @@ begin
   nueva := not exists (select 1 from coleccion c where c.jugador = u and c.carta = comprar_carta.carta and cantidad > 0);
   insert into coleccion (jugador, carta, cantidad) values (u, carta, 1)
     on conflict on constraint coleccion_pkey do update set cantidad = coleccion.cantidad + 1, adquirida = case when coleccion.cantidad = 0 then now() else coleccion.adquirida end;
-  pts := _puntos_carta(carta);
+  pts := case when nueva then _puntos_carta(carta) else 0 end;  -- las repetidas no suman
   perform _sumar(u, pts);
   return jsonb_build_object('cartas', jsonb_build_array(jsonb_build_object('id', carta, 'nueva', nueva, 'puntos', pts)), 'puntos', pts);
 end $$;
@@ -789,7 +791,7 @@ begin
     if dc->>'bot_premio' = 'repucoins' then
       if tipo <> 'monedas' then raise exception 'tipo_invalido'; end if;
       update perfiles set monedas = monedas + coalesce((dc->>'bot_repucoins')::int, 5) where id = u;
-      update duelos set cobrado_en = now() where id = d.id;
+      update duelos set cobrado_en = now(), premio = tipo where id = d.id;
       return;
     end if;
   end if;
@@ -803,7 +805,7 @@ begin
   elsif tipo = 'puntos' then perform _sumar(u, coalesce((dc->>'puntos_victoria')::int, 2));
   elsif tipo = 'sobre' then update perfiles set extras = extras + 1 where id = u;
   else raise exception 'tipo_invalido'; end if;
-  update duelos set cobrado_en = now() where id = d.id;
+  update duelos set cobrado_en = now(), premio = tipo where id = d.id;
 end $$;
 
 create or replace function public.premios_hoy() returns int
