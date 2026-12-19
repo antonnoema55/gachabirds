@@ -51,6 +51,7 @@ create table if not exists public.perfiles (
 );
 create unique index if not exists perfiles_alias_unico on public.perfiles (lower(alias));
 alter table public.perfiles add column if not exists monedas int not null default 0 check (monedas >= 0);
+alter table public.perfiles add column if not exists equipos jsonb not null default '[null,null,null]';  -- 3 equipos guardados para duelos
 
 -- Aves personalizadas (premio del top semanal)
 create table if not exists public.personalizadas (
@@ -363,6 +364,7 @@ begin
     'es_admin', p.es_admin,
     'extras', p.extras,
     'monedas', p.monedas,
+    'equipos', p.equipos,
     'diario_abierto', p.ultimo_diario = f,
     'owned', coalesce((select jsonb_object_agg(carta, cantidad) from coleccion where jugador = u and cantidad > 0), '{}'),
     'puntos_semana', coalesce((select puntos from puntos where jugador = u and semana = _semana(f)), 0),
@@ -659,6 +661,20 @@ begin
   update duelos set rondas = rs, actualizado = now() where id = d.id;
 end $$;
 
+-- Guarda (o borra, con mano vacía) uno de los 3 equipos predeterminados para duelos
+create or replace function public.guardar_equipo(hueco int, mano text[]) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); e jsonb;
+begin
+  if hueco not between 1 and 3 then raise exception 'hueco_invalido'; end if;
+  if coalesce(array_length(mano, 1), 0) > 0 and not _mano_valida(u, mano) then raise exception 'mano_invalida'; end if;
+  select coalesce(equipos, '[null,null,null]') into e from perfiles where id = u for update;
+  while jsonb_array_length(e) < 3 loop e := e || 'null'::jsonb; end loop;
+  e := jsonb_set(e, array[(hueco - 1)::text], case when coalesce(array_length(mano, 1), 0) = 0 then 'null'::jsonb else to_jsonb(mano) end);
+  update perfiles set equipos = e where id = u;
+  return e;
+end $$;
+
 -- ---------- bot ----------
 -- Elige la carta del bot para la ronda r. Solo mira la categoría de esta ronda (como un jugador):
 -- saca la carta que mejor queda en ella y, si aún quedan rondas, guarda las que valen para muchas categorías.
@@ -830,7 +846,7 @@ begin
               'mi_estado','poner_alias','lista_jugadores','abrir_sobre','juego_hoy','responder_juego','crear_duelo',
               'unirse_duelo','cancelar_duelo','jugar_carta','ver_duelo','cobrar_premio','premios_hoy','publicar_cambio',
               'aceptar_cambio','cancelar_cambio','top_semanal','crear_personalizada',
-              '_abrir_cartas','_precio','_generar_tienda','_bot_elige','crear_duelo_bot','tienda_hoy','comprar_carta','comprar_sobre','vender_carta')
+              '_abrir_cartas','_precio','_generar_tienda','_bot_elige','crear_duelo_bot','guardar_equipo','tienda_hoy','comprar_carta','comprar_sobre','vender_carta')
   loop
     execute format('revoke all on function %s from public', f.sig);
     if exists (select 1 from pg_roles where rolname = 'anon') then execute format('revoke all on function %s from anon', f.sig); end if;
