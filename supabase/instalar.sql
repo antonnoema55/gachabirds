@@ -179,7 +179,10 @@ create policy "leer cambios" on public.cambios for select to authenticated using
 grant usage on schema public to anon, authenticated;
 grant select on public.config, public.cartas to anon, authenticated;
 grant select on public.perfiles, public.personalizadas, public.coleccion, public.puntos,
-                public.respuestas, public.duelos, public.cambios to authenticated;
+                public.respuestas, public.cambios to authenticated;
+-- Duelos: las manos (cartas_a, cartas_b) no se pueden leer; cada uno ve la suya con ver_duelo()
+revoke select on public.duelos from anon, authenticated;
+grant select (id, estado, a, b, cats, rondas, ganador, cobrado_en, creado, actualizado) on public.duelos to authenticated;
 
 -- ---------------------------------------------------------------------
 -- Ayudas internas
@@ -533,7 +536,9 @@ begin
   r := jsonb_array_length(d.rondas);
   otro := case when u = d.a then d.b else d.a end;
   select carta into mia from duelo_jugadas j where j.duelo = d.id and j.ronda = r and j.jugador = u;
-  return to_jsonb(d) || jsonb_build_object(
+  -- sin las manos: solo se devuelve la tuya; del rival solo se ven las cartas ya jugadas (en rondas)
+  return (to_jsonb(d) - 'cartas_a' - 'cartas_b') || jsonb_build_object(
+    'mi_mano', case when u = d.a then d.cartas_a when u = d.b then d.cartas_b end,
     'mi_eleccion', case when u in (d.a, d.b) then mia end,
     'rival_eligio', exists (select 1 from duelo_jugadas j where j.duelo = d.id and j.ronda = r and j.jugador = otro));
 end $$;

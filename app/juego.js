@@ -68,7 +68,7 @@ async function refrescar(){
 }
 async function cargarJugadores(){const {data}=await sb.rpc('lista_jugadores');jugadores=data||[];for(const j of jugadores)nombres[j.id]=j.alias||''}
 async function cargarCustom(){const {data}=await sb.from('personalizadas').select('*');CUSTOM=(data||[]).map(p=>({...(p.datos||{}),id:p.id,nombre:p.nombre,dueno:p.dueno,pendiente:p.pendiente,rareza:'personalizada'}))}
-async function cargarDuelos(){const {data}=await sb.from('duelos').select('*').order('creado',{ascending:false}).limit(60);duelos=data||[]}
+async function cargarDuelos(){const {data}=await sb.from('duelos').select('id,estado,a,b,cats,rondas,ganador,cobrado_en,creado,actualizado').order('creado',{ascending:false}).limit(60);duelos=data||[]}
 async function cargarCambios(){const {data}=await sb.from('cambios').select('*').order('creado',{ascending:false}).limit(100);cambios=data||[]}
 let rtTimer=null;
 function escuchar(){
@@ -279,9 +279,9 @@ function renderDuelo(){
   const yoL=d.a===uid?'a':d.b===uid?'b':null,otro=yoL==='a'?d.b:d.a;
   const back='<button id="vol">Volver a duelos</button>';
   const volver=()=>{cerrarDuelo();cargarDuelos().then(renderDuelos)};
-  if(d.estado==='abierto'||d.estado==='cancelado'){el.innerHTML=`<div class="panel"><h2>${d.estado==='cancelado'?'Duelo cancelado':'Esperando rival'}</h2><p class="muted">${d.estado==='cancelado'?'Este duelo se canceló.':'Tu duelo está abierto. Cuando alguien lo acepte, empezará aquí.'}</p><div class="hand">${d.cartas_a.map(i=>C(i)?cardHTML(C(i)):'').join('')}</div><div class="row" style="margin-top:12px">${back}${yoL==='a'&&d.estado==='abierto'?'<button id="canc">Cancelar duelo</button>':''}</div></div>`;
+  if(d.estado==='abierto'||d.estado==='cancelado'){el.innerHTML=`<div class="panel"><h2>${d.estado==='cancelado'?'Duelo cancelado':'Esperando rival'}</h2><p class="muted">${d.estado==='cancelado'?'Este duelo se canceló.':'Tu duelo está abierto. Cuando alguien lo acepte, empezará aquí.'}</p><div class="hand">${(d.mi_mano||[]).map(i=>C(i)?cardHTML(C(i)):'').join('')}</div><div class="row" style="margin-top:12px">${back}${yoL==='a'&&d.estado==='abierto'?'<button id="canc">Cancelar duelo</button>':''}</div></div>`;
     $('vol').onclick=volver;if($('canc'))$('canc').onclick=async()=>{try{await rpc('cancelar_duelo',{duelo:duActual})}catch(e){}volver()};return}
-  const R=rondasDe(d),fin=d.estado==='fin',mine=yoL==='b'?d.cartas_b:d.cartas_a,suyas=yoL==='b'?d.cartas_a:d.cartas_b;
+  const R=rondasDe(d),fin=d.estado==='fin',mine=d.mi_mano||[],suyas=R.rs.map(x=>yoL==='b'?x.ca:x.cb);
   const yoIdx=yoL==='b'?2:1,usadas=R.rs.map(x=>yoL==='b'?x.cb:x.ca),r=R.rs.length;
   const marc=`<div class="rounds">${R.rs.map((x,i)=>`<span class="${x.g===0?'':x.g===yoIdx?'w':'l'}">Ronda ${i+1}: ${esc(x.cat.nombre)} · ${x.g===0?'empate':x.g===yoIdx?'ganada':'perdida'}</span>`).join('')}</div>`;
   let cuerpo='';
@@ -294,7 +294,7 @@ function renderDuelo(){
     else cuerpo+=`<p>Elige qué carta sacas en esta ronda:${d.rival_eligio?' <b>(tu rival ya ha elegido)</b>':''}</p>`;
   }
   const hand=`<h3 style="margin:16px 0 0">Tus cartas</h3><div class="hand" id="hand">${mine.map(i=>`<div data-j="${esc(i)}" class="${usadas.includes(i)||d.mi_eleccion===i?'used':''}">${C(i)?cardHTML(C(i)):''}</div>`).join('')}</div>
-<h3 style="margin:16px 0 0">Cartas de ${esc(nombre(otro))}</h3><div class="hand">${suyas.map(i=>`<div class="${R.rs.some(x=>(yoL==='b'?x.ca:x.cb)===i)?'used':''}">${C(i)?cardHTML(C(i)):''}</div>`).join('')}</div>`;
+<h3 style="margin:16px 0 0">Cartas de ${esc(nombre(otro))}</h3><p class="small muted" style="margin:2px 0 0">Solo ves las que ya ha jugado.</p><div class="hand">${suyas.map(i=>`<div class="used">${C(i)?cardHTML(C(i)):''}</div>`).join('')}${Array.from({length:Math.max(0,3-suyas.length)},()=>'<div><div class="dorso" aria-label="Carta oculta">Gacha<br>Birds</div></div>').join('')}</div>`;
   const ult=R.rs.length?R.rs[R.rs.length-1]:null;
   const ultHTML=ult?`<p style="margin:14px 0 0"><b>Última ronda (${esc(ult.cat.nombre)}):</b> ${ult.g===0?'empate':ult.g===yoIdx?'¡la has ganado!':'la ha ganado tu rival'}</p><div class="vs"><div>${cardHTML(C(yoL==='b'?ult.cb:ult.ca))}<p>${ult.g===yoIdx?'🏆':''}</p></div><b>vs</b><div>${cardHTML(C(yoL==='b'?ult.ca:ult.cb))}<p>${ult.g&&ult.g!==yoIdx?'🏆':''}</p></div></div>`:'';
   el.innerHTML=`<div class="panel"><h2>Duelo contra ${esc(nombre(otro))}</h2>${marc}${cuerpo}${ultHTML}${hand}<div class="row" style="margin-top:14px">${back}</div></div>`;
