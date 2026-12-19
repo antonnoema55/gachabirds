@@ -74,7 +74,7 @@ async function refrescar(){
 }
 async function cargarJugadores(){const {data}=await sb.rpc('lista_jugadores');jugadores=data||[];for(const j of jugadores)nombres[j.id]=j.alias||''}
 async function cargarCustom(){const {data}=await sb.from('personalizadas').select('*');CUSTOM=(data||[]).map(p=>({...(p.datos||{}),id:p.id,nombre:p.nombre,dueno:p.dueno,pendiente:p.pendiente,rareza:'personalizada'}))}
-async function cargarDuelos(){const {data}=await sb.from('duelos').select('id,estado,a,b,bot,cats,rondas,ganador,cobrado_en,creado,actualizado').order('creado',{ascending:false}).limit(60);duelos=data||[]}
+async function cargarDuelos(){const {data}=await sb.from('duelos').select('id,estado,a,b,bot,invitado,cats,rondas,ganador,cobrado_en,creado,actualizado').order('creado',{ascending:false}).limit(60);duelos=data||[]}
 async function cargarCambios(){const {data}=await sb.from('cambios').select('*').order('creado',{ascending:false}).limit(100);cambios=data||[]}
 let rtTimer=null;
 function escuchar(){
@@ -248,14 +248,16 @@ async function renderDuelos(){
   const el=$('t-duelos');
   if(!yo){el.innerHTML='<p>Cargando…</p>';return}
   if(duActual)return renderDuelo();
-  const abiertos=duelos.filter(d=>d.estado==='abierto'&&d.a!==uid),mios=duelos.filter(d=>(d.a===uid||d.b===uid)&&d.estado!=='cancelado').slice(0,12);
+  const abiertos=duelos.filter(d=>d.estado==='abierto'&&d.a!==uid&&(!d.invitado||d.invitado===uid)).sort((x,y)=>(y.invitado===uid)-(x.invitado===uid)),mios=duelos.filter(d=>(d.a===uid||d.b===uid)&&d.estado!=='cancelado').slice(0,12);
   el.innerHTML=`<p class="muted">Elige 3 de tus cartas. Se juega al mejor de 3 rondas: en cada ronda sale al azar una de las ${CATS().length} categorías (${CATS().map(c=>esc(c.nombre.toLowerCase())).join(', ')}) y los dos elegís a la vez, sin ver la del otro, qué carta sacar. Cada carta se usa una vez. Si no hay nadie con quien jugar, puedes jugar contra el bot, que usa 3 aves cualesquiera del juego y da los mismos premios. Si al final hay empate, se juega una ronda de desempate con otra categoría y podéis sacar cualquiera de vuestras 3 cartas. Quien gane elige ${J.duelos.puntos_victoria} puntos o un sobre de 1 carta. Cuando ya has cobrado los ${J.duelos.premios_por_dia} premios del día, cada victoria te da ${J.duelos.monedas_victoria} repucoins. Premios de duelo hoy: ${premiosHoy} de ${J.duelos.premios_por_dia}.</p>
-<div class="panels"><div class="panel"><h2>Crear un duelo</h2>${misCartas().length<3?'<p>Necesitas al menos 3 cartas. Abre tu sobre diario.</p>':`${equiposHTML()}<p class="small muted">Elige 3 cartas (${selec.length}/3).</p><div class="pick" id="pk"></div><div class="row" style="margin-top:10px"><button class="pri" id="crear" ${selec.length===3?'':'disabled'}>Crear duelo</button><button class="pri" id="bot" ${selec.length===3?'':'disabled'}>Jugar contra el bot</button></div>`}</div>
-<div class="panel"><h2>Duelos abiertos</h2>${abiertos.length?`<table>${abiertos.map(d=>`<tr><td>${esc(nombre(d.a))}</td><td class="n"><button data-unir="${esc(d.id)}" ${selec.length===3?'':'disabled'}>Aceptar</button></td></tr>`).join('')}</table><p class="small muted">Para aceptar, elige antes tus 3 cartas a la izquierda.</p>`:'<p class="muted">No hay ninguno. Crea uno y espera a que alguien lo acepte.</p>'}
-<h2 style="margin-top:18px">Tus duelos</h2>${mios.length?`<table>${mios.map(d=>`<tr><td>${d.bot?'🤖 Bot':d.b?esc(nombre(d.a===uid?d.b:d.a)):'Esperando rival'}</td><td>${d.estado==='fin'?(d.ganador===uid?'Ganado':d.ganador==='empate'?'Empate':'Perdido'):d.estado==='jugando'?'En juego':'Abierto'}</td><td class="n"><button data-ver="${esc(d.id)}">${d.estado==='abierto'?'Ver':'Abrir'}</button></td></tr>`).join('')}</table>`:'<p class="muted">Aún no has jugado ninguno.</p>'}</div></div>`;
+<div class="panels"><div class="panel"><h2>Crear un duelo</h2>${revancha?`<div class="msg" style="margin-bottom:10px"><b>${revancha.bot?'Otra partida contra el bot':'Revancha contra '+esc(nombre(revancha.rival))}</b>: elige tus 3 cartas o un equipo y pulsa el botón.<div class="row" style="margin-top:8px"><button class="pri" id="revGo" ${selec.length===3?'':'disabled'}>${revancha.bot?'Jugar contra el bot':'Retar a '+esc(nombre(revancha.rival))}</button><button id="revNo">Cancelar</button></div></div>`:''}${misCartas().length<3?'<p>Necesitas al menos 3 cartas. Abre tu sobre diario.</p>':`${equiposHTML()}<p class="small muted">Elige 3 cartas (${selec.length}/3).</p><div class="pick" id="pk"></div><div class="row" style="margin-top:10px"><button class="pri" id="crear" ${selec.length===3?'':'disabled'}>Crear duelo</button><button class="pri" id="bot" ${selec.length===3?'':'disabled'}>Jugar contra el bot</button></div>`}</div>
+<div class="panel"><h2>Duelos abiertos</h2>${abiertos.length?`<table>${abiertos.map(d=>`<tr><td>${d.invitado===uid?'🔁 Revancha de '+esc(nombre(d.a)):esc(nombre(d.a))}</td><td class="n"><button data-unir="${esc(d.id)}" ${selec.length===3?'':'disabled'}>Aceptar</button></td></tr>`).join('')}</table><p class="small muted">Para aceptar, elige antes tus 3 cartas a la izquierda.</p>`:'<p class="muted">No hay ninguno. Crea uno y espera a que alguien lo acepte.</p>'}
+<h2 style="margin-top:18px">Tus duelos</h2>${mios.length?`<table>${mios.map(d=>`<tr><td>${d.bot?'🤖 Bot':d.b?esc(nombre(d.a===uid?d.b:d.a)):d.invitado?'Revancha: esperando a '+esc(nombre(d.invitado)):'Esperando rival'}</td><td>${d.estado==='fin'?(d.ganador===uid?'Ganado':d.ganador==='empate'?'Empate':'Perdido'):d.estado==='jugando'?'En juego':'Abierto'}</td><td class="n"><button data-ver="${esc(d.id)}">${d.estado==='abierto'?'Ver':'Abrir'}</button></td></tr>`).join('')}</table>`:'<p class="muted">Aún no has jugado ninguno.</p>'}</div></div>`;
   if($('pk')){$('pk').innerHTML=misCartas().map(c=>`<div data-s="${esc(c.id)}" class="${selec.includes(c.id)?'sel':''}">${cardHTML(c)}</div>`).join('');
     $('pk').querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const id=x.dataset.s;if(selec.includes(id))selec=selec.filter(i=>i!==id);else if(selec.length<3)selec.push(id);renderDuelos()})}
   if($('crear'))$('crear').onclick=crearDuelo;
+  if($('revGo'))$('revGo').onclick=()=>volverAJugar(revancha,selec.slice());
+  if($('revNo'))$('revNo').onclick=()=>{revancha=null;renderDuelos()};
   el.querySelectorAll('[data-usaeq]').forEach(b=>b.onclick=()=>{const q=(yo.equipos||[])[+b.dataset.usaeq];selec=(q?.cartas||q||[]).slice();renderDuelos()});
   el.querySelectorAll('[data-nomeq]').forEach(x=>{x.onkeydown=e=>{if(e.key==='Enter')x.blur()};x.onchange=()=>renombrarEquipo(+x.dataset.nomeq,x.value)});
   el.querySelectorAll('[data-guardaeq]').forEach(b=>b.onclick=()=>guardarEquipo(+b.dataset.guardaeq,selec.slice()));
@@ -280,6 +282,14 @@ async function renombrarEquipo(i,nombre){
   nombre=limpio(nombre);if(!nombre)return renderDuelos();
   try{yo.equipos=await rpc('renombrar_equipo',{hueco:i+1,nombre});renderDuelos();alertaEn('t-duelos','Nombre guardado.',true)}
   catch(e){alertaEn('t-duelos',msgErr(e));renderDuelos()}
+}
+/* volver a jugar: contra el bot o revancha contra la misma persona (solo ella puede aceptarla) */
+let revancha=null;
+async function volverAJugar(r,mano){
+  try{
+    const id=r.bot?await rpc('crear_duelo_bot',{mano}):await rpc('crear_duelo',{mano,invitado:r.rival});
+    revancha=null;selec=[];await cargarDuelos();abrirDuelo(id);
+  }catch(e){alertaEn('t-duelos',msgErr(e,'No se ha podido empezar el duelo.'))}
 }
 async function crearDuelo(){
   if(selec.length!==3)return;
@@ -317,7 +327,7 @@ function renderDuelo(){
   const N=J.duelos.rondas,yoIdx=yoL==='b'?2:1,r=R.rs.length,desemp=r>=N,usadas=desemp?[]:R.rs.map(x=>yoL==='b'?x.cb:x.ca);
   const marc=`<div class="rounds">${R.rs.map((x,i)=>`<span class="${x.g===0?'':x.g===yoIdx?'w':'l'}">${i>=J.duelos.rondas?'Desempate':'Ronda '+(i+1)}: ${esc(x.cat.nombre)} · ${x.g===0?'empate':x.g===yoIdx?'ganada':'perdida'}</span>`).join('')}</div>`;
   let cuerpo='';
-  if(fin){const g=d.ganador;cuerpo=`<p class="big">${!yoL?'Duelo terminado':g===uid?'¡Has ganado el duelo!':g==='empate'?'Empate':'Has perdido el duelo'}</p>`+premioHTML(d)}
+  if(fin){const g=d.ganador;cuerpo=`<p class="big">${!yoL?'Duelo terminado':g===uid?'¡Has ganado el duelo!':g==='empate'?'Empate':'Has perdido el duelo'}</p>`+premioHTML(d)+(yoL?`<div class="row" style="margin-top:10px" id="otra"><button class="pri" id="otraBtn">🔁 Volver a jugar${d.bot?'':' contra '+esc(rival)}</button></div>`:'')}
   else{
     const cat=catDe(d.cats[r]);
     cuerpo=`<p>${desemp?'<b>Ronda de desempate.</b>':`Ronda ${r+1} de ${N}.`} Categoría: <span class="cat">${esc(cat.nombre)}</span> <span class="muted small">(gana ${cat.gana==='mayor'?'el valor más alto':'el valor más bajo'})</span></p>`;
@@ -333,6 +343,12 @@ function renderDuelo(){
   $('vol').onclick=volver;
   if(yoL&&!fin&&!d.mi_eleccion)el.querySelectorAll('#hand [data-j]:not(.used)').forEach(x=>{x.style.cursor='pointer';x.onclick=()=>jugar(x.dataset.j)});
   el.querySelectorAll('[data-premio]').forEach(b=>b.onclick=()=>cobrar(b.dataset.premio));
+  if($('otraBtn'))$('otraBtn').onclick=()=>{
+    const r=d.bot?{bot:true}:{rival:otro},mano=d.mi_mano||[];
+    $('otra').innerHTML=`<p style="margin:0;width:100%">¿Con qué cartas?</p><button class="pri" id="otraMismo">Con el mismo equipo</button><button id="otraCambio">Cambiar equipo</button>`;
+    $('otraMismo').onclick=()=>volverAJugar(r,mano);
+    $('otraCambio').onclick=()=>{revancha=r;selec=[];cerrarDuelo();renderDuelos();$('t-duelos').scrollIntoView({behavior:'smooth'})};
+  };
 }
 async function jugar(cardId){
   try{await rpc('jugar_carta',{duelo:duActual,carta:cardId});duDoc=null;await verDuelo()}
