@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Repucoin: moneda dorada con un zorzal real (Turdus pilaris) -->
+  <defs>
+    <radialGradient id="o" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe27a"/><stop offset=".6" stop-color="#f2b92e"/><stop offset="1" stop-color="#c98a12"/></radialGradient>
+    <clipPath id="c"><circle cx="32" cy="32" r="23"/></clipPath>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="#b37a0e"/>
+  <circle cx="32" cy="32" r="28.5" fill="url(#o)"/>
+  <circle cx="32" cy="32" r="23.5" fill="none" stroke="#c98a12" stroke-width="1.5"/>
+  <g clip-path="url(#c)"><g transform="translate(-4.5 -5) scale(1.15)">
+    <!-- rama -->
+    <path d="M8 48 Q30 44 58 47" stroke="#6b4a24" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <!-- cola -->
+    <path d="M14 33 L5 42 L9 44 L18 37 Z" fill="#2b2622"/>
+    <!-- cuerpo: dorso castaño -->
+    <path d="M15 34 Q20 23 33 22 Q41 22 44 27 L42 34 Q34 41 22 40 Z" fill="#7a4a2b"/>
+    <!-- obispillo gris -->
+    <path d="M14 34 Q17 31 21 31 L22 38 Z" fill="#8d96a0"/>
+    <!-- pecho ocre con motas -->
+    <path d="M42 27 Q47 34 42 41 Q34 46 24 41 Q30 40 36 36 Q41 33 42 27 Z" fill="#e6a34a"/>
+    <path d="M30 43 Q35 45 40 41 Q37 47 30 43 Z" fill="#f4efe6"/>
+    <g fill="#3a2a1e"><circle cx="40" cy="33" r="1.1"/><circle cx="37" cy="36.5" r="1.1"/><circle cx="41" cy="37.5" r="1"/><circle cx="34" cy="39" r="1"/><circle cx="38" cy="40.5" r="1"/><circle cx="43" cy="31" r="1"/></g>
+    <!-- cabeza gris -->
+    <circle cx="44.5" cy="24.5" r="6.3" fill="#8d96a0"/>
+    <!-- pico -->
+    <path d="M50.3 23.2 L56 24.8 L50.3 26.2 Z" fill="#e8b830"/>
+    <!-- ojo y ceja -->
+    <circle cx="46.6" cy="23.6" r="1.4" fill="#111"/>
+    <path d="M42.5 21.4 Q45.5 20.2 48.6 21.6" stroke="#dfe3e7" stroke-width="1" fill="none"/>
+    <!-- ala -->
+    <path d="M21 31 Q29 26 37 29 Q31 35 22 35 Z" fill="#5a3520"/>
+    <!-- patas -->
+    <path d="M30 41 L29 46 M35 41 L35 46" stroke="#4a3426" stroke-width="1.4"/>
+  </g></g>
+</svg>

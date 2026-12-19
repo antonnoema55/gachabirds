@@ -17,7 +17,7 @@ const ERR={sin_sesion:'Tienes que entrar con tu cuenta.',diario_ya_abierto:'Ya h
   demasiados_duelos_abiertos:'Ya tienes 3 duelos esperando rival.',duelo_no_libre:'Ese duelo ya no está libre.',duelo_propio:'No puedes aceptar tu propio duelo.',
   ya_elegida:'Ya has elegido carta en esta ronda.',carta_usada:'Esa carta ya la has usado.',no_has_ganado:'Este premio no es tuyo.',ya_cobrado:'Ya has cobrado este premio.',
   limite_premios:'Hoy ya has cobrado todos los premios de duelo.',no_repetida:'Necesitas esa carta repetida.',misma_rareza:'Tiene que ser de la misma rareza.',
-  cambio_no_disponible:'Ese cambio ya no está disponible.',cambio_propio:'No puedes aceptar tu propio cambio.',sin_monedas:'No tienes monedas suficientes.',ya_comprada:'Ya has comprado esa carta hoy.',no_esta_en_tienda:'Esa carta ya no está en la tienda.',aun_quedan_premios:'Aún te quedan premios de duelo hoy.',solo_admin:'Solo lo puede hacer el administrador.'};
+  cambio_no_disponible:'Ese cambio ya no está disponible.',cambio_propio:'No puedes aceptar tu propio cambio.',sin_monedas:'No tienes repucoins suficientes.',ya_comprada:'Ya has comprado esa carta hoy.',no_esta_en_tienda:'Esa carta ya no está en la tienda.',aun_quedan_premios:'Aún te quedan premios de duelo hoy.',solo_admin:'Solo lo puede hacer el administrador.'};
 const msgErr=(e,def)=>{const m=String(e?.message||e||'');const k=Object.keys(ERR).find(k=>m.includes(k));return k?ERR[k]:def||'Algo ha fallado. Inténtalo de nuevo.'};
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data}
 
@@ -249,7 +249,7 @@ async function renderDuelos(){
   if(!yo){el.innerHTML='<p>Cargando…</p>';return}
   if(duActual)return renderDuelo();
   const abiertos=duelos.filter(d=>d.estado==='abierto'&&d.a!==uid),mios=duelos.filter(d=>(d.a===uid||d.b===uid)&&d.estado!=='cancelado').slice(0,12);
-  el.innerHTML=`<p class="muted">Elige 3 de tus cartas. Se juega al mejor de 3 rondas: en cada ronda sale al azar una de las 5 categorías (${CATS().map(c=>esc(c.nombre.toLowerCase())).join(', ')}) y los dos elegís a la vez, sin ver la del otro, qué carta sacar. Cada carta se usa una vez. Quien gane elige ${J.duelos.puntos_victoria} puntos o un sobre de 1 carta. Cuando ya has cobrado los ${J.duelos.premios_por_dia} premios del día, cada victoria te da ${J.duelos.monedas_victoria} monedas. Premios de duelo hoy: ${premiosHoy} de ${J.duelos.premios_por_dia}.</p>
+  el.innerHTML=`<p class="muted">Elige 3 de tus cartas. Se juega al mejor de 3 rondas: en cada ronda sale al azar una de las 5 categorías (${CATS().map(c=>esc(c.nombre.toLowerCase())).join(', ')}) y los dos elegís a la vez, sin ver la del otro, qué carta sacar. Cada carta se usa una vez. Quien gane elige ${J.duelos.puntos_victoria} puntos o un sobre de 1 carta. Cuando ya has cobrado los ${J.duelos.premios_por_dia} premios del día, cada victoria te da ${J.duelos.monedas_victoria} repucoins. Premios de duelo hoy: ${premiosHoy} de ${J.duelos.premios_por_dia}.</p>
 <div class="panels"><div class="panel"><h2>Crear un duelo</h2>${misCartas().length<3?'<p>Necesitas al menos 3 cartas. Abre tu sobre diario.</p>':`<p class="small muted">Elige 3 cartas (${selec.length}/3).</p><div class="pick" id="pk"></div><div class="row" style="margin-top:10px"><button class="pri" id="crear" ${selec.length===3?'':'disabled'}>Crear duelo</button></div>`}</div>
 <div class="panel"><h2>Duelos abiertos</h2>${abiertos.length?`<table>${abiertos.map(d=>`<tr><td>${esc(nombre(d.a))}</td><td class="n"><button data-unir="${esc(d.id)}" ${selec.length===3?'':'disabled'}>Aceptar</button></td></tr>`).join('')}</table><p class="small muted">Para aceptar, elige antes tus 3 cartas a la izquierda.</p>`:'<p class="muted">No hay ninguno. Crea uno y espera a que alguien lo acepte.</p>'}
 <h2 style="margin-top:18px">Tus duelos</h2>${mios.length?`<table>${mios.map(d=>`<tr><td>${d.b?esc(nombre(d.a===uid?d.b:d.a)):'Esperando rival'}</td><td>${d.estado==='fin'?(d.ganador===uid?'Ganado':d.ganador==='empate'?'Empate':'Perdido'):d.estado==='jugando'?'En juego':'Abierto'}</td><td class="n"><button data-ver="${esc(d.id)}">${d.estado==='abierto'?'Ver':'Abrir'}</button></td></tr>`).join('')}</table>`:'<p class="muted">Aún no has jugado ninguno.</p>'}</div></div>`;
@@ -319,7 +319,7 @@ async function jugar(cardId){
 function premioHTML(d){
   if(d.ganador!==uid)return'';
   if(d.cobrado_en)return'<div class="msg">Ya has cobrado el premio de este duelo.</div>';
-  if(premiosHoy>=J.duelos.premios_por_dia)return`<p>Hoy ya has cobrado tus ${J.duelos.premios_por_dia} premios de duelo, así que esta victoria te da monedas.</p><div class="row"><button class="pri" data-premio="monedas">Cobrar ${J.duelos.monedas_victoria} monedas</button></div>`;
+  if(premiosHoy>=J.duelos.premios_por_dia)return`<p>Hoy ya has cobrado tus ${J.duelos.premios_por_dia} premios de duelo, así que esta victoria te da repucoins.</p><div class="row"><button class="pri" data-premio="monedas">Cobrar ${J.duelos.monedas_victoria} repucoins</button></div>`;
   return `<p>Elige tu premio:</p><div class="row"><button class="pri" data-premio="puntos">${J.duelos.puntos_victoria} puntos</button><button class="pri" data-premio="sobre">Sobre de 1 carta</button></div>`;
 }
 async function cobrar(tipo){
@@ -361,23 +361,24 @@ function alertaEn(sec,t,ok){const m=document.createElement('div');m.className='m
 
 /* ---------- tienda (3 cartas al día, iguales para todos; cada uno puede comprar cada carta una vez) ---------- */
 let tiendaD=null;
+const RC='<img class="rc" src="iconos/repucoin.svg" alt="repucoins">';
 const precio=c=>J.tienda.precios[c.rareza]||0,venta=c=>Math.floor(precio(c)*J.tienda.venta);
 async function renderTienda(){
   const el=$('t-tienda');
   if(!yo){el.innerHTML='<p>Cargando…</p>';return}
   if(!tiendaD){el.innerHTML='<p>Cargando…</p>';try{tiendaD=await rpc('tienda_hoy')}catch(e){el.innerHTML=`<div class="msg err">${esc(msgErr(e))}</div>`;return}if(tabAct!=='tienda')return}
   const mon=yo.monedas||0,own=owned(),d=dups(),s=J.sobre,e=J.sobre_extra;
-  el.innerHTML=`<p class="muted">Tienes <b class="mon">🪙 ${num(mon)} monedas</b>. Las monedas se ganan vendiendo cartas repetidas y con las victorias en duelos cuando ya has cobrado los ${J.duelos.premios_por_dia} premios del día.</p>
+  el.innerHTML=`<p class="muted">Tienes <b class="mon">${RC}${num(mon)} repucoins</b>. Los repucoins se ganan vendiendo cartas repetidas y con las victorias en duelos cuando ya has cobrado los ${J.duelos.premios_por_dia} premios del día.</p>
 <div class="panels"><div class="panel" style="grid-column:1/-1"><h2>Cartas de hoy</h2><p class="small muted">Cambian cada día a las 00:00. Son las mismas para todos, y cada uno puede comprar cada carta una vez. Salen con las probabilidades de los sobres, sin ${esc((J.tienda.sin_rarezas||[]).map(r=>RZ[r]?.nombre.toLowerCase()).join(', '))}.</p>
-<div class="tgrid">${tiendaD.cartas.map(x=>{const c=C(x.id);return `<div class="tcard">${cardHTML(c,{qty:own[c.id]})}<p class="precio mon">🪙 ${num(x.precio)}</p><div class="row"><button class="pri" data-compra="${esc(c.id)}" ${x.comprada||mon<x.precio?'disabled':''}>${x.comprada?'Comprada':'Comprar'}</button></div></div>`}).join('')}</div></div>
+<div class="tgrid">${tiendaD.cartas.map(x=>{const c=C(x.id);return `<div class="tcard">${cardHTML(c,{qty:own[c.id]})}<p class="precio mon">${RC}${num(x.precio)}</p><div class="row"><button class="pri" data-compra="${esc(c.id)}" ${x.comprada||mon<x.precio?'disabled':''}>${x.comprada?'Comprada':'Comprar'}</button></div></div>`}).join('')}</div></div>
 <div class="panel"><h2>Sobres</h2><p class="small muted">Se abren al momento. Las cartas suman puntos al top como las de cualquier sobre.</p>
-<table><tr><td>${esc(s.nombre)} · ${s.cartas} cartas</td><td class="n mon">🪙 ${num(s.precio)}</td><td class="n"><button class="pri" data-sobre="diario" ${mon<s.precio?'disabled':''}>Comprar</button></td></tr>
-<tr><td>${esc(e.nombre)} · ${e.cartas} carta</td><td class="n mon">🪙 ${num(e.precio)}</td><td class="n"><button class="pri" data-sobre="extra" ${mon<e.precio?'disabled':''}>Comprar</button></td></tr></table>
+<table><tr><td>${esc(s.nombre)}<br><span class="small muted">${s.cartas} cartas</span></td><td class="n"><button class="pri" data-sobre="diario" ${mon<s.precio?'disabled':''}><span class="mon">${RC}${num(s.precio)}</span></button></td></tr>
+<tr><td>${esc(e.nombre)}<br><span class="small muted">${e.cartas} carta</span></td><td class="n"><button class="pri" data-sobre="extra" ${mon<e.precio?'disabled':''}><span class="mon">${RC}${num(e.precio)}</span></button></td></tr></table>
 <h2 style="margin-top:18px">Precios</h2><table><tr><th>Rareza</th><th class="n">Comprar</th><th class="n">Vender</th></tr>${D.rarezas.map(r=>`<tr><td>${esc(r.nombre)}</td><td class="n">${(J.tienda.sin_rarezas||[]).includes(r.id)?'—':num(J.tienda.precios[r.id])}</td><td class="n">${num(Math.floor(J.tienda.precios[r.id]*J.tienda.venta))}</td></tr>`).join('')}</table></div>
-<div class="panel"><h2>Vender repetidas</h2><p class="small muted">Solo se venden las repetidas, por la mitad de su valor. Siempre te queda una.</p>${d.length?`<table>${d.map(c=>`<tr><td>${esc(c.nombre)} <span class="small muted">x${own[c.id]} · ${esc(RZ[c.rareza].nombre)}</span></td><td class="n"><button data-vende="${esc(c.id)}">Vender por 🪙 ${num(venta(c))}</button></td></tr>`).join('')}</table>`:'<p class="muted">No tienes cartas repetidas.</p>'}</div></div>`;
+<div class="panel"><h2>Vender repetidas</h2><p class="small muted">Solo se venden las repetidas, por la mitad de su valor. Siempre te queda una.</p>${d.length?`<table>${d.map(c=>`<tr><td>${esc(c.nombre)} <span class="small muted">x${own[c.id]} · ${esc(RZ[c.rareza].nombre)}</span></td><td class="n"><button data-vende="${esc(c.id)}">Vender por ${RC}${num(venta(c))}</button></td></tr>`).join('')}</table>`:'<p class="muted">No tienes cartas repetidas.</p>'}</div></div>`;
   el.querySelectorAll('[data-compra]').forEach(b=>b.onclick=()=>comprar('comprar_carta',{carta:b.dataset.compra},'Compra de la tienda',b));
   el.querySelectorAll('[data-sobre]').forEach(b=>b.onclick=()=>comprar('comprar_sobre',{tipo:b.dataset.sobre},b.dataset.sobre==='diario'?s.nombre:e.nombre,b));
-  el.querySelectorAll('[data-vende]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const g=await rpc('vender_carta',{carta:b.dataset.vende});await refrescar();renderTienda();alertaEn('t-tienda','Vendida por '+g+' monedas.',true)}catch(e){alertaEn('t-tienda',msgErr(e));b.disabled=false}});
+  el.querySelectorAll('[data-vende]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const g=await rpc('vender_carta',{carta:b.dataset.vende});await refrescar();renderTienda();alertaEn('t-tienda','Vendida por '+g+' repucoins.',true)}catch(e){alertaEn('t-tienda',msgErr(e));b.disabled=false}});
 }
 async function comprar(fn,args,tit,btn){
   btn.disabled=true;
@@ -419,7 +420,7 @@ async function guardarCustom(){
 }
 
 /* ---------- general ---------- */
-function renderMe(){if(!yo){$('me').innerHTML='';return}$('me').innerHTML=`${yo.alias?`<span class="al">${esc(yo.alias)}<button id="renom">cambiar</button></span>`:''}<b>${num(yo.puntos_semana)} pt</b>esta semana · ${BASE.filter(c=>owned()[c.id]).length}/${BASE.length} aves · <span class="mon">🪙 ${num(yo.monedas)}</span> <button id="salir" class="salir">Salir</button>`;
+function renderMe(){if(!yo){$('me').innerHTML='';return}$('me').innerHTML=`${yo.alias?`<span class="al">${esc(yo.alias)}<button id="renom">cambiar</button></span>`:''}<b>${num(yo.puntos_semana)} pt</b>esta semana · ${BASE.filter(c=>owned()[c.id]).length}/${BASE.length} aves · <span class="mon">${RC}${num(yo.monedas)}</span> <button id="salir" class="salir">Salir</button>`;
   if($("renom"))$("renom").onclick=()=>puerta("nombre");$('salir').onclick=()=>sb.auth.signOut()}
 function renderAll(){renderMe();if(tabAct==='sobres')renderSobres();if(tabAct==='col')renderCol();if(tabAct==='juegos')renderJuegos();if(tabAct==='duelos')renderDuelos();if(tabAct==='cambios')renderCambios();if(tabAct==='tienda')renderTienda();if(tabAct==='top')renderTop()}
 function tab(t){tabAct=t;for(const x of ['sobres','col','juegos','duelos','cambios','tienda','top'])$('t-'+x).hidden=x!==t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));if(t!=='duelos')cerrarDuelo();
