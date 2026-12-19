@@ -37,8 +37,9 @@ function cardHTML(c,o={}){
 <div class="win">${o.miss?'':foto(c)}${c.foto&&!o.miss?`<small class="cr">📷 ${esc(c.foto.autor)} · ${esc(c.foto.licencia)}</small>`:''}</div>${p&&!o.miss?`<span class="pt" title="Puntos">${p} pt</span>`:''}<span class="rz">${esc(r.nombre)}</span>${o.qty>1?`<span class="qt">x${o.qty}</span>`:''}
 <div class="nm"><b>${esc(o.miss?'???':c.nombre)}</b><i>${esc(o.miss?c.id:c.pendiente?'En preparación':c.cientifico)}</i></div></div></div>`;
 }
-/* Puntos según lo difícil que es que salga la carta en el sobre diario (el servidor usa la misma fórmula) */
+/* Puntos de cada rareza: fijos si cartas.json los trae en juego.puntos; si no, según lo difícil que es que salga en el sobre diario (igual que el servidor) */
 function calcPts(){
+  if(J.puntos){Object.assign(PTS,J.puntos);return}
   const pr=J.sobre.prob,n=r=>BASE.filter(c=>c.rareza===r).length,pc=r=>(pr[r]||0)/Math.max(1,n(r));
   for(const r of D.rarezas)PTS[r.id]=pc(r.id)>0?Math.max(1,Math.round(pc('comun')/pc(r.id))):0;
 }

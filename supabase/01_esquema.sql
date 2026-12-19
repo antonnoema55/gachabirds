@@ -234,6 +234,8 @@ create or replace function public._puntos_rareza(r text) returns int
 language plpgsql stable set search_path = public as $$
 declare prob jsonb := _cfg()->'sobre'->'prob'; pc_r numeric; pc_comun numeric;
 begin
+  -- si el juego fija los puntos de cada rareza ("puntos" en cartas.json), se usan esos
+  if _cfg()->'puntos' ? r then return (_cfg()->'puntos'->>r)::int; end if;
   select coalesce((prob->>r)::numeric, 0) / greatest(1, count(*)) into pc_r from cartas where rareza = r and en_sobres;
   select coalesce((prob->>'comun')::numeric, 0) / greatest(1, count(*)) into pc_comun from cartas where rareza = 'comun' and en_sobres;
   if pc_r is null or pc_r = 0 then return 0; end if;

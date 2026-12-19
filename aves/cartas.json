@@ -3575,6 +3575,12 @@
     "nacheira": 150
    },
    "venta": 0.5
+  },
+  "puntos": {
+   "comun": 1,
+   "rareza": 2,
+   "historica": 4,
+   "nacheira": 7
   }
  },
  "fuente_medidas": "Longitud y peso: valores medios aproximados de guías de campo europeas."
