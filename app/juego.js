@@ -165,7 +165,15 @@ function cerrar(){$('ov').classList.remove('on');document.body.style.overflow=''
 /* ---------- pajarera ---------- */
 function misCustom(){return CUSTOM.filter(c=>c.dueno===uid)}
 const listas=()=>misCustom().filter(c=>!c.pendiente);
+/* aves personalizadas ya completadas de los demás jugadores: todos pueden verlas, solo las usa su dueño */
+const deCampeones=()=>CUSTOM.filter(c=>!c.pendiente&&c.dueno!==uid).sort((a,b)=>nombreTop(a.dueno).localeCompare(nombreTop(b.dueno),'es'));
+function renderCampeones(){
+  const l=expSel?[]:deCampeones();
+  $('campeones').innerHTML=l.length?`<div class="camp"><h2>Aves de campeones</h2><p class="small muted">Las aves personalizadas que han ganado otros jugadores en el top semanal. Puedes verlas, pero solo su dueño puede usarlas en los duelos.</p><div class="grid">${l.map(c=>`<div>${cardHTML(c,{tab:true})}<p class="dueno">de ${esc(nombreTop(c.dueno))}</p></div>`).join('')}</div></div>`:'';
+  $('campeones').querySelectorAll('.card').forEach(el=>{el.onclick=()=>zoom(el.dataset.id);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom(el.dataset.id)}}});
+}
 function renderCol(){
+  renderCampeones();
   const own=owned(),EXP=D.expansiones||[],VIS=BASE.filter(c=>!expSel||c.set===expSel),n=VIS.filter(c=>own[c.id]).length;
   $('expbar').innerHTML=`<span class="small muted" style="font-weight:800">Expansiones:</span><button aria-pressed="${!expSel}" data-e="">Todas</button>`+EXP.map(e=>`<button aria-pressed="${expSel===e.id}" data-e="${esc(e.id)}">${esc(e.nombre)} (${BASE.filter(c=>c.set===e.id&&own[c.id]).length}/${BASE.filter(c=>c.set===e.id).length})</button>`).join('');
   $('expbar').querySelectorAll('button[data-e]').forEach(b=>b.onclick=()=>{expSel=b.dataset.e;renderCol()});
@@ -182,7 +190,7 @@ function zoom(id){
   const c=C(id),r=RZ[c.rareza];
   const cred=(o,txt)=>o?`${esc(o.autor)}, ${esc(o.licencia)}${/^https:\/\//.test(o.fuente||'')?`, <a href="${esc(o.fuente)}" target="_blank" rel="noopener">${txt}</a>`:''}`:'';
   $('ovin').innerHTML=`<div class="det"><div>${cardHTML(c)}</div><div><h2 style="color:var(--ink);font-size:26px">${esc(c.nombre)}</h2><p style="margin:2px 0 0;color:var(--mute)"><i>${esc(c.cientifico)}</i>${c.nombre_en?' · '+esc(c.nombre_en):''}</p>
-<dl><dt>Rareza</dt><dd>${esc(r.nombre)}</dd><dt>Puntos</dt><dd>${PTS[c.rareza]||0}</dd>
+<dl>${c.dueno?`<dt>Dueño</dt><dd>${esc(c.dueno===uid?'Tú':nombreTop(c.dueno))}</dd>`:''}<dt>Rareza</dt><dd>${esc(r.nombre)}</dd>${c.dueno?'':`<dt>Puntos</dt><dd>${PTS[c.rareza]||0}</dd>`}
 ${owned()[c.id]?`<dt>Tienes</dt><dd>${owned()[c.id]}</dd>`:''}
 ${c.foto?`<dt>Foto</dt><dd>${cred(c.foto,'iNaturalist')}</dd>`:''}</dl>
 <p class="small muted">¿Cuánto mide, cuánto pesa, cuántas citas tiene? Eso tendrás que saberlo tú para ganar los duelos.</p><button id="cl">Cerrar</button></div></div>`;
@@ -360,13 +368,15 @@ async function renderTop(){
     topCache={t:Date.now(),esta:a.data||[],ant:b.data||[]};if(tabAct!=='top')return;
   }
   for(const x of [...topCache.esta,...topCache.ant])if(x.alias)nombres[x.jugador]=x.alias;
-  const tabla=l=>l.length?`<table><tr><th>#</th><th>Jugador</th><th class="n">Puntos</th></tr>${l.map((x,i)=>`<tr class="${x.jugador===uid?'yo':''}"><td>${i+1}</td><td>${esc(nombreTop(x.jugador))+(x.jugador===uid?" (tú)":"")}</td><td class="n">${num(x.puntos)}</td></tr>`).join('')}</table>`:'<p class="muted">Todavía nadie ha sumado puntos.</p>';
+  const tabla=l=>l.length?`<table><tr><th>#</th><th>Jugador</th><th class="n">Puntos</th></tr>${l.map((x,i)=>`<tr class="${x.jugador===uid?'yo':''}"><td>${i+1}</td><td>${esc(nombreTop(x.jugador))+(x.jugador===uid?" (tú)":"")}${iconoCamp(x.jugador)}</td><td class="n">${num(x.puntos)}</td></tr>`).join('')}</table>`:'<p class="muted">Todavía nadie ha sumado puntos.</p>';
   const gan=topCache.ant[0];
   el.innerHTML=`<div class="panels"><div class="panel"><h2>Esta semana</h2><p class="small muted">Semana ${esc(yo.semana)}. Se cierra el domingo a las 23:59, hora española. Suman las cartas que consigues y los duelos que ganas.</p>${tabla(topCache.esta)}</div>
 <div class="panel"><h2>Semana pasada</h2>${gan?`<div class="msg">🏆 Ganador: <b>${esc(nombreTop(gan.jugador))}</b>. Su premio es un ave personalizada, sin puntos, que puede usar en los duelos.</div>`:''}${tabla(topCache.ant.slice(0,10))}</div>
 ${yo.es_admin?adminHTML(gan):''}</div>`;
   if($('pz'))$('pz').onclick=guardarCustom;
+  el.querySelectorAll('[data-camp]').forEach(b=>b.onclick=()=>zoom(b.dataset.camp));
 }
+function iconoCamp(j){const c=CUSTOM.find(c=>c.dueno===j&&!c.pendiente);return c?`<button class="vercamp" data-camp="${esc(c.id)}" title="Ver su ave: ${esc(c.nombre)}" aria-label="Ver su ave personalizada: ${esc(c.nombre)}">🐦</button>`:''}
 function adminHTML(gan){
   const ops=jugadores.filter(j=>j.alias).map(j=>`<option value="${esc(j.id)}" ${gan&&gan.jugador===j.id?'selected':''}>${esc(j.alias)}</option>`).join('');
   return `<div class="panel"><h2>Ave personalizada</h2><p class="small muted">Solo lo ves tú, como administrador. Elige al jugador y escribe el nombre del ave. Después pídeme que la complete: yo busco la foto, el canto y sus datos. Mientras tanto aparece en su pajarera como «en preparación».</p>
@@ -388,6 +398,7 @@ function renderAll(){renderMe();if(tabAct==='sobres')renderSobres();if(tabAct===
 function tab(t){tabAct=t;for(const x of ['sobres','col','juegos','duelos','cambios','top'])$('t-'+x).hidden=x!==t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));if(t!=='duelos')cerrarDuelo();
   if(t==='juegos'&&juegos.t&&Date.now()-juegos.t>20000)juegos={};
   if(t==='duelos'&&yo)Promise.all([rpc('premios_hoy'),cargarDuelos()]).then(([n])=>{premiosHoy=n;if(tabAct==='duelos'&&!duActual)renderDuelos()}).catch(()=>{});
+  if((t==='col'||t==='top')&&yo)cargarCustom().then(()=>{if(tabAct==='col')renderCol();if(tabAct==='top')renderTop()});
   if(t==='cambios'&&yo)cargarCambios().then(()=>{if(tabAct==='cambios')renderCambios()});
   renderAll()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
