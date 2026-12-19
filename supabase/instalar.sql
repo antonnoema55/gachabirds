@@ -1,0 +1,751 @@
+-- GachaBirds · instalación completa: pega TODO este archivo en Supabase → SQL Editor → Run
+
+-- =====================================================================
+-- GachaBirds · esquema de la base de datos (Supabase / PostgreSQL)
+--
+-- Todas las reglas del juego viven aquí, en el servidor: el sobre diario,
+-- los juegos de las 18:00, los duelos, los cambios y los puntos. Los
+-- jugadores solo pueden leer lo que les toca y solo pueden cambiar cosas
+-- llamando a estas funciones, así nadie puede hacer trampas desde el móvil.
+--
+-- Se puede ejecutar varias veces sin romper nada.
+-- =====================================================================
+
+create extension if not exists pgcrypto;
+
+-- ---------------------------------------------------------------------
+-- Tablas
+-- ---------------------------------------------------------------------
+
+-- Configuración del juego (sale de aves/cartas.json → "juego", "rarezas", "expansiones")
+create table if not exists public.config (
+  id          int primary key default 1 check (id = 1),
+  juego       jsonb not null,
+  rarezas     jsonb not null,
+  expansiones jsonb not null default '[]'
+);
+
+-- Cartas oficiales (sale de aves/cartas.json → "cartas")
+create table if not exists public.cartas (
+  id         text primary key,
+  set        text not null,
+  rareza     text not null,
+  nombre     text not null,
+  en_sobres  boolean not null default true,  -- false = expansión que aún no sale en los sobres
+  datos      jsonb not null                  -- la carta completa, con medidas, foto, canto…
+);
+
+-- Semilla secreta para que nadie pueda adivinar los juegos del día
+create table if not exists public.secreto (
+  id  int primary key default 1 check (id = 1),
+  sal text not null default encode(gen_random_bytes(24), 'hex')
+);
+insert into public.secreto (id) values (1) on conflict do nothing;
+
+-- Un perfil por cuenta
+create table if not exists public.perfiles (
+  id            uuid primary key references auth.users (id) on delete cascade,
+  alias         text check (alias is null or char_length(alias) between 2 and 20),
+  es_admin      boolean not null default false,
+  extras        int not null default 0 check (extras >= 0),  -- sobres de premio sin abrir
+  ultimo_diario date,                                        -- día en que abrió el sobre diario
+  creado        timestamptz not null default now()
+);
+create unique index if not exists perfiles_alias_unico on public.perfiles (lower(alias));
+
+-- Aves personalizadas (premio del top semanal)
+create table if not exists public.personalizadas (
+  id        text primary key default 'P-' || substr(md5(random()::text), 1, 10),
+  dueno     uuid not null references public.perfiles (id) on delete cascade,
+  nombre    text not null,
+  pendiente boolean not null default true,   -- true = «en preparación»
+  datos     jsonb not null default '{}',     -- mismos campos que una carta normal
+  creado    timestamptz not null default now()
+);
+
+-- Pajarera de cada jugador
+create table if not exists public.coleccion (
+  jugador  uuid not null references public.perfiles (id) on delete cascade,
+  carta    text not null references public.cartas (id),
+  cantidad int  not null default 0 check (cantidad >= 0),
+  primary key (jugador, carta)
+);
+
+-- Puntos por semana (para el top semanal)
+create table if not exists public.puntos (
+  jugador uuid not null references public.perfiles (id) on delete cascade,
+  semana  text not null,                     -- p. ej. 2026-S51
+  puntos  int  not null default 0,
+  primary key (jugador, semana)
+);
+
+-- Juegos del día: se generan solos la primera vez que alguien los pide
+create table if not exists public.juegos_dia (
+  fecha    date not null,
+  tipo     text not null check (tipo in ('silueta', 'canto')),
+  solucion text not null references public.cartas (id),
+  opciones text[] not null,
+  primary key (fecha, tipo)
+);
+
+create table if not exists public.respuestas (
+  jugador uuid not null references public.perfiles (id) on delete cascade,
+  fecha   date not null,
+  tipo    text not null,
+  elegida text not null,
+  ok      boolean not null,
+  creado  timestamptz not null default now(),
+  primary key (jugador, fecha, tipo)
+);
+
+-- Duelos al mejor de 3
+create table if not exists public.duelos (
+  id         uuid primary key default gen_random_uuid(),
+  estado     text not null default 'abierto' check (estado in ('abierto', 'jugando', 'fin', 'cancelado')),
+  a          uuid not null references public.perfiles (id) on delete cascade,
+  b          uuid references public.perfiles (id) on delete cascade,
+  cartas_a   text[] not null,
+  cartas_b   text[] not null default '{}',
+  cats       text[] not null default '{}',   -- categorías de cada ronda
+  rondas     jsonb not null default '[]',    -- rondas ya resueltas
+  ganador    text,                           -- id del ganador o 'empate'
+  cobrado_en timestamptz,                    -- cuándo cobró el premio el ganador
+  creado     timestamptz not null default now(),
+  actualizado timestamptz not null default now()
+);
+create index if not exists duelos_creado on public.duelos (creado desc);
+
+-- Cartas elegidas en cada ronda. Nadie puede leerlas: así el rival no ve
+-- tu carta hasta que el servidor resuelve la ronda.
+create table if not exists public.duelo_jugadas (
+  duelo   uuid not null references public.duelos (id) on delete cascade,
+  ronda   int  not null,
+  jugador uuid not null,
+  carta   text not null,
+  primary key (duelo, ronda, jugador)
+);
+
+-- Cambios de cartas repetidas
+create table if not exists public.cambios (
+  id      uuid primary key default gen_random_uuid(),
+  estado  text not null default 'abierto' check (estado in ('abierto', 'completado', 'cancelado')),
+  de      uuid not null references public.perfiles (id) on delete cascade,
+  doy     text not null references public.cartas (id),
+  rareza  text not null,
+  pido    text references public.cartas (id),
+  b       uuid references public.perfiles (id) on delete set null,
+  recibe  text references public.cartas (id),
+  creado  timestamptz not null default now()
+);
+create index if not exists cambios_creado on public.cambios (creado desc);
+
+-- ---------------------------------------------------------------------
+-- Seguridad: lectura limitada y ninguna escritura directa
+-- ---------------------------------------------------------------------
+alter table public.config         enable row level security;
+alter table public.cartas         enable row level security;
+alter table public.secreto        enable row level security;
+alter table public.perfiles       enable row level security;
+alter table public.personalizadas enable row level security;
+alter table public.coleccion      enable row level security;
+alter table public.puntos         enable row level security;
+alter table public.juegos_dia     enable row level security;
+alter table public.respuestas     enable row level security;
+alter table public.duelos         enable row level security;
+alter table public.duelo_jugadas  enable row level security;
+alter table public.cambios        enable row level security;
+
+drop policy if exists "leer config" on public.config;
+create policy "leer config" on public.config for select to anon, authenticated using (true);
+drop policy if exists "leer cartas" on public.cartas;
+create policy "leer cartas" on public.cartas for select to anon, authenticated using (true);
+drop policy if exists "leer mi perfil" on public.perfiles;
+create policy "leer mi perfil" on public.perfiles for select to authenticated using (id = auth.uid());
+drop policy if exists "leer personalizadas" on public.personalizadas;
+create policy "leer personalizadas" on public.personalizadas for select to authenticated using (true);
+drop policy if exists "leer mi coleccion" on public.coleccion;
+create policy "leer mi coleccion" on public.coleccion for select to authenticated using (jugador = auth.uid());
+drop policy if exists "leer puntos" on public.puntos;
+create policy "leer puntos" on public.puntos for select to authenticated using (true);
+drop policy if exists "leer mis respuestas" on public.respuestas;
+create policy "leer mis respuestas" on public.respuestas for select to authenticated using (jugador = auth.uid());
+drop policy if exists "leer duelos" on public.duelos;
+create policy "leer duelos" on public.duelos for select to authenticated using (true);
+drop policy if exists "leer cambios" on public.cambios;
+create policy "leer cambios" on public.cambios for select to authenticated using (true);
+-- secreto, juegos_dia y duelo_jugadas: sin políticas = nadie puede leerlas.
+
+-- Permisos de lectura explícitos (las políticas de arriba deciden qué filas)
+grant usage on schema public to anon, authenticated;
+grant select on public.config, public.cartas to anon, authenticated;
+grant select on public.perfiles, public.personalizadas, public.coleccion, public.puntos,
+                public.respuestas, public.duelos, public.cambios to authenticated;
+
+-- ---------------------------------------------------------------------
+-- Ayudas internas
+-- ---------------------------------------------------------------------
+create or replace function public._cfg() returns jsonb
+language sql stable set search_path = public as $$ select juego from config where id = 1 $$;
+
+create or replace function public._tz() returns text
+language sql stable set search_path = public as $$ select coalesce(_cfg()->>'zona_horaria', 'Europe/Madrid') $$;
+
+create or replace function public._hoy() returns date
+language sql stable set search_path = public as $$ select (now() at time zone _tz())::date $$;
+
+create or replace function public._min_ahora() returns int
+language sql stable set search_path = public as $$
+  select (extract(hour from now() at time zone _tz()) * 60 + extract(minute from now() at time zone _tz()))::int
+$$;
+
+-- Semana ISO con el mismo formato que el juego: 2026-S51
+create or replace function public._semana(d date) returns text
+language sql immutable as $$ select to_char(d, 'IYYY') || '-S' || to_char(d, 'IW') $$;
+
+-- Número entre 0 y 1 a partir de un texto (igual para todos con la misma semilla)
+create or replace function public._azar(s text) returns double precision
+language sql immutable as $$
+  select (('x' || lpad(substr(md5(s), 1, 8), 16, '0'))::bit(64)::bigint)::double precision / 4294967296.0
+$$;
+
+-- Puntos de cada rareza según lo difícil que es que salga en el sobre diario
+create or replace function public._puntos_rareza(r text) returns int
+language plpgsql stable set search_path = public as $$
+declare prob jsonb := _cfg()->'sobre'->'prob'; pc_r numeric; pc_comun numeric;
+begin
+  select coalesce((prob->>r)::numeric, 0) / greatest(1, count(*)) into pc_r from cartas where rareza = r and en_sobres;
+  select coalesce((prob->>'comun')::numeric, 0) / greatest(1, count(*)) into pc_comun from cartas where rareza = 'comun' and en_sobres;
+  if pc_r is null or pc_r = 0 then return 0; end if;
+  return greatest(1, round(pc_comun / pc_r))::int;
+end $$;
+
+create or replace function public._puntos_carta(c text) returns int
+language sql stable set search_path = public as $$ select coalesce((select _puntos_rareza(rareza) from cartas where id = c), 0) $$;
+
+create or replace function public._sumar(uid uuid, n int) returns void
+language sql set search_path = public as $$
+  insert into puntos (jugador, semana, puntos) values (uid, _semana(_hoy()), n)
+  on conflict (jugador, semana) do update set puntos = puntos.puntos + excluded.puntos
+$$;
+
+-- Saca una carta al azar según las probabilidades de un sobre
+create or replace function public._tirar(prob jsonb) returns text
+language plpgsql volatile set search_path = public as $$
+declare tot numeric; x numeric; r record; rz text; carta text;
+begin
+  select sum(value::numeric) into tot from jsonb_each_text(prob);
+  x := random() * tot;
+  for r in select e->>'id' as id from config, jsonb_array_elements(rarezas) with ordinality t(e, i) order by i loop
+    x := x - coalesce((prob->>r.id)::numeric, 0);
+    if x < 0 then rz := r.id; exit; end if;
+  end loop;
+  if rz is null then select rarezas->0->>'id' into rz from config; end if;
+  select id into carta from cartas where rareza = rz and en_sobres order by random() limit 1;
+  return carta;
+end $$;
+
+-- Lo parecidas que son dos aves (tamaño, peso y forma) para que la silueta sea difícil
+create or replace function public._parecido(a jsonb, b jsonb) returns double precision
+language sql immutable as $$
+  select
+    power(ln(greatest(1, coalesce(nullif((a->>'longitud_cm')::float, 0), 1))) - ln(greatest(1, coalesce(nullif((b->>'longitud_cm')::float, 0), 1))), 2) * 2
+  + power(ln(greatest(1, coalesce(nullif((a->>'peso_g')::float, 0), 1))) - ln(greatest(1, coalesce(nullif((b->>'peso_g')::float, 0), 1))), 2) * 0.6
+  + power(ln(coalesce(nullif((a->>'envergadura_cm')::float, 0), 1) / coalesce(nullif((a->>'longitud_cm')::float, 0), 1))
+        - ln(coalesce(nullif((b->>'envergadura_cm')::float, 0), 1) / coalesce(nullif((b->>'longitud_cm')::float, 0), 1)), 2) * 3
+  + case when split_part(a->>'cientifico', ' ', 1) = split_part(b->>'cientifico', ' ', 1) then -0.3 else 0 end
+$$;
+
+-- Genera (una sola vez) el juego de un día
+create or replace function public._generar_juego(f date, t text) returns public.juegos_dia
+language plpgsql volatile set search_path = public as $$
+declare j juegos_dia; s text; sol cartas; nops int; ops text[];
+begin
+  select * into j from juegos_dia where fecha = f and tipo = t;
+  if found then return j; end if;
+  select sal into s from secreto where id = 1;
+  nops := coalesce((_cfg()->'juegos'->>'opciones')::int, 6);
+  select * into sol from cartas
+   where (t = 'silueta' and datos ? 'silueta') or (t = 'canto' and datos ? 'canto')
+   order by _azar(s || f || t || id) limit 1;
+  if sol.id is null then raise exception 'sin_cartas_para_juego'; end if;
+  if t = 'silueta' then
+    -- las opciones son las aves más parecidas a la solución
+    select array_agg(id) into ops from (
+      select id from (select id from cartas where id <> sol.id order by _parecido(sol.datos, datos), id limit nops + 2) cerca
+      order by _azar(s || f || t || 'op' || id) limit nops - 1) z;
+  else
+    select array_agg(id) into ops from (
+      select id from cartas where id <> sol.id order by _azar(s || f || t || 'op' || id) limit nops - 1) z;
+  end if;
+  ops := ops || sol.id;
+  select array_agg(x order by _azar(s || f || t || 'mezcla' || x)) into ops from unnest(ops) x;
+  insert into juegos_dia (fecha, tipo, solucion, opciones) values (f, t, sol.id, ops) on conflict do nothing;
+  select * into j from juegos_dia where fecha = f and tipo = t;
+  return j;
+end $$;
+
+create or replace function public._uid() returns uuid
+language plpgsql stable set search_path = public as $$
+declare u uuid := auth.uid();
+begin
+  if u is null then raise exception 'sin_sesion'; end if;
+  return u;
+end $$;
+
+create or replace function public._es_admin(u uuid) returns boolean
+language sql stable set search_path = public as $$ select coalesce((select es_admin from perfiles where id = u), false) $$;
+
+create or replace function public._tiene_carta(u uuid, c text) returns boolean
+language sql stable set search_path = public as $$
+  select exists (select 1 from coleccion where jugador = u and carta = c and cantidad > 0)
+      or exists (select 1 from personalizadas where id = c and dueno = u and not pendiente)
+$$;
+
+create or replace function public._valor(c text, campo text) returns numeric
+language sql stable set search_path = public as $$
+  select coalesce(
+    (select (datos->>campo)::numeric from cartas where id = c),
+    (select (datos->>campo)::numeric from personalizadas where id = c),
+    0)
+$$;
+
+-- Crea el perfil automáticamente al registrarse
+create or replace function public._nuevo_perfil() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into perfiles (id) values (new.id) on conflict do nothing;
+  return new;
+end $$;
+
+drop trigger if exists gachabirds_nuevo_perfil on auth.users;
+create trigger gachabirds_nuevo_perfil after insert on auth.users
+  for each row execute function public._nuevo_perfil();
+
+insert into public.perfiles (id) select id from auth.users on conflict do nothing;
+
+-- ---------------------------------------------------------------------
+-- Funciones que usa la app
+-- ---------------------------------------------------------------------
+
+-- Todo lo que la app necesita saber del jugador al entrar
+create or replace function public.mi_estado() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); p perfiles; f date := _hoy();
+begin
+  insert into perfiles (id) values (u) on conflict do nothing;
+  select * into p from perfiles where id = u;
+  return jsonb_build_object(
+    'alias', p.alias,
+    'es_admin', p.es_admin,
+    'extras', p.extras,
+    'diario_abierto', p.ultimo_diario = f,
+    'owned', coalesce((select jsonb_object_agg(carta, cantidad) from coleccion where jugador = u and cantidad > 0), '{}'),
+    'puntos_semana', coalesce((select puntos from puntos where jugador = u and semana = _semana(f)), 0),
+    'hoy', f,
+    'semana', _semana(f),
+    'semana_ant', _semana(f - 7),
+    'ahora_ms', floor(extract(epoch from now()) * 1000),
+    'puntos_rareza', (select jsonb_object_agg(e->>'id', _puntos_rareza(e->>'id')) from config, jsonb_array_elements(rarezas) e)
+  );
+end $$;
+
+create or replace function public.poner_alias(nuevo text) returns text
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); v text := btrim(regexp_replace(coalesce(nuevo, ''), '\s+', ' ', 'g'));
+begin
+  if char_length(v) < 2 then raise exception 'alias_corto'; end if;
+  if char_length(v) > 20 then raise exception 'alias_largo'; end if;
+  begin
+    update perfiles set alias = v where id = u;
+  exception when unique_violation then
+    raise exception 'alias_ocupado';
+  end;
+  return v;
+end $$;
+
+-- Lista de jugadores (solo id y nombre)
+create or replace function public.lista_jugadores() returns table (id uuid, alias text)
+language sql stable security definer set search_path = public as $$
+  select id, alias from perfiles where auth.uid() is not null
+$$;
+
+-- Abre el sobre diario ('diario') o un sobre de premio ('extra')
+create or replace function public.abrir_sobre(tipo text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); p perfiles; cfg jsonb; c text; nueva boolean; pts int; tot int := 0; res jsonb := '[]';
+begin
+  select * into p from perfiles where id = u for update;
+  if not found then raise exception 'sin_perfil'; end if;
+  if tipo = 'diario' then
+    if p.ultimo_diario = _hoy() then raise exception 'diario_ya_abierto'; end if;
+    cfg := _cfg()->'sobre';
+    update perfiles set ultimo_diario = _hoy() where id = u;
+  elsif tipo = 'extra' then
+    if p.extras < 1 then raise exception 'sin_sobres_premio'; end if;
+    cfg := _cfg()->'sobre_extra';
+    update perfiles set extras = extras - 1 where id = u;
+  else
+    raise exception 'tipo_invalido';
+  end if;
+  for i in 1 .. (cfg->>'cartas')::int loop
+    c := _tirar(cfg->'prob');
+    nueva := not exists (select 1 from coleccion where jugador = u and carta = c and cantidad > 0);
+    insert into coleccion (jugador, carta, cantidad) values (u, c, 1)
+      on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1;
+    pts := _puntos_carta(c);
+    tot := tot + pts;
+    res := res || jsonb_build_object('id', c, 'nueva', nueva, 'puntos', pts);
+  end loop;
+  perform _sumar(u, tot);
+  return jsonb_build_object('cartas', res, 'puntos', tot);
+end $$;
+
+-- Estado del juego del día ('silueta' o 'canto'). Con prueba = true, un admin lo ve abierto siempre.
+create or replace function public.juego_hoy(tipo text, prueba boolean default false) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); f date := _hoy(); m int := _min_ahora(); jc jsonb := _cfg()->'juegos';
+        ini int; fin int; est text; j juegos_dia; r respuestas; adm boolean := _es_admin(u); res jsonb; sol cartas;
+begin
+  if tipo not in ('silueta', 'canto') then raise exception 'tipo_invalido'; end if;
+  ini := split_part(jc->>'hora', ':', 1)::int * 60 + split_part(jc->>'hora', ':', 2)::int;
+  fin := ini + (jc->>'duracion_min')::int;
+  prueba := prueba and adm;
+  est := case when prueba then 'abierto' when m < ini then 'antes' when m < fin then 'abierto' else 'cerrado' end;
+  select * into r from respuestas where jugador = u and fecha = f and respuestas.tipo = juego_hoy.tipo;
+  res := jsonb_build_object('fecha', f, 'tipo', tipo, 'estado', est, 'ini', ini, 'fin', fin, 'ahora', m,
+           'respuesta', case when r.jugador is null then null else jsonb_build_object('elegida', r.elegida, 'ok', r.ok) end);
+  if est = 'antes' and r.jugador is null then return res; end if;
+  j := _generar_juego(f, tipo);
+  select * into sol from cartas where id = j.solucion;
+  res := res || jsonb_build_object(
+    'opciones', (select jsonb_agg(jsonb_build_object('id', x, 'nombre', c.nombre) order by o)
+                   from unnest(j.opciones) with ordinality u2(x, o) join cartas c on c.id = x),
+    'media', case when tipo = 'silueta' then sol.datos->>'silueta' else sol.datos->'canto'->>'archivo' end);
+  if est = 'cerrado' or coalesce(r.ok, false) or prueba then
+    res := res || jsonb_build_object('solucion', j.solucion);
+  end if;
+  return res;
+end $$;
+
+create or replace function public.responder_juego(tipo text, carta text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); f date := _hoy(); m int := _min_ahora(); jc jsonb := _cfg()->'juegos'; ini int; fin int; j juegos_dia; ok boolean;
+begin
+  if tipo not in ('silueta', 'canto') then raise exception 'tipo_invalido'; end if;
+  ini := split_part(jc->>'hora', ':', 1)::int * 60 + split_part(jc->>'hora', ':', 2)::int;
+  fin := ini + (jc->>'duracion_min')::int;
+  if m < ini or m >= fin then raise exception 'juego_cerrado'; end if;
+  perform 1 from perfiles where id = u for update;
+  if exists (select 1 from respuestas where jugador = u and fecha = f and respuestas.tipo = responder_juego.tipo) then
+    raise exception 'ya_respondido';
+  end if;
+  j := _generar_juego(f, tipo);
+  if not (carta = any (j.opciones)) then raise exception 'opcion_invalida'; end if;
+  ok := carta = j.solucion;
+  insert into respuestas (jugador, fecha, tipo, elegida, ok) values (u, f, tipo, carta, ok);
+  if ok then update perfiles set extras = extras + 1 where id = u; end if;
+  return jsonb_build_object('ok', ok, 'solucion', case when ok then j.solucion end);
+end $$;
+
+-- ---------- duelos ----------
+create or replace function public._mano_valida(u uuid, mano text[]) returns boolean
+language sql stable set search_path = public as $$
+  select coalesce(array_length(mano, 1), 0) = 3
+     and (select count(distinct x) from unnest(mano) x) = 3
+     and (select bool_and(_tiene_carta(u, x)) from unnest(mano) x)
+$$;
+
+create or replace function public.crear_duelo(mano text[]) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); nid uuid;
+begin
+  if not _mano_valida(u, mano) then raise exception 'mano_invalida'; end if;
+  if (select count(*) from duelos where a = u and estado = 'abierto') >= 3 then raise exception 'demasiados_duelos_abiertos'; end if;
+  insert into duelos (a, cartas_a) values (u, mano) returning id into nid;
+  return nid;
+end $$;
+
+create or replace function public.unirse_duelo(duelo uuid, mano text[]) returns void
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); d duelos; cs text[]; n int := coalesce((_cfg()->'duelos'->>'rondas')::int, 3);
+begin
+  select * into d from duelos where id = duelo for update;
+  if not found or d.estado <> 'abierto' or d.b is not null then raise exception 'duelo_no_libre'; end if;
+  if d.a = u then raise exception 'duelo_propio'; end if;
+  if not _mano_valida(u, mano) then raise exception 'mano_invalida'; end if;
+  select array_agg(id) into cs from (
+    select e->>'id' as id from jsonb_array_elements(_cfg()->'duelos'->'categorias') e order by random() limit n) z;
+  update duelos set b = u, cartas_b = mano, cats = cs, estado = 'jugando', actualizado = now() where id = duelo;
+end $$;
+
+create or replace function public.cancelar_duelo(duelo uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid();
+begin
+  update duelos set estado = 'cancelado', actualizado = now() where id = duelo and a = u and estado = 'abierto';
+  if not found then raise exception 'no_se_puede_cancelar'; end if;
+end $$;
+
+-- Eliges carta para la ronda actual. Cuando los dos habéis elegido, se resuelve.
+create or replace function public.jugar_carta(duelo uuid, carta text) returns void
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); d duelos; lado text; mano text[]; r int; ca text; cb text; cat jsonb; va numeric; vb numeric; g int;
+        wa int; wb int; n int := coalesce((_cfg()->'duelos'->>'rondas')::int, 3); rs jsonb;
+begin
+  select * into d from duelos where id = duelo for update;
+  if not found or d.estado <> 'jugando' then raise exception 'duelo_no_activo'; end if;
+  if u = d.a then lado := 'a'; mano := d.cartas_a;
+  elsif u = d.b then lado := 'b'; mano := d.cartas_b;
+  else raise exception 'no_eres_jugador'; end if;
+  r := jsonb_array_length(d.rondas);
+  if not (carta = any (mano)) then raise exception 'carta_no_en_mano'; end if;
+  if exists (select 1 from jsonb_array_elements(d.rondas) e where e->>('c' || lado) = carta) then raise exception 'carta_usada'; end if;
+  insert into duelo_jugadas (duelo, ronda, jugador, carta) values (duelo, r, u, carta) on conflict do nothing;
+  if not found then raise exception 'ya_elegida'; end if;
+
+  select j.carta into ca from duelo_jugadas j where j.duelo = d.id and j.ronda = r and j.jugador = d.a;
+  select j.carta into cb from duelo_jugadas j where j.duelo = d.id and j.ronda = r and j.jugador = d.b;
+  rs := d.rondas;
+  if ca is not null and cb is not null then
+    select e into cat from jsonb_array_elements(_cfg()->'duelos'->'categorias') e where e->>'id' = d.cats[r + 1];
+    va := _valor(ca, cat->>'campo');
+    vb := _valor(cb, cat->>'campo');
+    g := case when va = vb then 0 when (cat->>'gana' = 'mayor') = (va > vb) then 1 else 2 end;
+    rs := rs || jsonb_build_array(jsonb_build_object('cat', cat->>'id', 'ca', ca, 'cb', cb, 'va', va, 'vb', vb, 'g', g));
+    select count(*) filter (where (e->>'g')::int = 1), count(*) filter (where (e->>'g')::int = 2) into wa, wb from jsonb_array_elements(rs) e;
+    if wa = 2 or wb = 2 or jsonb_array_length(rs) >= n then
+      update duelos set rondas = rs, estado = 'fin', actualizado = now(),
+        ganador = case when wa > wb then d.a::text when wb > wa then d.b::text else 'empate' end
+       where id = d.id;
+      return;
+    end if;
+  end if;
+  update duelos set rondas = rs, actualizado = now() where id = d.id;
+end $$;
+
+-- Datos del duelo + si tú y tu rival ya habéis elegido carta en la ronda actual
+create or replace function public.ver_duelo(duelo uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare u uuid := _uid(); d duelos; r int; otro uuid; mia text;
+begin
+  select * into d from duelos where id = duelo;
+  if not found then return null; end if;
+  r := jsonb_array_length(d.rondas);
+  otro := case when u = d.a then d.b else d.a end;
+  select carta into mia from duelo_jugadas j where j.duelo = d.id and j.ronda = r and j.jugador = u;
+  return to_jsonb(d) || jsonb_build_object(
+    'mi_eleccion', case when u in (d.a, d.b) then mia end,
+    'rival_eligio', exists (select 1 from duelo_jugadas j where j.duelo = d.id and j.ronda = r and j.jugador = otro));
+end $$;
+
+create or replace function public.cobrar_premio(duelo uuid, tipo text) returns void
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); d duelos; n int; dc jsonb := _cfg()->'duelos';
+begin
+  perform 1 from perfiles where id = u for update;
+  select * into d from duelos where id = duelo for update;
+  if not found or d.estado <> 'fin' or d.ganador is distinct from u::text then raise exception 'no_has_ganado'; end if;
+  if d.cobrado_en is not null then raise exception 'ya_cobrado'; end if;
+  select count(*) into n from duelos
+   where ganador = u::text and cobrado_en is not null and (cobrado_en at time zone _tz())::date = _hoy();
+  if n >= coalesce((dc->>'premios_por_dia')::int, 5) then raise exception 'limite_premios'; end if;
+  if tipo = 'puntos' then perform _sumar(u, coalesce((dc->>'puntos_victoria')::int, 2));
+  elsif tipo = 'sobre' then update perfiles set extras = extras + 1 where id = u;
+  else raise exception 'tipo_invalido'; end if;
+  update duelos set cobrado_en = now() where id = d.id;
+end $$;
+
+create or replace function public.premios_hoy() returns int
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from duelos
+   where ganador = auth.uid()::text and cobrado_en is not null and (cobrado_en at time zone _tz())::date = _hoy()
+$$;
+
+-- ---------- cambios ----------
+create or replace function public.publicar_cambio(doy text, pido text default null) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); rz text; nid uuid;
+begin
+  select rareza into rz from cartas where id = doy;
+  if rz is null then raise exception 'carta_invalida'; end if;
+  if pido is not null and (pido = doy or (select rareza from cartas where id = pido) is distinct from rz) then raise exception 'misma_rareza'; end if;
+  update coleccion set cantidad = cantidad - 1 where jugador = u and carta = doy and cantidad >= 2;
+  if not found then raise exception 'no_repetida'; end if;
+  insert into cambios (de, doy, rareza, pido) values (u, doy, rz, pido) returning id into nid;
+  return nid;
+end $$;
+
+create or replace function public.aceptar_cambio(cambio uuid, doy text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); x cambios; mia text;
+begin
+  select * into x from cambios where id = cambio for update;
+  if not found or x.estado <> 'abierto' then raise exception 'cambio_no_disponible'; end if;
+  if x.de = u then raise exception 'cambio_propio'; end if;
+  mia := coalesce(x.pido, doy);
+  if mia is null or mia = x.doy or (select rareza from cartas where id = mia) is distinct from x.rareza then raise exception 'misma_rareza'; end if;
+  update coleccion set cantidad = cantidad - 1 where jugador = u and carta = mia and cantidad >= 2;
+  if not found then raise exception 'no_repetida'; end if;
+  insert into coleccion (jugador, carta, cantidad) values (u, x.doy, 1)
+    on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1;
+  insert into coleccion (jugador, carta, cantidad) values (x.de, mia, 1)
+    on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1;
+  update cambios set estado = 'completado', b = u, recibe = mia where id = x.id;
+end $$;
+
+create or replace function public.cancelar_cambio(cambio uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); x cambios;
+begin
+  select * into x from cambios where id = cambio for update;
+  if not found or x.de <> u or x.estado <> 'abierto' then raise exception 'no_se_puede_cancelar'; end if;
+  update cambios set estado = 'cancelado' where id = x.id;
+  insert into coleccion (jugador, carta, cantidad) values (u, x.doy, 1)
+    on conflict (jugador, carta) do update set cantidad = coleccion.cantidad + 1;
+end $$;
+
+-- ---------- top semanal ----------
+create or replace function public.top_semanal(sem text) returns table (jugador uuid, alias text, puntos int)
+language sql stable security definer set search_path = public as $$
+  select p.jugador, f.alias, p.puntos from puntos p join perfiles f on f.id = p.jugador
+   where p.semana = sem and p.puntos > 0 and auth.uid() is not null
+   order by p.puntos desc, f.alias
+   limit 100
+$$;
+
+-- ---------- solo admin ----------
+create or replace function public.crear_personalizada(jugador uuid, nombre text) returns text
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); nid text;
+begin
+  if not _es_admin(u) then raise exception 'solo_admin'; end if;
+  if coalesce(btrim(nombre), '') = '' then raise exception 'falta_nombre'; end if;
+  insert into personalizadas (dueno, nombre) values (jugador, btrim(nombre)) returning id into nid;
+  return nid;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Permisos: las ayudas internas no se pueden llamar desde la app
+-- ---------------------------------------------------------------------
+do $$
+declare f record;
+begin
+  for f in select p.oid::regprocedure as sig, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = 'public' and p.proname in (
+              '_cfg','_tz','_hoy','_min_ahora','_semana','_azar','_puntos_rareza','_puntos_carta','_sumar','_tirar',
+              '_parecido','_generar_juego','_uid','_es_admin','_tiene_carta','_valor','_nuevo_perfil','_mano_valida',
+              'mi_estado','poner_alias','lista_jugadores','abrir_sobre','juego_hoy','responder_juego','crear_duelo',
+              'unirse_duelo','cancelar_duelo','jugar_carta','ver_duelo','cobrar_premio','premios_hoy','publicar_cambio',
+              'aceptar_cambio','cancelar_cambio','top_semanal','crear_personalizada')
+  loop
+    execute format('revoke all on function %s from public', f.sig);
+    if exists (select 1 from pg_roles where rolname = 'anon') then execute format('revoke all on function %s from anon', f.sig); end if;
+    if left(f.proname, 1) = '_' then
+      if exists (select 1 from pg_roles where rolname = 'authenticated') then execute format('revoke all on function %s from authenticated', f.sig); end if;
+    else
+      execute format('grant execute on function %s to authenticated', f.sig);
+    end if;
+  end loop;
+end $$;
+
+-- Avisos en tiempo real de duelos y cambios
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    begin alter publication supabase_realtime add table public.duelos; exception when duplicate_object then null; end;
+    begin alter publication supabase_realtime add table public.cambios; exception when duplicate_object then null; end;
+  end if;
+end $$;
+
+
+-- GachaBirds · datos del juego (generado por herramientas/generar-sql.mjs, no editar a mano)
+-- Se puede pegar en Supabase tantas veces como haga falta: actualiza lo que ya existe.
+
+insert into public.config (id, juego, rarezas, expansiones)
+values (1, '{"zona_horaria":"Europe/Madrid","sobre":{"nombre":"Sobre diario","cartas":5,"prob":{"comun":68,"rareza":23,"historica":7,"nacheira":2},"portada":"img/EU-049.jpg"},"sobre_extra":{"nombre":"Sobre de premio","cartas":1,"prob":{"comun":50,"rareza":32,"historica":13,"nacheira":5},"portada":"img/EU-008.jpg"},"juegos":{"hora":"18:00","duracion_min":60,"opciones":6},"duelos":{"puntos_victoria":2,"premios_por_dia":5,"rondas":3,"categorias":[{"id":"envergadura","nombre":"Envergadura superior","campo":"envergadura_cm","unidad":"cm","gana":"mayor"},{"id":"envergadura_inf","nombre":"Envergadura inferior","campo":"envergadura_cm","unidad":"cm","gana":"menor"},{"id":"peso","nombre":"Peso","campo":"peso_g","unidad":"g","gana":"mayor"},{"id":"citas","nombre":"Citas en eBird","campo":"citas_ebird_europa","unidad":"citas","gana":"mayor"},{"id":"esquiva","nombre":"La más esquiva","campo":"citas_ebird_europa","unidad":"citas","gana":"menor"}]},"nombre":"GachaBirds"}'::jsonb, '[{"id":"comun","nombre":"Común","color":"#8fa37a"},{"id":"rareza","nombre":"Rareza","color":"#3d8bff"},{"id":"historica","nombre":"Histórica","color":"#c0782e"},{"id":"nacheira","nombre":"Nacheira","color":"#e8c547"}]'::jsonb, '[{"id":"europa","nombre":"Aves de Europa","juego":"GachaBirds"}]'::jsonb)
+on conflict (id) do update set juego = excluded.juego, rarezas = excluded.rarezas, expansiones = excluded.expansiones;
+
+insert into public.cartas (id, set, rareza, nombre, en_sobres, datos) values
+  ('EU-001', 'europa', 'rareza', 'Abejaruco europeo', true, '{"id":"EU-001","set":"europa","nombre":"Abejaruco europeo","nombre_en":"European Bee-Eater","cientifico":"Merops apiaster","rareza":"rareza","rango_citas":44,"citas_ebird_europa":324892,"habitat":["pradera"],"regiones":["Europa","Asia","África"],"envergadura_cm":38,"arte":{"forma":"martin","cabeza":"#8a3a1e","dorso":"#d0a830","vientre":"#3ab0b8","pico":"#1a1a1a","acento":"#f2e04a"},"img":"img/EU-001.jpg","foto":{"autor":"Davide","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/650692802"},"longitud_cm":28,"peso_g":55,"canto":{"archivo":"cantos/EU-001.mp3","autor":"Paul van Nuys","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1136050","xc":"XC1136050"},"silueta":"siluetas/EU-001.png"}'::jsonb),
+  ('EU-002', 'europa', 'rareza', 'Abejero europeo', true, '{"id":"EU-002","set":"europa","nombre":"Abejero europeo","nombre_en":"European Honey Buzzard","cientifico":"Pernis apivorus","rareza":"rareza","rango_citas":58,"citas_ebird_europa":116892,"habitat":["bosque"],"regiones":["Europa","Asia","África"],"envergadura_cm":134,"arte":{"forma":"rapaz","cabeza":"#7a8088","dorso":"#5a4a3a","vientre":"#e8dcc8","pico":"#2a2a2a","acento":"#f2c81a"},"img":"img/EU-002.jpg","foto":{"autor":"Istvan Sipos","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/664345362"},"longitud_cm":55,"peso_g":800,"canto":{"archivo":"cantos/EU-002.mp3","autor":"FREDERIC Lionel","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/914246","xc":"XC914246"},"silueta":"siluetas/EU-002.png"}'::jsonb),
+  ('EU-003', 'europa', 'comun', 'Acentor común', true, '{"id":"EU-003","set":"europa","nombre":"Acentor común","nombre_en":"Dunnock","cientifico":"Prunella modularis","rareza":"comun","rango_citas":20,"citas_ebird_europa":1167403,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":20,"arte":{"forma":"pajaro","cabeza":"#6e7480","dorso":"#7a5a3e","vientre":"#8a8a90","pico":"#2a2a2a","acento":"#b08a6a"},"img":"img/EU-003.jpg","foto":{"autor":"Mathew Robinson","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/605034355"},"longitud_cm":14,"peso_g":20,"canto":{"archivo":"cantos/EU-003.mp3","autor":"Robin et Julien SOURIOU","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1087125","xc":"XC1087125"},"silueta":"siluetas/EU-003.png"}'::jsonb),
+  ('EU-004', 'europa', 'comun', 'Agateador europeo', true, '{"id":"EU-004","set":"europa","nombre":"Agateador europeo","nombre_en":"Short-Toed Treecreeper","cientifico":"Certhia brachydactyla","rareza":"comun","rango_citas":35,"citas_ebird_europa":600015,"habitat":["bosque"],"regiones":["Europa"],"envergadura_cm":20,"arte":{"forma":"trepador","cabeza":"#7a6048","dorso":"#7a6048","vientre":"#ece6dc","pico":"#3a3026","acento":"#c8b08a"},"img":"img/EU-004.jpg","foto":{"autor":"Paulo Martins","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/96931395"},"longitud_cm":12.5,"peso_g":9,"canto":{"archivo":"cantos/EU-004.mp3","autor":"Lars Burnus","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1083073","xc":"XC1083073"}}'::jsonb),
+  ('EU-005', 'europa', 'historica', 'Aguilucho cenizo', true, '{"id":"EU-005","set":"europa","nombre":"Aguilucho cenizo","nombre_en":"Montagu''s Harrier","cientifico":"Circus pygargus","rareza":"historica","rango_citas":63,"citas_ebird_europa":83767,"habitat":["pradera"],"regiones":["Europa","Asia","África"],"envergadura_cm":113,"arte":{"forma":"rapaz","cabeza":"#9aa4ae","dorso":"#8a949e","vientre":"#e0e4e8","pico":"#2a2a2a","acento":"#f2c81a"},"img":"img/EU-005.jpg","foto":{"autor":"euqirneto","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/642844820"},"longitud_cm":45,"peso_g":300,"canto":{"archivo":"cantos/EU-005.mp3","autor":"Stanislas Wroza","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/471468","xc":"XC471468"},"silueta":"siluetas/EU-005.png"}'::jsonb),
+  ('EU-006', 'europa', 'rareza', 'Aguja colinegra', true, '{"id":"EU-006","set":"europa","nombre":"Aguja colinegra","nombre_en":"Black-Tailed Godwit","cientifico":"Limosa limosa","rareza":"rareza","rango_citas":43,"citas_ebird_europa":345905,"habitat":["humedal"],"regiones":["Europa","Asia","África","Oceanía"],"envergadura_cm":76,"arte":{"forma":"limicola","cabeza":"#c46a3a","dorso":"#7a6a58","vientre":"#c8743e","pico":"#d49a7a","acento":"#1a1a1a"},"img":"img/EU-006.jpg","foto":{"autor":"Africa Gomez","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/605905937"},"longitud_cm":40,"peso_g":300,"canto":{"archivo":"cantos/EU-006.mp3","autor":"Juho Könönen","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1102013","xc":"XC1102013"},"silueta":"siluetas/EU-006.png"}'::jsonb),
+  ('EU-007', 'europa', 'rareza', 'Alcatraz atlántico', true, '{"id":"EU-007","set":"europa","nombre":"Alcatraz atlántico","nombre_en":"Northern Gannet","cientifico":"Morus bassanus","rareza":"rareza","rango_citas":46,"citas_ebird_europa":273437,"habitat":["humedal"],"regiones":["Norteamérica","Europa","África"],"envergadura_cm":173,"arte":{"forma":"gaviota","cabeza":"#f2e0a0","dorso":"#ffffff","vientre":"#ffffff","pico":"#a8b0b8","acento":"#141414"},"img":"img/EU-007.jpg","foto":{"autor":"miked2000","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/625444391"},"longitud_cm":92,"peso_g":3000,"canto":{"archivo":"cantos/EU-007.mp3","autor":"Sonothèque ADVL","licencia":"CC0","fuente":"https://xeno-canto.org/1143445","xc":"XC1143445"}}'::jsonb),
+  ('EU-008', 'europa', 'rareza', 'Alcaudón dorsirrojo', true, '{"id":"EU-008","set":"europa","nombre":"Alcaudón dorsirrojo","nombre_en":"Red-Backed Shrike","cientifico":"Lanius collurio","rareza":"rareza","rango_citas":50,"citas_ebird_europa":207905,"habitat":["pradera"],"regiones":["Europa","Asia","África"],"envergadura_cm":33,"arte":{"forma":"pajaro","cabeza":"#8a96a4","dorso":"#a05a3a","vientre":"#ecdcd4","pico":"#1a1a1a","acento":"#141414"},"img":"img/EU-008.jpg","foto":{"autor":"Лариса Артемьева","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/660843658"},"longitud_cm":17,"peso_g":30,"canto":{"archivo":"cantos/EU-008.mp3","autor":"Francesco Sottile","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1107315","xc":"XC1107315"},"silueta":"siluetas/EU-008.png"}'::jsonb),
+  ('EU-009', 'europa', 'rareza', 'Alcotán europeo', true, '{"id":"EU-009","set":"europa","nombre":"Alcotán europeo","nombre_en":"Eurasian Hobby","cientifico":"Falco subbuteo","rareza":"rareza","rango_citas":55,"citas_ebird_europa":170689,"habitat":["bosque","pradera","humedal"],"regiones":["Europa","Asia","África"],"envergadura_cm":75,"arte":{"forma":"halcon","cabeza":"#1e2228","dorso":"#3a4048","vientre":"#e8e0d4","pico":"#2a2a2a","acento":"#c8502a"},"img":"img/EU-009.jpg","foto":{"autor":"Лариса Артемьева","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/386723050"},"longitud_cm":33,"peso_g":230,"canto":{"archivo":"cantos/EU-009.mp3","autor":"Jochem verweij","licencia":"CC BY-SA 4.0","fuente":"https://xeno-canto.org/902417","xc":"XC902417"},"silueta":"siluetas/EU-009.png"}'::jsonb),
+  ('EU-010', 'europa', 'comun', 'Arrendajo euroasiático', true, '{"id":"EU-010","set":"europa","nombre":"Arrendajo euroasiático","nombre_en":"Eurasian Jay","cientifico":"Garrulus glandarius","rareza":"comun","rango_citas":18,"citas_ebird_europa":1204707,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":56,"arte":{"forma":"cuervo","cabeza":"#c8a890","dorso":"#b8988a","vientre":"#d0b4a0","pico":"#1a1a1a","acento":"#2a6ad8"},"img":"img/EU-010.jpg","foto":{"autor":"Лариса Артемьева","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/606178979"},"longitud_cm":34,"peso_g":170,"canto":{"archivo":"cantos/EU-010.mp3","autor":"Alexandra Vasilevskaya","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1087951","xc":"XC1087951"}}'::jsonb),
+  ('EU-011', 'europa', 'historica', 'Avetorillo común', true, '{"id":"EU-011","set":"europa","nombre":"Avetorillo común","nombre_en":"Common Little Bittern","cientifico":"Ixobrychus minutus","rareza":"historica","rango_citas":68,"citas_ebird_europa":58540,"habitat":["humedal"],"regiones":["Europa","Asia","África"],"envergadura_cm":49,"arte":{"forma":"garza","cabeza":"#1a1a1a","dorso":"#2a2a26","vientre":"#e0c89a","pico":"#e0b84a","acento":"#c8a878"},"img":"img/EU-011.jpg","foto":{"autor":"Alexey Yakovlev","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/710545873"},"longitud_cm":35,"peso_g":150,"canto":{"archivo":"cantos/EU-011.mp3","autor":"Ernesto Occhiato","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1188425","xc":"XC1188425"},"silueta":"siluetas/EU-011.png"}'::jsonb),
+  ('EU-012', 'europa', 'rareza', 'Azor común', true, '{"id":"EU-012","set":"europa","nombre":"Azor común","nombre_en":"Northern Goshawk","cientifico":"Accipiter gentilis","rareza":"rareza","rango_citas":60,"citas_ebird_europa":109844,"habitat":["bosque"],"regiones":["Norteamérica","Europa","Asia"],"envergadura_cm":106,"arte":{"forma":"rapaz","cabeza":"#4a5460","dorso":"#4a5460","vientre":"#e8e4dc","pico":"#2a2a2a","acento":"#e8901a"},"img":"img/EU-012.jpg","foto":{"autor":"Лариса Артемьева","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/604756868"},"longitud_cm":55,"peso_g":1000,"canto":{"archivo":"cantos/EU-012.mp3","autor":"Leon Brüniger","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1077683","xc":"XC1077683"},"silueta":"siluetas/EU-012.png"}'::jsonb),
+  ('EU-013', 'europa', 'rareza', 'Buitre leonado', true, '{"id":"EU-013","set":"europa","nombre":"Buitre leonado","nombre_en":"Griffon Vulture","cientifico":"Gyps fulvus","rareza":"rareza","rango_citas":41,"citas_ebird_europa":378993,"habitat":["pradera"],"regiones":["Europa","Asia","África"],"envergadura_cm":252,"arte":{"forma":"buitre","cabeza":"#e8dcc8","dorso":"#9a7448","vientre":"#b08a5e","pico":"#c8c0a8","acento":"#ffffff"},"img":"img/EU-013.jpg","foto":{"autor":"David Pereira","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/616887986"},"longitud_cm":100,"peso_g":7500,"canto":{"archivo":"cantos/EU-013.mp3","autor":"brickegickel","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1002369","xc":"XC1002369"}}'::jsonb),
+  ('EU-014', 'europa', 'comun', 'Busardo ratonero', true, '{"id":"EU-014","set":"europa","nombre":"Busardo ratonero","nombre_en":"Common Buzzard","cientifico":"Buteo buteo","rareza":"comun","rango_citas":14,"citas_ebird_europa":1845157,"habitat":["bosque","pradera","humedal"],"regiones":["Europa","Asia","África"],"envergadura_cm":123,"arte":{"forma":"rapaz","cabeza":"#6a4a30","dorso":"#5a3e2a","vientre":"#e4d4b8","pico":"#2a2a2a","acento":"#e8c64a"},"img":"img/EU-014.jpg","foto":{"autor":"Nick Blewden","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/605062434"},"longitud_cm":52,"peso_g":850,"canto":{"archivo":"cantos/EU-014.mp3","autor":"Tiziano Beretti","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1082865","xc":"XC1082865"}}'::jsonb),
+  ('EU-015', 'europa', 'historica', 'Buscarla unicolor', true, '{"id":"EU-015","set":"europa","nombre":"Buscarla unicolor","nombre_en":"Savi''s Warbler","cientifico":"Locustella luscinioides","rareza":"historica","rango_citas":65,"citas_ebird_europa":61769,"habitat":["humedal"],"regiones":["Europa","Asia","África"],"envergadura_cm":20,"arte":{"forma":"pajaro","cabeza":"#7a5e44","dorso":"#7a5e44","vientre":"#d8ccb8","pico":"#3a3026","acento":"#a08a6a"},"img":"img/EU-015.jpg","foto":{"autor":"Alexander Naumov","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/505109544"},"longitud_cm":14,"peso_g":15,"canto":{"archivo":"cantos/EU-015.mp3","autor":"Michael John O Mahony","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1091929","xc":"XC1091929"},"silueta":"siluetas/EU-015.png"}'::jsonb),
+  ('EU-016', 'europa', 'nacheira', 'Búho nival', true, '{"id":"EU-016","set":"europa","nombre":"Búho nival","nombre_en":"Snowy Owl","cientifico":"Bubo scandiacus","rareza":"nacheira","rango_citas":80,"citas_ebird_europa":1187,"habitat":["pradera","humedal"],"regiones":["Norteamérica","Europa","Asia"],"envergadura_cm":138,"arte":{"forma":"buho","cabeza":"#ffffff","dorso":"#f4f4f0","vientre":"#ffffff","pico":"#1a1a1a","acento":"#f2c81a"},"img":"img/EU-016.jpg","foto":{"autor":"Лариса Артемьева","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/334328037"},"longitud_cm":58,"peso_g":2000,"canto":{"archivo":"cantos/EU-016.mp3","autor":"Tero Linjama","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/343145","xc":"XC343145"},"silueta":"siluetas/EU-016.png"}'::jsonb),
+  ('EU-017', 'europa', 'rareza', 'Camachuelo común', true, '{"id":"EU-017","set":"europa","nombre":"Camachuelo común","nombre_en":"Bullfinch","cientifico":"Pyrrhula pyrrhula","rareza":"rareza","rango_citas":38,"citas_ebird_europa":458706,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":24,"arte":{"forma":"pajaro","cabeza":"#161616","dorso":"#8a8f98","vientre":"#e0603a","pico":"#1a1a1a","acento":"#ffffff"},"img":"img/EU-017.jpg","foto":{"autor":"Рустам Сафаргалиев","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/611407361"},"longitud_cm":16,"peso_g":26,"canto":{"archivo":"cantos/EU-017.mp3","autor":"Olivier SWIFT","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1083703","xc":"XC1083703"},"silueta":"siluetas/EU-017.png"}'::jsonb),
+  ('EU-018', 'europa', 'comun', 'Carbonero común', true, '{"id":"EU-018","set":"europa","nombre":"Carbonero común","nombre_en":"Great Tit","cientifico":"Parus major","rareza":"comun","rango_citas":2,"citas_ebird_europa":3404165,"habitat":["bosque"],"regiones":["Europa","Asia","Oceanía"],"envergadura_cm":24,"arte":{"forma":"pajaro","cabeza":"#141414","dorso":"#6a7a4a","vientre":"#f2d23a","pico":"#1a1a1a","acento":"#ffffff"},"img":"img/EU-018.jpg","foto":{"autor":"Wolfgang Bacher","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/618718840"},"longitud_cm":14,"peso_g":18,"canto":{"archivo":"cantos/EU-018.mp3","autor":"Jes","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1074795","xc":"XC1074795"},"silueta":"siluetas/EU-018.png"}'::jsonb),
+  ('EU-019', 'europa', 'comun', 'Carbonero garrapinos', true, '{"id":"EU-019","set":"europa","nombre":"Carbonero garrapinos","nombre_en":"Coal Tit","cientifico":"Periparus ater","rareza":"comun","rango_citas":28,"citas_ebird_europa":791878,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":16,"arte":{"forma":"pajaro","cabeza":"#161616","dorso":"#6c7480","vientre":"#e8dcc8","pico":"#1a1a1a","acento":"#ffffff"},"img":"img/EU-019.jpg","foto":{"autor":"Wolfgang Bacher","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/648494607"},"longitud_cm":11,"peso_g":9,"canto":{"archivo":"cantos/EU-019.mp3","autor":"Olivier SWIFT","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1075336","xc":"XC1075336"},"silueta":"siluetas/EU-019.png"}'::jsonb),
+  ('EU-020', 'europa', 'historica', 'Carraca europea', true, '{"id":"EU-020","set":"europa","nombre":"Carraca europea","nombre_en":"European Roller","cientifico":"Coracias garrulus","rareza":"historica","rango_citas":70,"citas_ebird_europa":39569,"habitat":["pradera"],"regiones":["Europa","Asia","África"],"envergadura_cm":70,"arte":{"forma":"martin","cabeza":"#3ab0c8","dorso":"#8a5a3a","vientre":"#5ac0d0","pico":"#1a1a1a","acento":"#1a3a9a"},"img":"img/EU-020.jpg","foto":{"autor":"Sam Schaack","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/664999042"},"longitud_cm":31,"peso_g":130,"canto":{"archivo":"cantos/EU-020.mp3","autor":"Esperanza Poveda","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1052187","xc":"XC1052187"}}'::jsonb),
+  ('EU-021', 'europa', 'historica', 'Cascanueces', true, '{"id":"EU-021","set":"europa","nombre":"Cascanueces","nombre_en":"Eurasian Nutcracker","cientifico":"Nucifraga caryocatactes","rareza":"historica","rango_citas":71,"citas_ebird_europa":36715,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":55,"arte":{"forma":"cuervo","cabeza":"#4a3424","dorso":"#4a3424","vientre":"#6a4c36","pico":"#1a1a1a","acento":"#ffffff"},"img":"img/EU-021.jpg","foto":{"autor":"Alexey Yakovlev","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/751054315"},"longitud_cm":33,"peso_g":170,"canto":{"archivo":"cantos/EU-021.mp3","autor":"Дмитрий К","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/984693","xc":"XC984693"},"silueta":"siluetas/EU-021.png"}'::jsonb),
+  ('EU-022', 'europa', 'comun', 'Cigüeña blanca', true, '{"id":"EU-022","set":"europa","nombre":"Cigüeña blanca","nombre_en":"White Stork","cientifico":"Ciconia ciconia","rareza":"comun","rango_citas":34,"citas_ebird_europa":611093,"habitat":["pradera","humedal"],"regiones":["Europa","Asia","África"],"envergadura_cm":160,"arte":{"forma":"garza","cabeza":"#ffffff","dorso":"#141414","vientre":"#ffffff","pico":"#d8302a","acento":"#d8302a"},"img":"img/EU-022.jpg","foto":{"autor":"Istvan Sipos","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/612393120"},"longitud_cm":102,"peso_g":3400,"canto":{"archivo":"cantos/EU-022.mp3","autor":"Jan Erik Kikkert","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1088360","xc":"XC1088360"},"silueta":"siluetas/EU-022.png"}'::jsonb),
+  ('EU-023', 'europa', 'comun', 'Cisne vulgar', true, '{"id":"EU-023","set":"europa","nombre":"Cisne vulgar","nombre_en":"Mute Swan","cientifico":"Cygnus olor","rareza":"comun","rango_citas":17,"citas_ebird_europa":1340151,"habitat":["humedal"],"regiones":["Europa","Asia"],"envergadura_cm":220,"arte":{"forma":"cisne","cabeza":"#ffffff","dorso":"#f4f4f4","vientre":"#ffffff","pico":"#e8642a","acento":"#1a1a1a"},"img":"img/EU-023.jpg","foto":{"autor":"Jon J. Laysell","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/604896136"},"longitud_cm":150,"peso_g":10500,"canto":{"archivo":"cantos/EU-023.mp3","autor":"Alain Malengreau","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1073753","xc":"XC1073753"},"silueta":"siluetas/EU-023.png"}'::jsonb),
+  ('EU-024', 'europa', 'rareza', 'Cogujada montesina', true, '{"id":"EU-024","set":"europa","nombre":"Cogujada montesina","nombre_en":"Thekla''s Lark","cientifico":"Galerida theklae","rareza":"rareza","rango_citas":57,"citas_ebird_europa":143361,"habitat":["pradera"],"regiones":["Europa","África"],"envergadura_cm":34,"arte":{"forma":"pajaro","cabeza":"#9a8460","dorso":"#8a7454","vientre":"#e4d8c4","pico":"#5a5048","acento":"#5a4430"},"img":"img/EU-024.jpg","foto":{"autor":"djhird","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/669460097"},"longitud_cm":16,"peso_g":35,"canto":{"archivo":"cantos/EU-024.mp3","autor":"Esperanza Poveda","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1040631","xc":"XC1040631"},"silueta":"siluetas/EU-024.png"}'::jsonb),
+  ('EU-025', 'europa', 'historica', 'Colimbo ártico', true, '{"id":"EU-025","set":"europa","nombre":"Colimbo ártico","nombre_en":"Black-Throated Diver","cientifico":"Gavia arctica","rareza":"historica","rango_citas":67,"citas_ebird_europa":59282,"habitat":["humedal"],"regiones":["Europa","Asia"],"envergadura_cm":120,"arte":{"forma":"pato","cabeza":"#8a929a","dorso":"#1d1f22","vientre":"#ffffff","pico":"#1a1a1a","acento":"#ffffff"},"img":"img/EU-025.jpg","foto":{"autor":"Guy Babineau","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/396087402"},"longitud_cm":65,"peso_g":3000,"canto":{"archivo":"cantos/EU-025.mp3","autor":"Esperanza Poveda","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1031218","xc":"XC1031218"},"silueta":"siluetas/EU-025.png"}'::jsonb),
+  ('EU-026', 'europa', 'comun', 'Colirrojo tizón', true, '{"id":"EU-026","set":"europa","nombre":"Colirrojo tizón","nombre_en":"Black Redstart","cientifico":"Phoenicurus ochruros","rareza":"comun","rango_citas":24,"citas_ebird_europa":1013564,"habitat":["pradera"],"regiones":["Europa","Asia","África"],"envergadura_cm":24,"arte":{"forma":"pajaro","cabeza":"#2b2b30","dorso":"#3a3a40","vientre":"#3b3b42","pico":"#1a1a1a","acento":"#d9562a"},"img":"img/EU-026.jpg","foto":{"autor":"Africa Gomez","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/605427126"},"longitud_cm":14.5,"peso_g":16,"canto":{"archivo":"cantos/EU-026.mp3","autor":"Дмитрий К","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1092528","xc":"XC1092528"},"silueta":"siluetas/EU-026.png"}'::jsonb),
+  ('EU-027', 'europa', 'rareza', 'Combatiente', true, '{"id":"EU-027","set":"europa","nombre":"Combatiente","nombre_en":"Ruff","cientifico":"Calidris pugnax","rareza":"rareza","rango_citas":47,"citas_ebird_europa":271314,"habitat":["pradera","humedal"],"regiones":["Europa","Asia","África"],"envergadura_cm":56,"arte":{"forma":"limicola","cabeza":"#a06a3a","dorso":"#7a5a40","vientre":"#e0d0bc","pico":"#c8803a","acento":"#2a2a2a"},"img":"img/EU-027.jpg","foto":{"autor":"Yann Geshors","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/619927446"},"longitud_cm":26,"peso_g":150,"canto":{"archivo":"cantos/EU-027.mp3","autor":"Lars Edenius","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/903292","xc":"XC903292"}}'::jsonb),
+  ('EU-028', 'europa', 'comun', 'Corneja cenicienta', true, '{"id":"EU-028","set":"europa","nombre":"Corneja cenicienta","nombre_en":"Hooded Crow","cientifico":"Corvus cornix","rareza":"comun","rango_citas":21,"citas_ebird_europa":1079060,"habitat":["pradera","humedal"],"regiones":["Europa","Asia"],"envergadura_cm":99,"arte":{"forma":"cuervo","cabeza":"#141414","dorso":"#9a9a9e","vientre":"#a4a4a8","pico":"#141414","acento":"#141414"},"img":"img/EU-028.jpg","foto":{"autor":"Steve Mayo","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/658622045"},"longitud_cm":47,"peso_g":520,"canto":{"archivo":"cantos/EU-028.mp3","autor":"Johannes Worona","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1074688","xc":"XC1074688"},"silueta":"siluetas/EU-028.png"}'::jsonb),
+  ('EU-029', 'europa', 'comun', 'Corneja negra', true, '{"id":"EU-029","set":"europa","nombre":"Corneja negra","nombre_en":"Carrion Crow","cientifico":"Corvus corone","rareza":"comun","rango_citas":7,"citas_ebird_europa":2649507,"habitat":["pradera","humedal"],"regiones":["Europa","Asia"],"envergadura_cm":92,"arte":{"forma":"cuervo","cabeza":"#141418","dorso":"#18181c","vientre":"#1c1c22","pico":"#141414","acento":"#3a3a50"},"img":"img/EU-029.jpg","foto":{"autor":"Jon J. Laysell","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/605461297"},"longitud_cm":47,"peso_g":520,"canto":{"archivo":"cantos/EU-029.mp3","autor":"Tiziano Beretti","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1151696","xc":"XC1151696"},"silueta":"siluetas/EU-029.png"}'::jsonb),
+  ('EU-030', 'europa', 'rareza', 'Correlimos gordo', true, '{"id":"EU-030","set":"europa","nombre":"Correlimos gordo","nombre_en":"Red Knot","cientifico":"Calidris canutus","rareza":"rareza","rango_citas":59,"citas_ebird_europa":111830,"habitat":["humedal"],"regiones":["Norteamérica","Centroamérica","Sudamérica","Europa","Asia","África","Oceanía"],"envergadura_cm":50,"arte":{"forma":"limicola","cabeza":"#c8703a","dorso":"#6a5a4a","vientre":"#d07a44","pico":"#1a1a1a","acento":"#ffffff"},"img":"img/EU-030.jpg","foto":{"autor":"Yehor Yatsiuk","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/671037374"},"longitud_cm":24,"peso_g":140,"canto":{"archivo":"cantos/EU-030.mp3","autor":"Sonothèque ADVL","licencia":"CC0","fuente":"https://xeno-canto.org/1088498","xc":"XC1088498"},"silueta":"siluetas/EU-030.png"}'::jsonb),
+  ('EU-031', 'europa', 'rareza', 'Cuco común', true, '{"id":"EU-031","set":"europa","nombre":"Cuco común","nombre_en":"Common Cuckoo","cientifico":"Cuculus canorus","rareza":"rareza","rango_citas":39,"citas_ebird_europa":417777,"habitat":["bosque","pradera"],"regiones":["Europa","Asia","África"],"envergadura_cm":57,"arte":{"forma":"pajaro","cabeza":"#7a8088","dorso":"#6e747c","vientre":"#ece8de","pico":"#3a3a2a","acento":"#e8b43a"},"img":"img/EU-031.jpg","foto":{"autor":"Christophe Boebion","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/662267843"},"longitud_cm":33,"peso_g":115,"canto":{"archivo":"cantos/EU-031.mp3","autor":"Olivier SWIFT","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1101394","xc":"XC1101394"},"silueta":"siluetas/EU-031.png"}'::jsonb),
+  ('EU-032', 'europa', 'nacheira', 'Curruca de Moltoni', true, '{"id":"EU-032","set":"europa","nombre":"Curruca de Moltoni","nombre_en":"Moltoni''s Warbler","cientifico":"Sylvia subalpina","rareza":"nacheira","rango_citas":78,"citas_ebird_europa":3267,"habitat":["pradera"],"regiones":["Europa","África"],"envergadura_cm":17,"arte":{"forma":"pajaro","cabeza":"#7a8088","dorso":"#7a8088","vientre":"#d8a8a0","pico":"#2a2a2a","acento":"#c8202a"},"img":"img/EU-032.jpg","foto":{"autor":"Mourad Harzallah","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/399524569"},"longitud_cm":12,"peso_g":10,"canto":{"archivo":"cantos/EU-032.mp3","autor":"Daniel Hinckley","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1104028","xc":"XC1104028"}}'::jsonb),
+  ('EU-033', 'europa', 'rareza', 'Curruca zarcerilla', true, '{"id":"EU-033","set":"europa","nombre":"Curruca zarcerilla","nombre_en":"Lesser Whitethroat","cientifico":"Sylvia curruca","rareza":"rareza","rango_citas":53,"citas_ebird_europa":193430,"habitat":["bosque","pradera"],"regiones":["Europa","Asia","África"],"envergadura_cm":18,"arte":{"forma":"pajaro","cabeza":"#7a8088","dorso":"#8a7a6a","vientre":"#ece8e0","pico":"#2a2a2a","acento":"#3a3a3a"},"img":"img/EU-033.jpg","foto":{"autor":"Johannes Volkmer","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/640592452"},"longitud_cm":13,"peso_g":12,"canto":{"archivo":"cantos/EU-033.mp3","autor":"Vincent Palomares","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1100170","xc":"XC1100170"},"silueta":"siluetas/EU-033.png"}'::jsonb),
+  ('EU-034', 'europa', 'rareza', 'Escribano cerillo', true, '{"id":"EU-034","set":"europa","nombre":"Escribano cerillo","nombre_en":"Yellowhammer","cientifico":"Emberiza citrinella","rareza":"rareza","rango_citas":37,"citas_ebird_europa":567583,"habitat":["bosque","pradera"],"regiones":["Europa","Asia"],"envergadura_cm":26,"arte":{"forma":"pajaro","cabeza":"#f2d01a","dorso":"#9a6a3a","vientre":"#f0cc2a","pico":"#8a8a8a","acento":"#a05a3a"},"img":"img/EU-034.jpg","foto":{"autor":"Лариса Артемьева","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/608638671"},"longitud_cm":16.5,"peso_g":28,"canto":{"archivo":"cantos/EU-034.mp3","autor":"Astrid Cervantes","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1083942","xc":"XC1083942"},"silueta":"siluetas/EU-034.png"}'::jsonb),
+  ('EU-035', 'europa', 'historica', 'Escribano nival', true, '{"id":"EU-035","set":"europa","nombre":"Escribano nival","nombre_en":"Snow Bunting","cientifico":"Plectrophenax nivalis","rareza":"historica","rango_citas":69,"citas_ebird_europa":56613,"habitat":["pradera","humedal"],"regiones":["Norteamérica","Europa","Asia"],"envergadura_cm":35,"arte":{"forma":"pajaro","cabeza":"#ffffff","dorso":"#141414","vientre":"#ffffff","pico":"#e8c87a","acento":"#c8a070"},"img":"img/EU-035.jpg","foto":{"autor":"Лариса Артемьева","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/608626431"},"longitud_cm":16,"peso_g":35,"canto":{"archivo":"cantos/EU-035.mp3","autor":"bert de bruin","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1143779","xc":"XC1143779"},"silueta":"siluetas/EU-035.png"}'::jsonb),
+  ('EU-036', 'europa', 'comun', 'Estornino pinto', true, '{"id":"EU-036","set":"europa","nombre":"Estornino pinto","nombre_en":"Common Starling","cientifico":"Sturnus vulgaris","rareza":"comun","rango_citas":12,"citas_ebird_europa":2028426,"habitat":["pradera","humedal"],"regiones":["Europa","Asia"],"envergadura_cm":38,"arte":{"forma":"pajaro","cabeza":"#1c2a24","dorso":"#1e2422","vientre":"#2a2030","pico":"#e0c03a","acento":"#e8e0c0"},"img":"img/EU-036.jpg","foto":{"autor":"Jon J. Laysell","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/605619894"},"longitud_cm":21,"peso_g":80,"canto":{"archivo":"cantos/EU-036.mp3","autor":"Cureau Hervé","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1071178","xc":"XC1071178"},"silueta":"siluetas/EU-036.png"}'::jsonb),
+  ('EU-037', 'europa', 'rareza', 'Flamenco común', true, '{"id":"EU-037","set":"europa","nombre":"Flamenco común","nombre_en":"Greater Flamingo","cientifico":"Phoenicopterus roseus","rareza":"rareza","rango_citas":51,"citas_ebird_europa":203033,"habitat":["humedal"],"regiones":["Europa","Asia","África"],"envergadura_cm":152,"arte":{"forma":"flamenco","cabeza":"#f0c4c8","dorso":"#f0b8c0","vientre":"#f4d0d4","pico":"#e48aa0","acento":"#d0203a"},"img":"img/EU-037.jpg","foto":{"autor":"Giorgio Zavattoni","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/618893142"},"longitud_cm":135,"peso_g":3500,"canto":{"archivo":"cantos/EU-037.mp3","autor":"Esperanza Poveda","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1166698","xc":"XC1166698"},"silueta":"siluetas/EU-037.png"}'::jsonb),
+  ('EU-038', 'europa', 'comun', 'Gallineta común', true, '{"id":"EU-038","set":"europa","nombre":"Gallineta común","nombre_en":"Common Moorhen","cientifico":"Gallinula chloropus","rareza":"comun","rango_citas":16,"citas_ebird_europa":1423831,"habitat":["humedal"],"regiones":["Europa","Asia","África","Oceanía"],"envergadura_cm":53,"arte":{"forma":"rascon","cabeza":"#2a2c34","dorso":"#4a4a36","vientre":"#30323a","pico":"#d42a1a","acento":"#f2d23a"},"img":"img/EU-038.jpg","foto":{"autor":"Africa Gomez","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/605662682"},"longitud_cm":33,"peso_g":300,"canto":{"archivo":"cantos/EU-038.mp3","autor":"Daniel Goris","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1082218","xc":"XC1082218"},"silueta":"siluetas/EU-038.png"}'::jsonb),
+  ('EU-039', 'europa', 'historica', 'Garcilla cangrejera', true, '{"id":"EU-039","set":"europa","nombre":"Garcilla cangrejera","nombre_en":"Squacco Heron","cientifico":"Ardeola ralloides","rareza":"historica","rango_citas":66,"citas_ebird_europa":59437,"habitat":["humedal"],"regiones":["Europa","África"],"envergadura_cm":86,"arte":{"forma":"garza","cabeza":"#d8b88a","dorso":"#c8a47a","vientre":"#ffffff","pico":"#7a9ab8","acento":"#f2d23a"},"img":"img/EU-039.jpg","foto":{"autor":"Sam Schaack","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/664997051"},"longitud_cm":45,"peso_g":300,"canto":{"archivo":"cantos/EU-039.mp3","autor":"Dimitri","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1133221","xc":"XC1133221"},"silueta":"siluetas/EU-039.png"}'::jsonb),
+  ('EU-040', 'europa', 'comun', 'Garza real', true, '{"id":"EU-040","set":"europa","nombre":"Garza real","nombre_en":"Grey Heron","cientifico":"Ardea cinerea","rareza":"comun","rango_citas":11,"citas_ebird_europa":2077442,"habitat":["humedal"],"regiones":["Europa","Asia","África","Oceanía"],"envergadura_cm":185,"arte":{"forma":"garza","cabeza":"#e8e8e8","dorso":"#8a929a","vientre":"#dcdcdc","pico":"#e0b84a","acento":"#1a1a1a"},"img":"img/EU-040.jpg","foto":{"autor":"Gregory Wheeler","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/605131465"},"longitud_cm":94,"peso_g":1500,"canto":{"archivo":"cantos/EU-040.mp3","autor":"Sonothèque ADVL","licencia":"CC0","fuente":"https://xeno-canto.org/1088491","xc":"XC1088491"},"silueta":"siluetas/EU-040.png"}'::jsonb),
+  ('EU-041', 'europa', 'comun', 'Gavilán común', true, '{"id":"EU-041","set":"europa","nombre":"Gavilán común","nombre_en":"Eurasian Sparrowhawk","cientifico":"Accipiter nisus","rareza":"comun","rango_citas":33,"citas_ebird_europa":615469,"habitat":["bosque"],"regiones":["Europa","Asia","África"],"envergadura_cm":65,"arte":{"forma":"rapaz","cabeza":"#5a6470","dorso":"#5a6470","vientre":"#e8d8c4","pico":"#2a2a2a","acento":"#f2c81a"},"img":"img/EU-041.jpg","foto":{"autor":"Graeme Baxter","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/471557798"},"longitud_cm":33,"peso_g":230,"canto":{"archivo":"cantos/EU-041.mp3","autor":"Lars Berglund","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/924517","xc":"XC924517"},"silueta":"siluetas/EU-041.png"}'::jsonb),
+  ('EU-042', 'europa', 'historica', 'Gaviota de Audouin', true, '{"id":"EU-042","set":"europa","nombre":"Gaviota de Audouin","nombre_en":"Audouin''s Gull","cientifico":"Ichthyaetus audouinii","rareza":"historica","rango_citas":64,"citas_ebird_europa":83402,"habitat":["humedal"],"regiones":["Europa","África"],"envergadura_cm":132,"arte":{"forma":"gaviota","cabeza":"#ffffff","dorso":"#b8c2cc","vientre":"#ffffff","pico":"#c8202a","acento":"#222222"},"img":"img/EU-042.jpg","foto":{"autor":"Luis Ferreira","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/687474463"},"longitud_cm":50,"peso_g":650,"canto":{"archivo":"cantos/EU-042.mp3","autor":"Stanislas Wroza","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/471729","xc":"XC471729"},"silueta":"siluetas/EU-042.png"}'::jsonb),
+  ('EU-043', 'europa', 'comun', 'Gaviota reidora', true, '{"id":"EU-043","set":"europa","nombre":"Gaviota reidora","nombre_en":"Black-Headed Gull","cientifico":"Chroicocephalus ridibundus","rareza":"comun","rango_citas":9,"citas_ebird_europa":2355070,"habitat":["humedal"],"regiones":["Norteamérica","Europa","Asia","África"],"envergadura_cm":102,"arte":{"forma":"gaviota","cabeza":"#4a2e26","dorso":"#c3ccd4","vientre":"#ffffff","pico":"#b0222a","acento":"#222222"},"img":"img/EU-043.jpg","foto":{"autor":"Mathew Robinson","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/605647193"},"longitud_cm":37,"peso_g":280,"canto":{"archivo":"cantos/EU-043.mp3","autor":"Francesco Sottile","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1072746","xc":"XC1072746"},"silueta":"siluetas/EU-043.png"}'::jsonb),
+  ('EU-044', 'europa', 'comun', 'Gorrión común', true, '{"id":"EU-044","set":"europa","nombre":"Gorrión común","nombre_en":"House Sparrow","cientifico":"Passer domesticus","rareza":"comun","rango_citas":5,"citas_ebird_europa":2847608,"habitat":["pradera"],"regiones":["Europa","Asia"],"envergadura_cm":22,"arte":{"forma":"pajaro","cabeza":"#8a8e96","dorso":"#8a5a34","vientre":"#c8c4bc","pico":"#1a1a1a","acento":"#1a1a1a"},"img":"img/EU-044.jpg","foto":{"autor":"Ethan","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/605187560"},"longitud_cm":15,"peso_g":30,"canto":{"archivo":"cantos/EU-044.mp3","autor":"Olivier SWIFT","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1082761","xc":"XC1082761"}}'::jsonb),
+  ('EU-045', 'europa', 'comun', 'Gorrión molinero', true, '{"id":"EU-045","set":"europa","nombre":"Gorrión molinero","nombre_en":"Eurasian Tree Sparrow","cientifico":"Passer montanus","rareza":"comun","rango_citas":30,"citas_ebird_europa":696323,"habitat":["bosque","pradera"],"regiones":["Europa","Asia","Oceanía"],"envergadura_cm":21,"arte":{"forma":"pajaro","cabeza":"#7a3e22","dorso":"#8a6040","vientre":"#dcd4c4","pico":"#1a1a1a","acento":"#1a1a1a"},"img":"img/EU-045.jpg","foto":{"autor":"Рустам Сафаргалиев","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/605018363"},"longitud_cm":14,"peso_g":22,"canto":{"archivo":"cantos/EU-045.mp3","autor":"Andrew McCafferty","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1077467","xc":"XC1077467"}}'::jsonb),
+  ('EU-046', 'europa', 'historica', 'Halcón de Eleonor', true, '{"id":"EU-046","set":"europa","nombre":"Halcón de Eleonor","nombre_en":"Eleonora''s Falcon","cientifico":"Falco eleonorae","rareza":"historica","rango_citas":74,"citas_ebird_europa":13226,"habitat":["humedal"],"regiones":["Europa","África"],"envergadura_cm":95,"arte":{"forma":"halcon","cabeza":"#2a2a30","dorso":"#30303a","vientre":"#c87a4a","pico":"#2a2a2a","acento":"#f2d23a"},"img":"img/EU-046.jpg","foto":{"autor":"Caroline Quinn","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/402515284"},"longitud_cm":40,"peso_g":390,"canto":{"archivo":"cantos/EU-046.mp3","autor":"Wim Jacobs","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/854570","xc":"XC854570"},"silueta":"siluetas/EU-046.png"}'::jsonb),
+  ('EU-047', 'europa', 'comun', 'Jilguero europeo', true, '{"id":"EU-047","set":"europa","nombre":"Jilguero europeo","nombre_en":"European Goldfinch","cientifico":"Carduelis carduelis","rareza":"comun","rango_citas":8,"citas_ebird_europa":2565443,"habitat":["bosque","pradera"],"regiones":["Europa","Asia"],"envergadura_cm":23,"arte":{"forma":"pajaro","cabeza":"#d42a2a","dorso":"#a07a54","vientre":"#ece4d8","pico":"#e8dcc8","acento":"#f2d01a"},"img":"img/EU-047.jpg","foto":{"autor":"Jon J. Laysell","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/651344755"},"longitud_cm":12.5,"peso_g":16,"canto":{"archivo":"cantos/EU-047.mp3","autor":"David Gustafsson","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1101931","xc":"XC1101931"}}'::jsonb),
+  ('EU-048', 'europa', 'comun', 'Lavandera blanca', true, '{"id":"EU-048","set":"europa","nombre":"Lavandera blanca","nombre_en":"White Wagtail","cientifico":"Motacilla alba","rareza":"comun","rango_citas":10,"citas_ebird_europa":2336107,"habitat":["pradera","humedal"],"regiones":["Europa","Asia","África"],"envergadura_cm":28,"arte":{"forma":"pajaro","cabeza":"#ffffff","dorso":"#7a7e86","vientre":"#ffffff","pico":"#1a1a1a","acento":"#141414"},"img":"img/EU-048.jpg","foto":{"autor":"Jon J. Laysell","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/605461158"},"longitud_cm":18,"peso_g":22,"canto":{"archivo":"cantos/EU-048.mp3","autor":"Jon Sparshott","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1089961","xc":"XC1089961"},"silueta":"siluetas/EU-048.png"}'::jsonb),
+  ('EU-049', 'europa', 'comun', 'Martín pescador', true, '{"id":"EU-049","set":"europa","nombre":"Martín pescador","nombre_en":"Common Kingfisher","cientifico":"Alcedo atthis","rareza":"comun","rango_citas":36,"citas_ebird_europa":585158,"habitat":["humedal"],"regiones":["Europa","Asia","Oceanía"],"envergadura_cm":26,"arte":{"forma":"martin","cabeza":"#1a7ab8","dorso":"#1fa0c8","vientre":"#e8762a","pico":"#1a1a1a","acento":"#ffffff"},"img":"img/EU-049.jpg","foto":{"autor":"Andrew Cunnington","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/604485726"},"longitud_cm":17,"peso_g":40,"canto":{"archivo":"cantos/EU-049.mp3","autor":"bert de bruin","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1074107","xc":"XC1074107"},"silueta":"siluetas/EU-049.png"}'::jsonb),
+  ('EU-050', 'europa', 'comun', 'Milano real', true, '{"id":"EU-050","set":"europa","nombre":"Milano real","nombre_en":"Red Kite","cientifico":"Milvus milvus","rareza":"comun","rango_citas":29,"citas_ebird_europa":724968,"habitat":["bosque","pradera","humedal"],"regiones":["Europa"],"envergadura_cm":157,"arte":{"forma":"rapaz","cabeza":"#d8d4d0","dorso":"#a0482a","vientre":"#b85a34","pico":"#3a3a3a","acento":"#f2c81a"},"img":"img/EU-050.jpg","foto":{"autor":"Jon J. Laysell","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/608053488"},"longitud_cm":63,"peso_g":1100,"canto":{"archivo":"cantos/EU-050.mp3","autor":"Chèvremont Fabian","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1097115","xc":"XC1097115"},"silueta":"siluetas/EU-050.png"}'::jsonb),
+  ('EU-051', 'europa', 'historica', 'Mirlo acuático', true, '{"id":"EU-051","set":"europa","nombre":"Mirlo acuático","nombre_en":"White-Throated Dipper","cientifico":"Cinclus cinclus","rareza":"historica","rango_citas":62,"citas_ebird_europa":95345,"habitat":["humedal"],"regiones":["Europa","Asia"],"envergadura_cm":28,"arte":{"forma":"pajaro","cabeza":"#6a3e2a","dorso":"#2a2a2e","vientre":"#ffffff","pico":"#1a1a1a","acento":"#8a4a2a"},"img":"img/EU-051.jpg","foto":{"autor":"Alexey Yakovlev","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/607759123"},"longitud_cm":18,"peso_g":60,"canto":{"archivo":"cantos/EU-051.mp3","autor":"Dag Österlund","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1086333","xc":"XC1086333"}}'::jsonb),
+  ('EU-052', 'europa', 'comun', 'Mirlo común', true, '{"id":"EU-052","set":"europa","nombre":"Mirlo común","nombre_en":"Common Blackbird","cientifico":"Turdus merula","rareza":"comun","rango_citas":1,"citas_ebird_europa":4163350,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":36,"arte":{"forma":"pajaro","cabeza":"#121212","dorso":"#141414","vientre":"#1a1a1a","pico":"#f2a20c","acento":"#f2a20c"},"img":"img/EU-052.jpg","foto":{"autor":"Africa Gomez","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/607141485"},"longitud_cm":25,"peso_g":100,"canto":{"archivo":"cantos/EU-052.mp3","autor":"Tony Rinaud","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1101696","xc":"XC1101696"}}'::jsonb),
+  ('EU-053', 'europa', 'comun', 'Mito común', true, '{"id":"EU-053","set":"europa","nombre":"Mito común","nombre_en":"Long-Tailed Tit","cientifico":"Aegithalos caudatus","rareza":"comun","rango_citas":19,"citas_ebird_europa":1174081,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":18,"arte":{"forma":"pajaro","cabeza":"#ffffff","dorso":"#1a1a1a","vientre":"#e8d0d0","pico":"#1a1a1a","acento":"#d8a0a8"},"img":"img/EU-053.jpg","foto":{"autor":"Рустам Сафаргалиев","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/605281654"},"longitud_cm":14,"peso_g":8,"canto":{"archivo":"cantos/EU-053.mp3","autor":"Lars Edenius","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1075871","xc":"XC1075871"}}'::jsonb),
+  ('EU-054', 'europa', 'rareza', 'Mochuelo europeo', true, '{"id":"EU-054","set":"europa","nombre":"Mochuelo europeo","nombre_en":"Little Owl","cientifico":"Athene noctua","rareza":"rareza","rango_citas":54,"citas_ebird_europa":171836,"habitat":["bosque","pradera"],"regiones":["Europa","Asia","África"],"envergadura_cm":56,"arte":{"forma":"buho","cabeza":"#7a5e42","dorso":"#6e5440","vientre":"#d8c8a8","pico":"#c8c06a","acento":"#f2d23a"},"img":"img/EU-054.jpg","foto":{"autor":"Jason Thompson","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/632202892"},"longitud_cm":22,"peso_g":170,"canto":{"archivo":"cantos/EU-054.mp3","autor":"Luca Baghino","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1107632","xc":"XC1107632"},"silueta":"siluetas/EU-054.png"}'::jsonb),
+  ('EU-055', 'europa', 'comun', 'Mosquitero común', true, '{"id":"EU-055","set":"europa","nombre":"Mosquitero común","nombre_en":"Common Chiffchaff","cientifico":"Phylloscopus collybita","rareza":"comun","rango_citas":13,"citas_ebird_europa":1963535,"habitat":["bosque","humedal"],"regiones":["Europa","África"],"envergadura_cm":20,"arte":{"forma":"pajaro","cabeza":"#8a8a5a","dorso":"#868a5c","vientre":"#e8e4c4","pico":"#3a3a2a","acento":"#d8d4a0"},"img":"img/EU-055.jpg","foto":{"autor":"Jon J. Laysell","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/608775708"},"longitud_cm":11,"peso_g":8,"canto":{"archivo":"cantos/EU-055.mp3","autor":"Jacobo Ramil Millarengo","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1071008","xc":"XC1071008"}}'::jsonb),
+  ('EU-056', 'europa', 'rareza', 'Oropéndola europea', true, '{"id":"EU-056","set":"europa","nombre":"Oropéndola europea","nombre_en":"Eurasian Golden Oriole","cientifico":"Oriolus oriolus","rareza":"rareza","rango_citas":49,"citas_ebird_europa":253082,"habitat":["bosque","pradera"],"regiones":["Europa","Asia","África"],"envergadura_cm":46,"arte":{"forma":"pajaro","cabeza":"#f2c81a","dorso":"#1a1a1a","vientre":"#f2c81a","pico":"#c8504a","acento":"#1a1a1a"},"img":"img/EU-056.jpg","foto":{"autor":"José Antonio León Mangado","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/645457619"},"longitud_cm":24,"peso_g":70,"canto":{"archivo":"cantos/EU-056.mp3","autor":"Brian Elwell","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1104227","xc":"XC1104227"}}'::jsonb),
+  ('EU-057', 'europa', 'nacheira', 'Paíño de Wilson', true, '{"id":"EU-057","set":"europa","nombre":"Paíño de Wilson","nombre_en":"Wilson''s Storm Petrel","cientifico":"Oceanites oceanicus","rareza":"nacheira","rango_citas":79,"citas_ebird_europa":1496,"habitat":["humedal"],"regiones":["Norteamérica","Centroamérica","Sudamérica","Europa","Asia","África","Oceanía"],"envergadura_cm":38,"arte":{"forma":"gaviota","cabeza":"#262422","dorso":"#2a2826","vientre":"#2a2826","pico":"#141414","acento":"#ffffff"},"img":"img/EU-057.jpg","foto":{"autor":"Paulo Caseirito","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/326891144"},"longitud_cm":17,"peso_g":38,"canto":{"archivo":"cantos/EU-057.mp3","autor":"Hichem MACHOUK","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/622693","xc":"XC622693"},"silueta":"siluetas/EU-057.png"}'::jsonb),
+  ('EU-058', 'europa', 'historica', 'Pechiazul', true, '{"id":"EU-058","set":"europa","nombre":"Pechiazul","nombre_en":"Bluethroat","cientifico":"Luscinia svecica","rareza":"historica","rango_citas":61,"citas_ebird_europa":96876,"habitat":["pradera","humedal"],"regiones":["Europa","Asia","África"],"envergadura_cm":22,"arte":{"forma":"pajaro","cabeza":"#7a6650","dorso":"#7a6650","vientre":"#e8e0d0","pico":"#1a1a1a","acento":"#2a5fc4"},"img":"img/EU-058.jpg","foto":{"autor":"Anne-Gael Tissot","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/611716572"},"longitud_cm":14,"peso_g":18,"canto":{"archivo":"cantos/EU-058.mp3","autor":"Dimitri","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1087695","xc":"XC1087695"}}'::jsonb),
+  ('EU-059', 'europa', 'rareza', 'Perdiz roja', true, '{"id":"EU-059","set":"europa","nombre":"Perdiz roja","nombre_en":"Red-Legged Partridge","cientifico":"Alectoris rufa","rareza":"rareza","rango_citas":45,"citas_ebird_europa":277796,"habitat":["pradera"],"regiones":["Europa"],"envergadura_cm":48,"arte":{"forma":"perdiz","cabeza":"#8a8a90","dorso":"#a08470","vientre":"#c8a080","pico":"#d0202a","acento":"#ffffff"},"img":"img/EU-059.jpg","foto":{"autor":"Jon J. Laysell","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/607034801"},"longitud_cm":34,"peso_g":450,"canto":{"archivo":"cantos/EU-059.mp3","autor":"Paul van Nuys","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1136060","xc":"XC1136060"},"silueta":"siluetas/EU-059.png"}'::jsonb),
+  ('EU-060', 'europa', 'comun', 'Petirrojo europeo', true, '{"id":"EU-060","set":"europa","nombre":"Petirrojo europeo","nombre_en":"European Robin","cientifico":"Erithacus rubecula","rareza":"comun","rango_citas":3,"citas_ebird_europa":3191477,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":22,"arte":{"forma":"pajaro","cabeza":"#e8602a","dorso":"#7a6448","vientre":"#ece6dc","pico":"#2a2a2a","acento":"#e8602a"},"img":"img/EU-060.jpg","foto":{"autor":"Jon J. Laysell","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/605178361"},"longitud_cm":14,"peso_g":18,"canto":{"archivo":"cantos/EU-060.mp3","autor":"Astrid Cervantes","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1073191","xc":"XC1073191"},"silueta":"siluetas/EU-060.png"}'::jsonb),
+  ('EU-061', 'europa', 'rareza', 'Picamaderos negro', true, '{"id":"EU-061","set":"europa","nombre":"Picamaderos negro","nombre_en":"Black Woodpecker","cientifico":"Dryocopus martius","rareza":"rareza","rango_citas":56,"citas_ebird_europa":168009,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":70,"arte":{"forma":"pico","cabeza":"#d0202a","dorso":"#151515","vientre":"#1a1a1a","pico":"#e6e0c8","acento":"#d0202a"},"img":"img/EU-061.jpg","foto":{"autor":"Рустам Сафаргалиев","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/604756034"},"longitud_cm":46,"peso_g":300,"canto":{"archivo":"cantos/EU-061.mp3","autor":"Olivier SWIFT","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1083706","xc":"XC1083706"}}'::jsonb),
+  ('EU-062', 'europa', 'nacheira', 'Pico dorsiblanco', true, '{"id":"EU-062","set":"europa","nombre":"Pico dorsiblanco","nombre_en":"White-Backed Woodpecker","cientifico":"Dendrocopos leucotos","rareza":"nacheira","rango_citas":75,"citas_ebird_europa":11205,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":39,"arte":{"forma":"pico","cabeza":"#d0202a","dorso":"#141414","vientre":"#ece4dc","pico":"#3a3a3a","acento":"#e88aa0"},"img":"img/EU-062.jpg","foto":{"autor":"Лариса Артемьева","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/607156077"},"longitud_cm":26,"peso_g":105,"canto":{"archivo":"cantos/EU-062.mp3","autor":"bert de bruin","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1093638","xc":"XC1093638"}}'::jsonb),
+  ('EU-063', 'europa', 'rareza', 'Picogordo común', true, '{"id":"EU-063","set":"europa","nombre":"Picogordo común","nombre_en":"Hawfinch","cientifico":"Coccothraustes coccothraustes","rareza":"rareza","rango_citas":48,"citas_ebird_europa":263199,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":30,"arte":{"forma":"pajaro","cabeza":"#c8804a","dorso":"#6a4a30","vientre":"#d8a890","pico":"#8a96a8","acento":"#1a1a1a"},"img":"img/EU-063.jpg","foto":{"autor":"Лариса Артемьева","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/604763267"},"longitud_cm":17,"peso_g":55,"canto":{"archivo":"cantos/EU-063.mp3","autor":"bert de bruin","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1138755","xc":"XC1138755"}}'::jsonb),
+  ('EU-064', 'europa', 'comun', 'Pinzón vulgar', true, '{"id":"EU-064","set":"europa","nombre":"Pinzón vulgar","nombre_en":"Common Chaffinch","cientifico":"Fringilla coelebs","rareza":"comun","rango_citas":6,"citas_ebird_europa":2751037,"habitat":["bosque","pradera"],"regiones":["Europa","Asia"],"envergadura_cm":23,"arte":{"forma":"pajaro","cabeza":"#6a7a94","dorso":"#7a5a3e","vientre":"#d08870","pico":"#9aa0a6","acento":"#ffffff"},"img":"img/EU-064.jpg","foto":{"autor":"Graeme Baxter","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/604762164"},"longitud_cm":15,"peso_g":24,"canto":{"archivo":"cantos/EU-064.mp3","autor":"Filippo Ceccolini","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1083290","xc":"XC1083290"},"silueta":"siluetas/EU-064.png"}'::jsonb),
+  ('EU-065', 'europa', 'nacheira', 'Piquituerto lorito', true, '{"id":"EU-065","set":"europa","nombre":"Piquituerto lorito","nombre_en":"Parrot Crossbill","cientifico":"Loxia pytyopsittacus","rareza":"nacheira","rango_citas":77,"citas_ebird_europa":7858,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":30,"arte":{"forma":"pajaro","cabeza":"#b8402a","dorso":"#a03a26","vientre":"#c04a30","pico":"#4a4a4a","acento":"#5a3a2a"},"img":"img/EU-065.jpg","foto":{"autor":"Pål A. Olsvik","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/362681634"},"longitud_cm":17.5,"peso_g":53,"canto":{"archivo":"cantos/EU-065.mp3","autor":"Uku Paal","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1099003","xc":"XC1099003"}}'::jsonb),
+  ('EU-066', 'europa', 'comun', 'Pito real', true, '{"id":"EU-066","set":"europa","nombre":"Pito real","nombre_en":"Eurasian Green Woodpecker","cientifico":"Picus viridis","rareza":"comun","rango_citas":32,"citas_ebird_europa":668394,"habitat":["bosque","pradera"],"regiones":["Europa"],"envergadura_cm":48,"arte":{"forma":"pico","cabeza":"#d0202a","dorso":"#6a8a3a","vientre":"#c8d0a0","pico":"#3a3a3a","acento":"#d8e04a"},"img":"img/EU-066.jpg","foto":{"autor":"Dietmar K. L. Moser","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/608375201"},"longitud_cm":32,"peso_g":190,"canto":{"archivo":"cantos/EU-066.mp3","autor":"Daniel Hedenbo","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1091310","xc":"XC1091310"}}'::jsonb),
+  ('EU-067', 'europa', 'rareza', 'Porrón osculado', true, '{"id":"EU-067","set":"europa","nombre":"Porrón osculado","nombre_en":"Common Goldeneye","cientifico":"Bucephala clangula","rareza":"rareza","rango_citas":42,"citas_ebird_europa":347234,"habitat":["bosque","humedal"],"regiones":["Norteamérica","Europa","Asia"],"envergadura_cm":73,"arte":{"forma":"pato","cabeza":"#1e4a3a","dorso":"#1a1a1a","vientre":"#ffffff","pico":"#1a1a1a","acento":"#f2d23a"},"img":"img/EU-067.jpg","foto":{"autor":"Jon J. Laysell","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/605495475"},"longitud_cm":46,"peso_g":900,"canto":{"archivo":"cantos/EU-067.mp3","autor":"Valentin Field","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1082230","xc":"XC1082230"},"silueta":"siluetas/EU-067.png"}'::jsonb),
+  ('EU-068', 'europa', 'comun', 'Reyezuelo sencillo', true, '{"id":"EU-068","set":"europa","nombre":"Reyezuelo sencillo","nombre_en":"Goldcrest","cientifico":"Regulus regulus","rareza":"comun","rango_citas":31,"citas_ebird_europa":669577,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":15,"arte":{"forma":"pajaro","cabeza":"#6e7a4a","dorso":"#7a8450","vientre":"#e0dcc0","pico":"#1a1a1a","acento":"#f2c81a"},"img":"img/EU-068.jpg","foto":{"autor":"Лариса Артемьева","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/605341248"},"longitud_cm":9,"peso_g":5.5,"canto":{"archivo":"cantos/EU-068.mp3","autor":"Lars Edenius","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1097174","xc":"XC1097174"}}'::jsonb),
+  ('EU-069', 'europa', 'comun', 'Ruiseñor bastardo', true, '{"id":"EU-069","set":"europa","nombre":"Ruiseñor bastardo","nombre_en":"Cetti''s Warbler","cientifico":"Cettia cetti","rareza":"comun","rango_citas":27,"citas_ebird_europa":799171,"habitat":["humedal"],"regiones":["Europa","Asia"],"envergadura_cm":17,"arte":{"forma":"pajaro","cabeza":"#6e4a32","dorso":"#6e4a32","vientre":"#d8d0c4","pico":"#3a3026","acento":"#b08a6a"},"img":"img/EU-069.jpg","foto":{"autor":"Richard Nuttall","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/496654376"},"longitud_cm":13.5,"peso_g":13,"canto":{"archivo":"cantos/EU-069.mp3","autor":"Cedric Mroczko","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1074487","xc":"XC1074487"}}'::jsonb),
+  ('EU-070', 'europa', 'rareza', 'Ruiseñor común', true, '{"id":"EU-070","set":"europa","nombre":"Ruiseñor común","nombre_en":"Common Nightingale","cientifico":"Luscinia megarhynchos","rareza":"rareza","rango_citas":40,"citas_ebird_europa":400818,"habitat":["bosque","pradera","humedal"],"regiones":["Europa","Asia","África"],"envergadura_cm":23,"arte":{"forma":"pajaro","cabeza":"#8a6a4e","dorso":"#8a6a4e","vientre":"#e4dccc","pico":"#3a3026","acento":"#b0583a"},"img":"img/EU-070.jpg","foto":{"autor":"euqirneto","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/642489723"},"longitud_cm":16,"peso_g":21,"canto":{"archivo":"cantos/EU-070.mp3","autor":"Olivier SWIFT, Hélène CARTAUD","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1101390","xc":"XC1101390"},"silueta":"siluetas/EU-070.png"}'::jsonb),
+  ('EU-071', 'europa', 'historica', 'Sisón común', true, '{"id":"EU-071","set":"europa","nombre":"Sisón común","nombre_en":"Little Bustard","cientifico":"Tetrax tetrax","rareza":"historica","rango_citas":73,"citas_ebird_europa":24561,"habitat":["pradera"],"regiones":["Europa","Asia"],"envergadura_cm":110,"arte":{"forma":"perdiz","cabeza":"#9a8a6a","dorso":"#a08a5e","vientre":"#ffffff","pico":"#5a5a5a","acento":"#141414"},"img":"img/EU-071.jpg","foto":{"autor":"Светлана Царахова","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/530094365"},"longitud_cm":43,"peso_g":800,"canto":{"archivo":"cantos/EU-071.mp3","autor":"Esperanza Poveda","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/932897","xc":"XC932897"},"silueta":"siluetas/EU-071.png"}'::jsonb),
+  ('EU-072', 'europa', 'comun', 'Somormujo lavanco', true, '{"id":"EU-072","set":"europa","nombre":"Somormujo lavanco","nombre_en":"Great Crested Grebe","cientifico":"Podiceps cristatus","rareza":"comun","rango_citas":25,"citas_ebird_europa":966647,"habitat":["humedal"],"regiones":["Europa","Asia","África","Oceanía"],"envergadura_cm":65,"arte":{"forma":"pato","cabeza":"#c8642a","dorso":"#4a3e34","vientre":"#ffffff","pico":"#d88a8a","acento":"#1a1a1a"},"img":"img/EU-072.jpg","foto":{"autor":"Jon J. Laysell","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/608255446"},"longitud_cm":48,"peso_g":1000,"canto":{"archivo":"cantos/EU-072.mp3","autor":"Esperanza Poveda","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1033541","xc":"XC1033541"},"silueta":"siluetas/EU-072.png"}'::jsonb),
+  ('EU-073', 'europa', 'comun', 'Trepador azul', true, '{"id":"EU-073","set":"europa","nombre":"Trepador azul","nombre_en":"Eurasian Nuthatch","cientifico":"Sitta europaea","rareza":"comun","rango_citas":26,"citas_ebird_europa":852868,"habitat":["bosque"],"regiones":["Europa","Asia"],"envergadura_cm":25,"arte":{"forma":"trepador","cabeza":"#6a7a8a","dorso":"#6a7a8a","vientre":"#e0a870","pico":"#2a2a2a","acento":"#1a1a1a"},"img":"img/EU-073.jpg","foto":{"autor":"Jason Thompson","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/605364021"},"longitud_cm":14,"peso_g":23,"canto":{"archivo":"cantos/EU-073.mp3","autor":"Lars Edenius","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1077472","xc":"XC1077472"}}'::jsonb),
+  ('EU-074', 'europa', 'nacheira', 'Trepador corso', true, '{"id":"EU-074","set":"europa","nombre":"Trepador corso","nombre_en":"Corsican Nuthatch","cientifico":"Sitta whiteheadi","rareza":"nacheira","rango_citas":81,"citas_ebird_europa":850,"habitat":["bosque"],"regiones":["Europa"],"envergadura_cm":21,"arte":{"forma":"trepador","cabeza":"#141414","dorso":"#6a7a8a","vientre":"#e8dcc8","pico":"#2a2a2a","acento":"#ffffff"},"img":"img/EU-074.jpg","foto":{"autor":"Christoph Moning","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/92960346"},"longitud_cm":12,"peso_g":12,"canto":{"archivo":"cantos/EU-074.mp3","autor":"Mark Pearse","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/899175","xc":"XC899175"}}'::jsonb),
+  ('EU-075', 'europa', 'rareza', 'Tórtola europea', true, '{"id":"EU-075","set":"europa","nombre":"Tórtola europea","nombre_en":"European Turtle Dove","cientifico":"Streptopelia turtur","rareza":"rareza","rango_citas":52,"citas_ebird_europa":195812,"habitat":["bosque","pradera","humedal"],"regiones":["Europa","Asia","África"],"envergadura_cm":51,"arte":{"forma":"paloma","cabeza":"#9aa0aa","dorso":"#b8784a","vientre":"#d8bcb0","pico":"#2a2a2a","acento":"#1a1a1a"},"img":"img/EU-075.jpg","foto":{"autor":"Nico","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/641557194"},"longitud_cm":27,"peso_g":140,"canto":{"archivo":"cantos/EU-075.mp3","autor":"Ian Roberts","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1105940","xc":"XC1105940"}}'::jsonb),
+  ('EU-076', 'europa', 'comun', 'Tórtola turca', true, '{"id":"EU-076","set":"europa","nombre":"Tórtola turca","nombre_en":"Eurasian Collared-Dove","cientifico":"Streptopelia decaocto","rareza":"comun","rango_citas":15,"citas_ebird_europa":1774772,"habitat":["pradera"],"regiones":["Europa","Asia"],"envergadura_cm":52,"arte":{"forma":"paloma","cabeza":"#c8b8a8","dorso":"#bca894","vientre":"#dccabc","pico":"#1a1a1a","acento":"#1a1a1a"},"img":"img/EU-076.jpg","foto":{"autor":"Thomas Barbin","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/619005211"},"longitud_cm":32,"peso_g":200,"canto":{"archivo":"cantos/EU-076.mp3","autor":"Filippo Ceccolini","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1078790","xc":"XC1078790"},"silueta":"siluetas/EU-076.png"}'::jsonb),
+  ('EU-077', 'europa', 'comun', 'Urraca común', true, '{"id":"EU-077","set":"europa","nombre":"Urraca común","nombre_en":"Eurasian Magpie","cientifico":"Pica pica","rareza":"comun","rango_citas":4,"citas_ebird_europa":3123531,"habitat":["pradera"],"regiones":["Europa","Asia"],"envergadura_cm":56,"arte":{"forma":"cuervo","cabeza":"#121212","dorso":"#141c2a","vientre":"#ffffff","pico":"#121212","acento":"#2a5a7a"},"img":"img/EU-077.jpg","foto":{"autor":"Jason Thompson","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/604469290"},"longitud_cm":45,"peso_g":220,"canto":{"archivo":"cantos/EU-077.mp3","autor":"Thierry THOMAS","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1100082","xc":"XC1100082"},"silueta":"siluetas/EU-077.png"}'::jsonb),
+  ('EU-078', 'europa', 'comun', 'Vencejo común', true, '{"id":"EU-078","set":"europa","nombre":"Vencejo común","nombre_en":"Common Swift","cientifico":"Apus apus","rareza":"comun","rango_citas":23,"citas_ebird_europa":1068618,"habitat":["pradera"],"regiones":["Europa","Asia","África"],"envergadura_cm":46,"arte":{"forma":"vencejo","cabeza":"#2a2826","dorso":"#262422","vientre":"#302e2c","pico":"#1a1a1a","acento":"#e8e4dc"},"img":"img/EU-078.jpg","foto":{"autor":"Mathew Robinson","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/641865904"},"longitud_cm":17,"peso_g":40,"canto":{"archivo":"cantos/EU-078.mp3","autor":"Bregt Desmet","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/994407","xc":"XC994407"},"silueta":"siluetas/EU-078.png"}'::jsonb),
+  ('EU-079', 'europa', 'nacheira', 'Águila imperial oriental', true, '{"id":"EU-079","set":"europa","nombre":"Águila imperial oriental","nombre_en":"Eastern Imperial Eagle","cientifico":"Aquila heliaca","rareza":"nacheira","rango_citas":76,"citas_ebird_europa":9442,"habitat":["pradera"],"regiones":["Europa","Asia","África"],"envergadura_cm":200,"arte":{"forma":"rapaz","cabeza":"#d8b884","dorso":"#3a2a1e","vientre":"#3a2a1e","pico":"#3a3a3a","acento":"#ffffff"},"img":"img/EU-079.jpg","foto":{"autor":"Юрий Носков","licencia":"CC0","fuente":"https://www.inaturalist.org/photos/241794066"},"longitud_cm":80,"peso_g":3200,"canto":{"archivo":"cantos/EU-079.mp3","autor":"Kucherenko Volodymyr","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/592676","xc":"XC592676"},"silueta":"siluetas/EU-079.png"}'::jsonb),
+  ('EU-080', 'europa', 'historica', 'Águila perdicera', true, '{"id":"EU-080","set":"europa","nombre":"Águila perdicera","nombre_en":"Bonelli''s Eagle","cientifico":"Aquila fasciata","rareza":"historica","rango_citas":72,"citas_ebird_europa":28554,"habitat":["bosque","pradera","humedal"],"regiones":["Europa","Asia","África"],"envergadura_cm":160,"arte":{"forma":"rapaz","cabeza":"#5a4434","dorso":"#4a3a2e","vientre":"#f2ece0","pico":"#3a3a3a","acento":"#e8c64a"},"img":"img/EU-080.jpg","foto":{"autor":"Yann Geshors","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/349844888"},"longitud_cm":62,"peso_g":2000,"canto":{"archivo":"cantos/EU-080.mp3","autor":"Bo Shunqi 薄顺奇","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/654036","xc":"XC654036"},"silueta":"siluetas/EU-080.png"}'::jsonb),
+  ('EU-081', 'europa', 'comun', 'Ánsar común', true, '{"id":"EU-081","set":"europa","nombre":"Ánsar común","nombre_en":"Greylag Goose","cientifico":"Anser anser","rareza":"comun","rango_citas":22,"citas_ebird_europa":1078682,"habitat":["humedal"],"regiones":["Europa","Asia"],"envergadura_cm":164,"arte":{"forma":"pato","cabeza":"#8a7e70","dorso":"#7a6e62","vientre":"#b0a69a","pico":"#f28a3a","acento":"#ffffff"},"img":"img/EU-081.jpg","foto":{"autor":"Jon J. Laysell","licencia":"CC BY 4.0","fuente":"https://www.inaturalist.org/photos/605461045"},"longitud_cm":83,"peso_g":3300,"canto":{"archivo":"cantos/EU-081.mp3","autor":"Astrid Cervantes","licencia":"CC BY-NC-SA 4.0","fuente":"https://xeno-canto.org/1076494","xc":"XC1076494"},"silueta":"siluetas/EU-081.png"}'::jsonb)
+on conflict (id) do update set set = excluded.set, rareza = excluded.rareza, nombre = excluded.nombre,
+  en_sobres = excluded.en_sobres, datos = excluded.datos;

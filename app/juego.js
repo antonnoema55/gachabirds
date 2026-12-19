@@ -1,0 +1,407 @@
+/* GachaBirds · app propia
+   La interfaz es la misma que la del juego original (aves/index.html); lo que cambia
+   es que la partida vive en Supabase y todas las reglas las comprueba el servidor
+   (ver supabase/01_esquema.sql). */
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>Number(n||0).toLocaleString('es-ES');
+const CFG=window.GACHABIRDS_CONFIG||{};
+let sb=null,D,J,RZ={},PTS={},BASE=[],CUSTOM=[],yo=null,uid=null,ready=false,prueba=false,desfase=0;
+let jugadores=[],duelos=[],cambios=[],nombres={},tabAct='sobres',filtro=null,soloMias=false,expSel='',juegos={},premiosHoy=0;
+
+/* ---------- mensajes de error del servidor ---------- */
+const ERR={sin_sesion:'Tienes que entrar con tu cuenta.',diario_ya_abierto:'Ya has abierto el sobre de hoy.',sin_sobres_premio:'No te quedan sobres de premio.',
+  alias_corto:'Escribe al menos 2 letras.',alias_largo:'Máximo 20 caracteres.',alias_ocupado:'Ese nombre ya lo tiene otro jugador.',
+  juego_cerrado:'El juego no está abierto ahora.',ya_respondido:'Ya has respondido a este juego hoy.',mano_invalida:'Elige 3 cartas distintas que tengas.',
+  demasiados_duelos_abiertos:'Ya tienes 3 duelos esperando rival.',duelo_no_libre:'Ese duelo ya no está libre.',duelo_propio:'No puedes aceptar tu propio duelo.',
+  ya_elegida:'Ya has elegido carta en esta ronda.',carta_usada:'Esa carta ya la has usado.',no_has_ganado:'Este premio no es tuyo.',ya_cobrado:'Ya has cobrado este premio.',
+  limite_premios:'Hoy ya has cobrado todos los premios de duelo.',no_repetida:'Necesitas esa carta repetida.',misma_rareza:'Tiene que ser de la misma rareza.',
+  cambio_no_disponible:'Ese cambio ya no está disponible.',cambio_propio:'No puedes aceptar tu propio cambio.',solo_admin:'Solo lo puede hacer el administrador.'};
+const msgErr=(e,def)=>{const m=String(e?.message||e||'');const k=Object.keys(ERR).find(k=>m.includes(k));return k?ERR[k]:def||'Algo ha fallado. Inténtalo de nuevo.'};
+async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data}
+
+/* ---------- tiempo (hora del servidor, en hora española) ---------- */
+function ahora(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:J.zona_horaria,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(Date.now()+desfase));const g=t=>p.find(x=>x.type===t).value;return{fecha:`${g('year')}-${g('month')}-${g('day')}`,min:+g('hour')*60+ +g('minute'),seg:+g('second')}}
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+
+/* ---------- cartas ---------- */
+const C=id=>BASE.find(c=>c.id===id)||CUSTOM.find(c=>c.id===id);
+function foto(c){
+  const ok=c.img&&((/^[\w\-./]+$/.test(c.img)&&!c.img.includes('..'))||/^https:\/\/[^\s"'<>]+$/.test(c.img));
+  return ok?`<img src="${esc(c.img)}" alt="${esc(c.nombre)}" loading="lazy">`:`<div style="display:grid;place-items:center;height:100%;font:700 2em Fraunces,serif;color:#fff">?</div>`;
+}
+function cardHTML(c,o={}){
+  const r=RZ[c.rareza]||RZ.personalizada,p=PTS[c.rareza];
+  return `<div class="cw"><div class="card r-${esc(c.rareza)}${o.miss?' miss':''}" style="--c:${r.color}" data-id="${esc(c.id)}" ${o.tab?'tabindex="0"':''} aria-label="${esc(c.nombre)}, ${esc(r.nombre)}">
+<div class="win">${o.miss?'':foto(c)}${c.foto&&!o.miss?`<small class="cr">📷 ${esc(c.foto.autor)} · ${esc(c.foto.licencia)}</small>`:''}</div>${p&&!o.miss?`<span class="pt" title="Puntos">${p} pt</span>`:''}<span class="rz">${esc(r.nombre)}</span>${o.qty>1?`<span class="qt">x${o.qty}</span>`:''}
+<div class="nm"><b>${esc(o.miss?'???':c.nombre)}</b><i>${esc(o.miss?c.id:c.pendiente?'En preparación':c.cientifico)}</i></div></div></div>`;
+}
+/* Puntos según lo difícil que es que salga la carta en el sobre diario (el servidor usa la misma fórmula) */
+function calcPts(){
+  const pr=J.sobre.prob,n=r=>BASE.filter(c=>c.rareza===r).length,pc=r=>(pr[r]||0)/Math.max(1,n(r));
+  for(const r of D.rarezas)PTS[r.id]=pc(r.id)>0?Math.max(1,Math.round(pc('comun')/pc(r.id))):0;
+}
+const owned=()=>yo?.owned||{};
+
+/* ---------- cuenta ---------- */
+async function arrancar(){
+  if(!CFG.url||!CFG.anonKey||!window.supabase){$('save').textContent='Falta configurar el servidor';puerta('config');return}
+  sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});
+  const {data:{session}}=await sb.auth.getSession();
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'){location.reload()}else if(ev==='SIGNED_IN'&&s&&s.user.id!==uid){entrar(s)}});
+  if(session)entrar(session);else{ready=true;renderAll();puerta('login')}
+}
+async function entrar(session){
+  uid=session.user.id;cerrarPuerta();$('save').textContent='Cargando tu partida…';
+  try{
+    await refrescar();
+    await Promise.all([cargarJugadores(),cargarCustom(),cargarDuelos(),cargarCambios()]);
+    escuchar();ready=true;$('save').textContent='Partida guardada en tu cuenta';
+    renderAll();if(!yo.alias)puerta('nombre');
+  }catch(e){console.error(e);$('save').textContent='No se ha podido conectar con el servidor';ready=true;renderAll()}
+}
+async function refrescar(){
+  yo=await rpc('mi_estado');desfase=yo.ahora_ms-Date.now();
+  if(yo.puntos_rareza)Object.assign(PTS,yo.puntos_rareza);
+  renderMe();
+}
+async function cargarJugadores(){const {data}=await sb.rpc('lista_jugadores');jugadores=data||[];for(const j of jugadores)nombres[j.id]=j.alias||''}
+async function cargarCustom(){const {data}=await sb.from('personalizadas').select('*');CUSTOM=(data||[]).map(p=>({...(p.datos||{}),id:p.id,nombre:p.nombre,dueno:p.dueno,pendiente:p.pendiente,rareza:'personalizada'}))}
+async function cargarDuelos(){const {data}=await sb.from('duelos').select('*').order('creado',{ascending:false}).limit(60);duelos=data||[]}
+async function cargarCambios(){const {data}=await sb.from('cambios').select('*').order('creado',{ascending:false}).limit(100);cambios=data||[]}
+let rtTimer=null;
+function escuchar(){
+  /* avisos en tiempo real: si cambia un duelo o un cambio, se recarga la lista */
+  const recargar=async t=>{clearTimeout(rtTimer);rtTimer=setTimeout(async()=>{
+    if(t==='duelos'){await cargarDuelos();if(duActual)verDuelo();else if(tabAct==='duelos')renderDuelos()}
+    else{await Promise.all([cargarCambios(),refrescar()]);if(tabAct==='cambios')renderCambios()}
+    const nuevos=[...duelos.flatMap(d=>[d.a,d.b]),...cambios.map(x=>x.de)].filter(i=>i&&!(i in nombres));if(nuevos.length)cargarJugadores();
+  },300)};
+  sb.channel('gachabirds').on('postgres_changes',{event:'*',schema:'public',table:'duelos'},()=>recargar('duelos'))
+    .on('postgres_changes',{event:'*',schema:'public',table:'cambios'},()=>recargar('cambios')).subscribe();
+}
+const limpio=v=>String(v||'').replace(/\s+/g,' ').trim();
+function puerta(modo){
+  const g=$('gate'),b=$('gatein');g.classList.add('on');document.body.style.overflow='hidden';
+  if(modo==='config'){b.innerHTML=`<img src="img/EU-060.jpg" alt=""><h2 id="gt" style="margin-top:12px">GachaBirds</h2><p>Falta conectar la app con su servidor.</p><p class="small muted">Rellena la URL y la clave pública de Supabase (mira APP.md en el repositorio).</p>`;return}
+  if(modo==='login'){
+    b.innerHTML=`<img src="img/EU-060.jpg" alt=""><h2 id="gt" style="margin-top:12px">GachaBirds</h2><p class="muted">Entra con tu cuenta para guardar tu pajarera y jugar contra los demás.</p>
+<form id="lf"><input id="em" type="email" autocomplete="email" placeholder="Tu correo" aria-label="Correo" required><input id="pw" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña" minlength="6" required>
+<p class="small" id="lerr" style="color:#b3261e;min-height:1.4em"></p><div class="row" style="justify-content:center"><button class="pri" id="lin" type="submit">Entrar</button><button id="lup" type="button">Crear cuenta</button></div></form>`;
+    const go=async alta=>{
+      const em=$('em').value.trim(),pw=$('pw').value,err=$('lerr');
+      if(!em||pw.length<6)return err.textContent='Escribe tu correo y una contraseña de al menos 6 caracteres.';
+      $('lin').disabled=$('lup').disabled=true;err.textContent='';
+      const {data,error}=alta?await sb.auth.signUp({email:em,password:pw}):await sb.auth.signInWithPassword({email:em,password:pw});
+      $('lin').disabled=$('lup').disabled=false;
+      if(error){err.textContent=/invalid login/i.test(error.message)?'Correo o contraseña incorrectos.':/already registered/i.test(error.message)?'Ese correo ya tiene cuenta. Pulsa Entrar.':error.message;return}
+      if(alta&&!data.session){err.style.color='';err.textContent='Te hemos enviado un correo para confirmar la cuenta.';return}
+      if(data.session)entrar(data.session);
+    };
+    $('lf').onsubmit=e=>{e.preventDefault();go(false)};$('lup').onclick=()=>go(true);$('em').focus();return;
+  }
+  const cambiar=!!yo?.alias;
+  b.innerHTML=`<img src="img/EU-053.jpg" alt=""><h2 id="gt" style="margin-top:12px">${cambiar?'Cambia tu nombre':'¡Bienvenido!'}</h2><p class="muted">Elige el nombre con el que te verán los demás en el top, los duelos y los cambios.</p><input id="alias" maxlength="20" autocomplete="off" value="${esc(yo?.alias||'')}" aria-label="Tu nombre de jugador"><p class="small" id="aliasErr" style="color:#b3261e;min-height:1.4em"></p><div class="row" style="justify-content:center"><button class="pri" id="aliasOk">${cambiar?'Guardar':'Empezar a jugar'}</button>${cambiar?'<button id="aliasNo">Cancelar</button>':''}</div>`;
+  const inp=$('alias');inp.focus();inp.onkeydown=e=>{if(e.key==='Enter')guardarAlias()};
+  $('aliasOk').onclick=guardarAlias;if($('aliasNo'))$('aliasNo').onclick=cerrarPuerta;
+}
+function cerrarPuerta(){$('gate').classList.remove('on');document.body.style.overflow=''}
+async function guardarAlias(){
+  const v=limpio($('alias').value),err=$('aliasErr');
+  if(v.length<2)return err.textContent=ERR.alias_corto;
+  if(v.length>20)return err.textContent=ERR.alias_largo;
+  $('aliasOk').disabled=true;
+  try{yo.alias=await rpc('poner_alias',{nuevo:v});nombres[uid]=yo.alias;cerrarPuerta();renderAll()}
+  catch(e){$('aliasOk').disabled=false;err.textContent=msgErr(e)}
+}
+const nombre=i=>i===uid?'Tú':(limpio(nombres[i])||'Jugador '+String(i).slice(0,4));
+const nombreTop=i=>limpio(nombres[i])||'Jugador '+String(i).slice(0,4);
+
+/* ---------- sobres ---------- */
+function tirarLocal(prob){const rs=D.rarezas.map(r=>r.id),tot=rs.reduce((a,r)=>a+(prob[r]||0),0);let x=Math.random()*tot;for(const r of rs){x-=prob[r]||0;if(x<0)return r}return rs[0]}
+function abrirPrueba(cfg){/* solo modo prueba del admin: no se guarda nada */
+  const res=[];for(let i=0;i<cfg.cartas;i++){const r=tirarLocal(cfg.prob),l=BASE.filter(c=>c.rareza===r),c=l[Math.floor(Math.random()*l.length)];res.push({c,nueva:!owned()[c.id],pts:PTS[c.rareza]})}return res}
+const ordenar=res=>{const ord=D.rarezas.map(r=>r.id);return res.sort((a,b)=>ord.indexOf(a.c.rareza)-ord.indexOf(b.c.rareza))};
+function oddsHTML(prob){const tot=Object.values(prob).reduce((a,b)=>a+b,0);return `<div class="odds">${D.rarezas.map(r=>`<div style="--c:${r.color}"><span>${esc(r.nombre)}</span><i style="width:${Math.max(2,(prob[r.id]||0)/tot*100)}%"></i><b>${String(+((prob[r.id]||0)/tot*100).toFixed(1)).replace('.',',')}%</b></div>`).join('')}</div>`}
+const ZZ=(()=>{const n=18,d=2.4,pts=[];for(let i=0;i<=n;i++)pts.push(`${i*100/n}% ${i%2?d:0}%`);for(let i=n;i>=0;i--)pts.push(`${i*100/n}% ${100-(i%2?d:0)}%`);return `polygon(${pts.join(',')})`})();
+document.documentElement.style.setProperty('--zz',ZZ);
+function packHTML(id,cls,foto,tit,sub,ok,lbl){return `<button class="pack ${cls}" id="${id}" ${ok?'':'disabled'} aria-label="${esc(lbl)}"><div class="wr"><div class="lg">GachaBirds<small>Aves de Europa · ${esc(sub)}</small></div><div class="ph"><img src="${foto}" alt=""></div><span class="nb">${esc(tit)}</span></div><div class="cut"></div></button>`}
+function renderSobres(){
+  const s=J.sobre,e=J.sobre_extra,ok=!!yo&&(prueba||!yo.diario_abierto),okE=!!yo&&(yo.extras>0||prueba);
+  $('t-sobres').innerHTML=`<div class="panels">
+<div class="panel"><div class="sob">${packHTML('abrirD','',s.portada,s.nombre,s.cartas+' cartas',ok,'Abrir sobre diario')}<div><h2>${esc(s.nombre)}</h2><p class="muted">${s.cartas} cartas, uno al día. Se recarga a las 00:00, hora española.</p>${oddsHTML(s.prob)}
+<p class="small muted">Probabilidad por carta. Cada carta suma puntos al top según lo difícil que es que salga: ${D.rarezas.map(r=>`${esc(r.nombre.toLowerCase())} ${PTS[r.id]}`).join(', ')}.</p>
+<p class="big">${!yo?'Cargando…':ok?(prueba?'Toca el sobre (modo prueba)':'¡Toca el sobre para abrirlo!'):'Ya lo has abierto hoy'}</p></div></div></div>
+<div class="panel"><div class="sob">${packHTML('abrirE','oro',e.portada,e.nombre,e.cartas+' carta',okE,'Abrir sobre de premio')}<div><h2>${esc(e.nombre)}</h2><p class="muted">${e.cartas} carta con más opciones de rareza. Se gana acertando un juego del día o ganando un duelo.</p>${oddsHTML(e.prob)}
+<p class="big">Tienes ${yo?.extras||0}</p></div></div></div>
+${yo?.es_admin?`<div class="panel"><h2>Modo prueba</h2><p class="muted small">Solo lo ves tú, como administrador. Con el modo prueba abres sobres y juegas a los juegos del día cuando quieras, y no se guarda nada.</p><button id="prueba" aria-pressed="${prueba}">${prueba?'Modo prueba activado':'Activar modo prueba'}</button></div>`:''}
+</div>`;
+  const rasgar=(btn,fn)=>{btn.classList.add('tear');btn.disabled=true;setTimeout(fn,matchMedia('(prefers-reduced-motion:reduce)').matches?0:750)};
+  const abrirSrv=async(tipo,cfg,btn)=>{
+    if(prueba){const res=ordenar(abrirPrueba(cfg));rasgar(btn,()=>mostrar(cfg.nombre,res));return}
+    btn.disabled=true;
+    try{const r=await rpc('abrir_sobre',{tipo});const res=ordenar(r.cartas.map(x=>({c:C(x.id),nueva:x.nueva,pts:x.puntos})));
+      rasgar(btn,()=>mostrar(cfg.nombre,res));refrescar()}
+    catch(e){btn.disabled=false;alertaEn('t-sobres',msgErr(e));refrescar().then(renderSobres)}
+  };
+  if($('abrirD'))$('abrirD').onclick=()=>abrirSrv('diario',s,$('abrirD'));
+  if($('abrirE'))$('abrirE').onclick=()=>abrirSrv('extra',e,$('abrirE'));
+  if($('prueba'))$('prueba').onclick=()=>{prueba=!prueba;juegos={};renderAll()};
+}
+function mostrar(tit,res){
+  const tot=res.reduce((a,x)=>a+x.pts,0);
+  $('ovin').innerHTML=`<h2>${esc(tit)}</h2><p>Toca cada carta para darle la vuelta</p><div class="deal">${res.map(({c,nueva,pts},i)=>`<button class="flip" data-i="${i}" aria-label="Carta ${i+1}, boca abajo"><div><div class="bk">Gacha<br>Birds</div><div class="fr">${cardHTML(c)}</div></div><span class="pts">${nueva?'¡Nueva! ':''}+${pts} pt</span></button>`).join('')}</div>
+<p id="sum" style="margin-top:30px" hidden>Has sumado <b>${tot} puntos</b>${prueba?' (modo prueba, no se guardan)':''}.</p><div class="row" style="justify-content:center;margin-top:10px"><button id="todas">Ver todas</button><button id="cerrar">Cerrar</button></div>`;
+  $('ov').classList.add('on');document.body.style.overflow='hidden';
+  const fs=[...$('ovin').querySelectorAll('.flip')];
+  const chk=()=>{if(fs.every(f=>f.classList.contains('up')))$('sum').hidden=false};
+  fs.forEach(f=>f.onclick=()=>{f.classList.add('up');f.setAttribute('aria-label',res[f.dataset.i].c.nombre);chk()});
+  $('todas').onclick=()=>{fs.forEach(f=>f.classList.add('up'));chk()};
+  $('cerrar').onclick=cerrar;fs[0]?.focus();
+}
+function cerrar(){$('ov').classList.remove('on');document.body.style.overflow='';renderAll()}
+
+/* ---------- pajarera ---------- */
+function misCustom(){return CUSTOM.filter(c=>c.dueno===uid)}
+const listas=()=>misCustom().filter(c=>!c.pendiente);
+function renderCol(){
+  const own=owned(),EXP=D.expansiones||[],VIS=BASE.filter(c=>!expSel||c.set===expSel),n=VIS.filter(c=>own[c.id]).length;
+  $('expbar').innerHTML=`<span class="small muted" style="font-weight:800">Expansiones:</span><button aria-pressed="${!expSel}" data-e="">Todas</button>`+EXP.map(e=>`<button aria-pressed="${expSel===e.id}" data-e="${esc(e.id)}">${esc(e.nombre)} (${BASE.filter(c=>c.set===e.id&&own[c.id]).length}/${BASE.filter(c=>c.set===e.id).length})</button>`).join('');
+  $('expbar').querySelectorAll('button[data-e]').forEach(b=>b.onclick=()=>{expSel=b.dataset.e;renderCol()});
+  const cnt=r=>VIS.filter(c=>c.rareza===r).length;
+  $('bar').innerHTML=`<button aria-pressed="${!filtro}" data-r="">Todas (${n}/${VIS.length})</button>`+D.rarezas.map(r=>`<button class="chip" style="--c:${r.color}" aria-pressed="${filtro===r.id}" data-r="${r.id}"><i></i>${esc(r.nombre)} (${VIS.filter(c=>c.rareza===r.id&&own[c.id]).length}/${cnt(r.id)})</button>`).join('')+
+  `<button aria-pressed="${soloMias}" id="solo">Solo las que tengo</button>`;
+  $('bar').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{filtro=b.dataset.r||null;renderCol()});
+  $('solo').onclick=()=>{soloMias=!soloMias;renderCol()};
+  const l=[...(expSel?[]:misCustom()),...VIS.filter(c=>(!filtro||c.rareza===filtro)&&(!soloMias||own[c.id])).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))];
+  $('grid').innerHTML=l.map(c=>{const has=c.rareza==='personalizada'||own[c.id];return cardHTML(c,{miss:!has,qty:own[c.id],tab:has})}).join('');
+  $('grid').querySelectorAll('.card:not(.miss)').forEach(el=>{el.onclick=()=>zoom(el.dataset.id);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom(el.dataset.id)}}});
+}
+function zoom(id){
+  const c=C(id),r=RZ[c.rareza];
+  const cred=(o,txt)=>o?`${esc(o.autor)}, ${esc(o.licencia)}${/^https:\/\//.test(o.fuente||'')?`, <a href="${esc(o.fuente)}" target="_blank" rel="noopener">${txt}</a>`:''}`:'';
+  $('ovin').innerHTML=`<div class="det"><div>${cardHTML(c)}</div><div><h2 style="color:var(--ink);font-size:26px">${esc(c.nombre)}</h2><p style="margin:2px 0 0;color:var(--mute)"><i>${esc(c.cientifico)}</i>${c.nombre_en?' · '+esc(c.nombre_en):''}</p>
+<dl><dt>Rareza</dt><dd>${esc(r.nombre)}</dd><dt>Puntos</dt><dd>${PTS[c.rareza]||0}</dd>
+${owned()[c.id]?`<dt>Tienes</dt><dd>${owned()[c.id]}</dd>`:''}
+${c.foto?`<dt>Foto</dt><dd>${cred(c.foto,'iNaturalist')}</dd>`:''}</dl>
+<p class="small muted">¿Cuánto mide, cuánto pesa, cuántas citas tiene? Eso tendrás que saberlo tú para ganar los duelos.</p><button id="cl">Cerrar</button></div></div>`;
+  $('ov').classList.add('on');document.body.style.overflow='hidden';$('cl').focus();$('cl').onclick=cerrar;
+}
+
+/* ---------- juegos del día (los genera y corrige el servidor) ---------- */
+const TIPOS={silueta:{nombre:'¿De quién es la silueta?'},canto:{nombre:'¿De quién es el canto?'}};
+async function cargarJuegos(){
+  try{const [s,c]=await Promise.all([rpc('juego_hoy',{tipo:'silueta',prueba}),rpc('juego_hoy',{tipo:'canto',prueba})]);juegos={silueta:s,canto:c,t:Date.now()}}
+  catch(e){juegos={error:msgErr(e)}}
+  if(tabAct==='juegos')renderJuegos();
+}
+function renderJuegos(){
+  if(!yo){$('t-juegos').innerHTML='<p>Cargando…</p>';return}
+  if(!juegos.t&&!juegos.error){$('t-juegos').innerHTML='<p>Cargando…</p>';cargarJuegos();return}
+  if(juegos.error){$('t-juegos').innerHTML=`<div class="msg err">${esc(juegos.error)}</div>`;return}
+  const g=juegos.silueta;
+  const head=`<p class="muted">Cada día a las <b>${hm(g.ini)}</b> (hora española) se abren los dos juegos durante ${g.fin-g.ini} minutos. Tienes un intento en cada uno. Si aciertas, ganas un sobre de premio de 1 carta con más opciones de rareza.</p>`;
+  $('t-juegos').innerHTML=head+`<div class="panels">${Object.keys(TIPOS).map(t=>panelJuego(juegos[t])).join('')}</div>`;
+  $('t-juegos').querySelectorAll('.opts button[data-c]').forEach(b=>b.onclick=()=>responder(b.dataset.t,b.dataset.c));
+}
+function panelJuego(g){
+  const tipo=g.tipo,hecho=g.respuesta,v=ahora();let body='';
+  if(g.estado==='antes'&&!hecho){const falta=g.ini-v.min;body=`<p class="big">Empieza a las ${hm(g.ini)}</p><p class="muted">Faltan ${falta>=60?Math.floor(falta/60)+' h ':''}${Math.max(0,falta%60)} min.</p>`}
+  else{
+    const sol=g.solucion&&C(g.solucion),ver=!!hecho||g.estado==='cerrado';
+    const medio=tipo==='silueta'?`<div class="sil"><img src="${esc(g.media)}" alt="Silueta del ave del día"></div>`:`<audio controls preload="none" src="${esc(g.media)}"></audio>`;
+    const btn=o=>{let cl='';if(sol&&o.id===sol.id&&(g.estado==='cerrado'||hecho?.ok))cl='ok';if(hecho&&hecho.elegida===o.id)cl=hecho.ok?'ok':'ko';
+      return `<button data-t="${tipo}" ${ver?'disabled':`data-c="${esc(o.id)}"`} class="${cl}">${esc(o.nombre)}</button>`};
+    let res='';
+    if(hecho)res=`<div class="msg${hecho.ok?'':' err'}">${hecho.ok?'¡Correcto! Has ganado un sobre de premio.':'No es esa.'+(g.estado==='cerrado'?'':' La solución se verá cuando cierre el juego, a las '+hm(g.fin)+'.')}</div>`;
+    else if(g.estado==='cerrado')res=`<div class="msg">El juego de hoy ya ha cerrado. Vuelve mañana a las ${hm(g.ini)}.</div>`;
+    const cred=sol&&(hecho?.ok||g.estado==='cerrado')?`<p class="small muted">Era ${esc(sol.nombre)} (<i>${esc(sol.cientifico)}</i>).${tipo==='canto'?` Grabación: ${esc(sol.canto.autor)}, ${esc(sol.canto.licencia)}, xeno-canto ${esc(sol.canto.xc)}.`:' Silueta sacada de la foto de '+esc(sol.foto.autor)+'.'}</p>`:'';
+    body=medio+`<div class="opts">${(g.opciones||[]).map(btn).join('')}</div>`+res+cred;
+  }
+  return `<div class="panel"><h2>${TIPOS[tipo].nombre}</h2>${body}</div>`;
+}
+async function responder(tipo,id){
+  if(prueba){const ok=id===juegos[tipo].solucion;const m=document.createElement('div');m.className='msg'+(ok?'':' err');m.textContent=(ok?'Correcto':'Incorrecto')+' (modo prueba, no se guarda)';$('t-juegos').prepend(m);setTimeout(()=>m.remove(),2500);return}
+  $('t-juegos').querySelectorAll('.opts button').forEach(b=>b.disabled=true);
+  try{await rpc('responder_juego',{tipo,carta:id});await refrescar()}
+  catch(e){alertaEn('t-juegos',msgErr(e))}
+  await cargarJuegos();
+}
+
+/* ---------- duelos (el servidor guarda la carta de cada uno en secreto y resuelve la ronda) ---------- */
+let duActual=null,duDoc=null,duPoll=null,selec=[];
+const CATS=()=>J.duelos.categorias;
+const catDe=id=>CATS().find(c=>c.id===id)||{id,nombre:id,gana:'mayor'};
+const misCartas=()=>[...listas(),...BASE.filter(c=>owned()[c.id])];
+async function renderDuelos(){
+  const el=$('t-duelos');
+  if(!yo){el.innerHTML='<p>Cargando…</p>';return}
+  if(duActual)return renderDuelo();
+  const abiertos=duelos.filter(d=>d.estado==='abierto'&&d.a!==uid),mios=duelos.filter(d=>(d.a===uid||d.b===uid)&&d.estado!=='cancelado').slice(0,12);
+  el.innerHTML=`<p class="muted">Elige 3 de tus cartas. Se juega al mejor de 3 rondas: en cada ronda sale al azar una de las 5 categorías (${CATS().map(c=>esc(c.nombre.toLowerCase())).join(', ')}) y los dos elegís a la vez, sin ver la del otro, qué carta sacar. Cada carta se usa una vez. Quien gane elige ${J.duelos.puntos_victoria} puntos o un sobre de 1 carta. Premios de duelo hoy: ${premiosHoy} de ${J.duelos.premios_por_dia}.</p>
+<div class="panels"><div class="panel"><h2>Crear un duelo</h2>${misCartas().length<3?'<p>Necesitas al menos 3 cartas. Abre tu sobre diario.</p>':`<p class="small muted">Elige 3 cartas (${selec.length}/3).</p><div class="pick" id="pk"></div><div class="row" style="margin-top:10px"><button class="pri" id="crear" ${selec.length===3?'':'disabled'}>Crear duelo</button></div>`}</div>
+<div class="panel"><h2>Duelos abiertos</h2>${abiertos.length?`<table>${abiertos.map(d=>`<tr><td>${esc(nombre(d.a))}</td><td class="n"><button data-unir="${esc(d.id)}" ${selec.length===3?'':'disabled'}>Aceptar</button></td></tr>`).join('')}</table><p class="small muted">Para aceptar, elige antes tus 3 cartas a la izquierda.</p>`:'<p class="muted">No hay ninguno. Crea uno y espera a que alguien lo acepte.</p>'}
+<h2 style="margin-top:18px">Tus duelos</h2>${mios.length?`<table>${mios.map(d=>`<tr><td>${d.b?esc(nombre(d.a===uid?d.b:d.a)):'Esperando rival'}</td><td>${d.estado==='fin'?(d.ganador===uid?'Ganado':d.ganador==='empate'?'Empate':'Perdido'):d.estado==='jugando'?'En juego':'Abierto'}</td><td class="n"><button data-ver="${esc(d.id)}">${d.estado==='abierto'?'Ver':'Abrir'}</button></td></tr>`).join('')}</table>`:'<p class="muted">Aún no has jugado ninguno.</p>'}</div></div>`;
+  if($('pk')){$('pk').innerHTML=misCartas().map(c=>`<div data-s="${esc(c.id)}" class="${selec.includes(c.id)?'sel':''}">${cardHTML(c)}</div>`).join('');
+    $('pk').querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const id=x.dataset.s;if(selec.includes(id))selec=selec.filter(i=>i!==id);else if(selec.length<3)selec.push(id);renderDuelos()})}
+  if($('crear'))$('crear').onclick=crearDuelo;
+  el.querySelectorAll('[data-unir]').forEach(b=>b.onclick=()=>unirse(b.dataset.unir));
+  el.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>abrirDuelo(b.dataset.ver));
+}
+async function crearDuelo(){
+  if(selec.length!==3)return;
+  try{const id=await rpc('crear_duelo',{mano:selec});selec=[];await cargarDuelos();abrirDuelo(id)}
+  catch(e){alertaEn('t-duelos',msgErr(e,'No se ha podido crear el duelo.'))}
+}
+async function unirse(id){
+  if(selec.length!==3)return;
+  try{await rpc('unirse_duelo',{duelo:id,mano:selec});selec=[];await cargarDuelos();abrirDuelo(id)}
+  catch(e){alertaEn('t-duelos',msgErr(e,'No se ha podido aceptar el duelo.'));cargarDuelos().then(renderDuelos)}
+}
+function abrirDuelo(id){cerrarDuelo();duActual=id;duDoc=null;renderDuelo();verDuelo();duPoll=setInterval(verDuelo,3000)}
+function cerrarDuelo(){clearInterval(duPoll);duPoll=null;duActual=null;duDoc=null}
+async function verDuelo(){
+  if(!duActual)return;const id=duActual;
+  try{const d=await rpc('ver_duelo',{duelo:id});if(id!==duActual)return;
+    const k=JSON.stringify(d);if(k===duDoc?._k)return;duDoc={...d,_k:k};
+    if(d.estado==='fin'||d.estado==='cancelado'){clearInterval(duPoll);premiosHoy=await rpc('premios_hoy')}
+    if(tabAct==='duelos')renderDuelo();
+  }catch(e){}
+}
+function rondasDe(d){
+  const rs=(d.rondas||[]).map(x=>({...x,cat:catDe(x.cat)}));
+  return{rs,wa:rs.filter(x=>x.g===1).length,wb:rs.filter(x=>x.g===2).length};
+}
+function renderDuelo(){
+  const el=$('t-duelos'),d=duDoc;
+  if(!d){el.innerHTML='<p>Cargando duelo…</p><button id="vol">Volver</button>';$('vol').onclick=()=>{cerrarDuelo();renderDuelos()};return}
+  const yoL=d.a===uid?'a':d.b===uid?'b':null,otro=yoL==='a'?d.b:d.a;
+  const back='<button id="vol">Volver a duelos</button>';
+  const volver=()=>{cerrarDuelo();cargarDuelos().then(renderDuelos)};
+  if(d.estado==='abierto'||d.estado==='cancelado'){el.innerHTML=`<div class="panel"><h2>${d.estado==='cancelado'?'Duelo cancelado':'Esperando rival'}</h2><p class="muted">${d.estado==='cancelado'?'Este duelo se canceló.':'Tu duelo está abierto. Cuando alguien lo acepte, empezará aquí.'}</p><div class="hand">${d.cartas_a.map(i=>C(i)?cardHTML(C(i)):'').join('')}</div><div class="row" style="margin-top:12px">${back}${yoL==='a'&&d.estado==='abierto'?'<button id="canc">Cancelar duelo</button>':''}</div></div>`;
+    $('vol').onclick=volver;if($('canc'))$('canc').onclick=async()=>{try{await rpc('cancelar_duelo',{duelo:duActual})}catch(e){}volver()};return}
+  const R=rondasDe(d),fin=d.estado==='fin',mine=yoL==='b'?d.cartas_b:d.cartas_a,suyas=yoL==='b'?d.cartas_a:d.cartas_b;
+  const yoIdx=yoL==='b'?2:1,usadas=R.rs.map(x=>yoL==='b'?x.cb:x.ca),r=R.rs.length;
+  const marc=`<div class="rounds">${R.rs.map((x,i)=>`<span class="${x.g===0?'':x.g===yoIdx?'w':'l'}">Ronda ${i+1}: ${esc(x.cat.nombre)} · ${x.g===0?'empate':x.g===yoIdx?'ganada':'perdida'}</span>`).join('')}</div>`;
+  let cuerpo='';
+  if(fin){const g=d.ganador;cuerpo=`<p class="big">${!yoL?'Duelo terminado':g===uid?'¡Has ganado el duelo!':g==='empate'?'Empate':'Has perdido el duelo'}</p>`+premioHTML(d)}
+  else{
+    const cat=catDe(d.cats[r]);
+    cuerpo=`<p>Ronda ${r+1} de ${J.duelos.rondas}. Categoría: <span class="cat">${esc(cat.nombre)}</span> <span class="muted small">(gana ${cat.gana==='mayor'?'el valor más alto':'el valor más bajo'})</span></p>`;
+    if(!yoL)cuerpo+='<p class="muted">Estás viendo un duelo de otros jugadores.</p>';
+    else if(d.mi_eleccion)cuerpo+=`<p class="muted">Has elegido ${esc(C(d.mi_eleccion)?.nombre)}. Esperando a que tu rival elija…</p>`;
+    else cuerpo+=`<p>Elige qué carta sacas en esta ronda:${d.rival_eligio?' <b>(tu rival ya ha elegido)</b>':''}</p>`;
+  }
+  const hand=`<h3 style="margin:16px 0 0">Tus cartas</h3><div class="hand" id="hand">${mine.map(i=>`<div data-j="${esc(i)}" class="${usadas.includes(i)||d.mi_eleccion===i?'used':''}">${C(i)?cardHTML(C(i)):''}</div>`).join('')}</div>
+<h3 style="margin:16px 0 0">Cartas de ${esc(nombre(otro))}</h3><div class="hand">${suyas.map(i=>`<div class="${R.rs.some(x=>(yoL==='b'?x.ca:x.cb)===i)?'used':''}">${C(i)?cardHTML(C(i)):''}</div>`).join('')}</div>`;
+  const ult=R.rs.length?R.rs[R.rs.length-1]:null;
+  const ultHTML=ult?`<p style="margin:14px 0 0"><b>Última ronda (${esc(ult.cat.nombre)}):</b> ${ult.g===0?'empate':ult.g===yoIdx?'¡la has ganado!':'la ha ganado tu rival'}</p><div class="vs"><div>${cardHTML(C(yoL==='b'?ult.cb:ult.ca))}<p>${ult.g===yoIdx?'🏆':''}</p></div><b>vs</b><div>${cardHTML(C(yoL==='b'?ult.ca:ult.cb))}<p>${ult.g&&ult.g!==yoIdx?'🏆':''}</p></div></div>`:'';
+  el.innerHTML=`<div class="panel"><h2>Duelo contra ${esc(nombre(otro))}</h2>${marc}${cuerpo}${ultHTML}${hand}<div class="row" style="margin-top:14px">${back}</div></div>`;
+  $('vol').onclick=volver;
+  if(yoL&&!fin&&!d.mi_eleccion)el.querySelectorAll('#hand [data-j]:not(.used)').forEach(x=>{x.style.cursor='pointer';x.onclick=()=>jugar(x.dataset.j)});
+  el.querySelectorAll('[data-premio]').forEach(b=>b.onclick=()=>cobrar(b.dataset.premio));
+}
+async function jugar(cardId){
+  try{await rpc('jugar_carta',{duelo:duActual,carta:cardId});duDoc=null;await verDuelo()}
+  catch(e){alertaEn('t-duelos',msgErr(e))}
+}
+function premioHTML(d){
+  if(d.ganador!==uid)return'';
+  if(d.cobrado_en)return'<div class="msg">Ya has cobrado el premio de este duelo.</div>';
+  if(premiosHoy>=J.duelos.premios_por_dia)return`<div class="msg">Hoy ya has cobrado ${J.duelos.premios_por_dia} premios de duelo. Vuelve mañana.</div>`;
+  return `<p>Elige tu premio:</p><div class="row"><button class="pri" data-premio="puntos">${J.duelos.puntos_victoria} puntos</button><button class="pri" data-premio="sobre">Sobre de 1 carta</button></div>`;
+}
+async function cobrar(tipo){
+  $('t-duelos').querySelectorAll('[data-premio]').forEach(b=>b.disabled=true);
+  try{await rpc('cobrar_premio',{duelo:duActual,tipo});premiosHoy=await rpc('premios_hoy');await refrescar()}
+  catch(e){alertaEn('t-duelos',msgErr(e))}
+  duDoc=null;await verDuelo();
+}
+
+/* ---------- cambios ---------- */
+let ofDoy=null,ofPido='';
+const dups=()=>BASE.filter(c=>(owned()[c.id]||0)>=2);
+function renderCambios(){
+  const el=$('t-cambios');
+  if(!yo){el.innerHTML='<p>Cargando…</p>';return}
+  const own=owned(),d=dups(),abiertos=cambios.filter(x=>x.estado==='abierto'&&x.de!==uid),mios=cambios.filter(x=>x.de===uid&&x.estado!=='cancelado').slice(0,10);
+  const doy=ofDoy&&C(ofDoy);
+  const mismas=doy?BASE.filter(c=>c.rareza===doy.rareza&&c.id!==doy.id).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')):[];
+  const aceptable=x=>{if(x.pido)return (own[x.pido]||0)>=2;return d.some(c=>c.rareza===x.rareza&&c.id!==x.doy)};
+  el.innerHTML=`<p class="muted">Solo se cambian cartas <b>repetidas</b> y de la <b>misma rareza</b>, así ninguno de los dos pierde ni gana puntos. La carta que ofreces se aparta al publicar el cambio y vuelve a tu pajarera si lo cancelas.</p>
+<div class="panels"><div class="panel"><h2>Ofrecer un cambio</h2>${d.length?`<p class="small muted">1. Elige la repetida que das:</p><div class="pick" id="pkc">${d.map(c=>`<div data-d="${esc(c.id)}" class="${ofDoy===c.id?'sel':''}">${cardHTML(c,{qty:own[c.id]})}</div>`).join('')}</div>
+${doy?`<label style="margin-top:12px">2. Qué pides a cambio (${esc(RZ[doy.rareza].nombre.toLowerCase())})<select id="pido"><option value="">Cualquiera de la misma rareza</option>${mismas.map(c=>`<option value="${esc(c.id)}" ${ofPido===c.id?'selected':''}>${esc(c.nombre)}${own[c.id]?'':' (no la tienes)'}</option>`).join('')}</select></label><div class="row" style="margin-top:10px"><button class="pri" id="pub">Publicar cambio</button></div>`:''}`:'<p class="muted">Aún no tienes cartas repetidas.</p>'}</div>
+<div class="panel"><h2>Cambios de otros</h2>${abiertos.length?abiertos.map(x=>{const a=C(x.doy),b=x.pido&&C(x.pido),ok=aceptable(x),mis=d.filter(c=>c.rareza===x.rareza&&c.id!==x.doy);
+ return `<div style="border-bottom:2px solid var(--line);padding:10px 0"><p class="small"><b>${esc(nombre(x.de))}</b> da <b>${esc(a?.nombre)}</b> y pide <b>${b?esc(b.nombre):'cualquier '+esc(RZ[x.rareza].nombre.toLowerCase())+' repetida'}</b></p>
+ <div class="row">${!x.pido&&ok?`<select data-sel="${esc(x.id)}">${mis.map(c=>`<option value="${esc(c.id)}">Doy: ${esc(c.nombre)}</option>`).join('')}</select>`:''}<button data-ac="${esc(x.id)}" ${ok?'':'disabled'}>${ok?'Aceptar':'No tienes esa repetida'}</button></div></div>`}).join(''):'<p class="muted">No hay cambios abiertos ahora mismo.</p>'}</div>
+<div class="panel"><h2>Tus cambios</h2>${mios.length?`<table>${mios.map(x=>`<tr><td>${esc(C(x.doy)?.nombre)} ⇄ ${x.recibe?esc(C(x.recibe)?.nombre):x.pido?esc(C(x.pido)?.nombre):'cualquiera'}</td><td>${x.estado==='abierto'?'Abierto':'Hecho'}</td><td class="n">${x.estado==='abierto'?`<button data-ca="${esc(x.id)}">Cancelar</button>`:''}</td></tr>`).join('')}</table>`:'<p class="muted">No has publicado ninguno.</p>'}</div></div>`;
+  el.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{ofDoy=ofDoy===x.dataset.d?null:x.dataset.d;ofPido='';renderCambios()});
+  if($('pido'))$('pido').onchange=e=>ofPido=e.target.value;
+  if($('pub'))$('pub').onclick=()=>accionCambio('publicar_cambio',{doy:ofDoy,pido:ofPido||null},'Cambio publicado.',()=>{ofDoy=null;ofPido=''});
+  el.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{const x=cambios.find(c=>c.id===b.dataset.ac);accionCambio('aceptar_cambio',{cambio:b.dataset.ac,doy:el.querySelector(`[data-sel="${b.dataset.ac}"]`)?.value||null},'¡Cambio hecho! Ya tienes '+(C(x?.doy)?.nombre||'la carta')+'.')});
+  el.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>accionCambio('cancelar_cambio',{cambio:b.dataset.ca},'Cambio cancelado. La carta vuelve a tu pajarera.'));
+}
+async function accionCambio(fn,args,okTxt,antes){
+  if(prueba)return alertaEn('t-cambios','En modo prueba no se hacen cambios.');
+  try{await rpc(fn,args);antes?.();await Promise.all([cargarCambios(),refrescar()]);renderCambios();alertaEn('t-cambios',okTxt,true)}
+  catch(e){alertaEn('t-cambios',msgErr(e));await cargarCambios();renderCambios()}
+}
+function alertaEn(sec,t,ok){const m=document.createElement('div');m.className='msg'+(ok?'':' err');m.textContent=t;$(sec).prepend(m);setTimeout(()=>m.remove(),4000)}
+
+/* ---------- top semanal ---------- */
+let topCache=null;
+async function renderTop(){
+  const el=$('t-top');
+  if(!yo){el.innerHTML='<p>Cargando…</p>';return}
+  if(!topCache||Date.now()-topCache.t>15000){
+    el.innerHTML='<p>Cargando…</p>';
+    const [a,b]=await Promise.all([sb.rpc('top_semanal',{sem:yo.semana}),sb.rpc('top_semanal',{sem:yo.semana_ant})]);
+    topCache={t:Date.now(),esta:a.data||[],ant:b.data||[]};if(tabAct!=='top')return;
+  }
+  for(const x of [...topCache.esta,...topCache.ant])if(x.alias)nombres[x.jugador]=x.alias;
+  const tabla=l=>l.length?`<table><tr><th>#</th><th>Jugador</th><th class="n">Puntos</th></tr>${l.map((x,i)=>`<tr class="${x.jugador===uid?'yo':''}"><td>${i+1}</td><td>${esc(nombreTop(x.jugador))+(x.jugador===uid?" (tú)":"")}</td><td class="n">${num(x.puntos)}</td></tr>`).join('')}</table>`:'<p class="muted">Todavía nadie ha sumado puntos.</p>';
+  const gan=topCache.ant[0];
+  el.innerHTML=`<div class="panels"><div class="panel"><h2>Esta semana</h2><p class="small muted">Semana ${esc(yo.semana)}. Se cierra el domingo a las 23:59, hora española. Suman las cartas que consigues y los duelos que ganas.</p>${tabla(topCache.esta)}</div>
+<div class="panel"><h2>Semana pasada</h2>${gan?`<div class="msg">🏆 Ganador: <b>${esc(nombreTop(gan.jugador))}</b>. Su premio es un ave personalizada, sin puntos, que puede usar en los duelos.</div>`:''}${tabla(topCache.ant.slice(0,10))}</div>
+${yo.es_admin?adminHTML(gan):''}</div>`;
+  if($('pz'))$('pz').onclick=guardarCustom;
+}
+function adminHTML(gan){
+  const ops=jugadores.filter(j=>j.alias).map(j=>`<option value="${esc(j.id)}" ${gan&&gan.jugador===j.id?'selected':''}>${esc(j.alias)}</option>`).join('');
+  return `<div class="panel"><h2>Ave personalizada</h2><p class="small muted">Solo lo ves tú, como administrador. Elige al jugador y escribe el nombre del ave. Después pídeme que la complete: yo busco la foto, el canto y sus datos. Mientras tanto aparece en su pajarera como «en preparación».</p>
+<div class="form"><label>Jugador<select id="pj">${ops}</select></label><label>Nombre del ave<input id="pn"></label></div>
+<div class="row" style="margin-top:10px"><button class="pri" id="pz">Guardar</button><span id="pm" class="small"></span></div>
+${CUSTOM.length?`<p class="small muted" style="margin-top:10px">Creadas: ${CUSTOM.map(c=>esc(c.nombre)+' para '+esc(nombre(c.dueno))+(c.pendiente?' (en preparación)':'')).join(', ')}</p>`:''}</div>`;
+}
+async function guardarCustom(){
+  const pj=$('pj').value,pn=$('pn').value.trim();
+  if(!pj||!pn)return $('pm').textContent='Falta el jugador o el nombre.';
+  try{await rpc('crear_personalizada',{jugador:pj,nombre:pn});await cargarCustom();topCache=null;renderTop()}
+  catch(e){$('pm').textContent=msgErr(e,'No se ha podido guardar.')}
+}
+
+/* ---------- general ---------- */
+function renderMe(){if(!yo){$('me').innerHTML='';return}$('me').innerHTML=`${yo.alias?`<span class="al">${esc(yo.alias)}<button id="renom">cambiar</button></span>`:''}<b>${num(yo.puntos_semana)} pt</b>esta semana · ${BASE.filter(c=>owned()[c.id]).length}/${BASE.length} aves <button id="salir" class="salir">Salir</button>`;
+  if($("renom"))$("renom").onclick=()=>puerta("nombre");$('salir').onclick=()=>sb.auth.signOut()}
+function renderAll(){renderMe();if(tabAct==='sobres')renderSobres();if(tabAct==='col')renderCol();if(tabAct==='juegos')renderJuegos();if(tabAct==='duelos')renderDuelos();if(tabAct==='cambios')renderCambios();if(tabAct==='top')renderTop()}
+function tab(t){tabAct=t;for(const x of ['sobres','col','juegos','duelos','cambios','top'])$('t-'+x).hidden=x!==t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));if(t!=='duelos')cerrarDuelo();
+  if(t==='juegos'&&juegos.t&&Date.now()-juegos.t>20000)juegos={};
+  if(t==='duelos'&&yo)Promise.all([rpc('premios_hoy'),cargarDuelos()]).then(([n])=>{premiosHoy=n;if(tabAct==='duelos'&&!duActual)renderDuelos()}).catch(()=>{});
+  if(t==='cambios'&&yo)cargarCambios().then(()=>{if(tabAct==='cambios')renderCambios()});
+  renderAll()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))cerrar()});
+$('ov').onclick=e=>{if(e.target.id==='ov')cerrar()};
+/* cada 20 s: si el juego del día cambia de estado (abre o cierra) o cambia el día, se recarga */
+setInterval(()=>{if(!yo)return;const v=ahora();
+  if(v.fecha!==yo.hoy){refrescar().then(()=>{juegos={};renderAll()});return}
+  if(tabAct==='juegos'&&juegos.silueta&&!$('ov').classList.contains('on')&&!document.activeElement?.closest?.('audio')){const g=juegos.silueta,e=v.min<g.ini?'antes':v.min<g.fin?'abierto':'cerrado';if(!prueba&&e!==g.estado)cargarJuegos();else if(g.estado==='antes')renderJuegos()}
+},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&yo){refrescar().then(()=>{juegos={};renderAll()})}});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+fetch('cartas.json').then(r=>r.json()).then(d=>{
+  D=d;J=d.juego;BASE=d.cartas;d.rarezas.forEach(r=>RZ[r.id]=r);RZ.personalizada={id:'personalizada',nombre:'Personalizada',color:'#8a4fd6'};
+  calcPts();renderAll();arrancar();
+});
+}
