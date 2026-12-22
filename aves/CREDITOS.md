@@ -149,7 +149,7 @@ Fotos de iNaturalist, con licencia CC0 o CC BY 4.0. Cada foto se ha reducido de 
 | EU-143 | Quebrantahuesos | Susan Murphy | CC BY 4.0 | https://www.inaturalist.org/photos/294058273 |
 | EU-144 | Rabilargo ibérico | euqirneto | CC0 | https://www.inaturalist.org/photos/705982247 |
 | EU-145 | Reyezuelo listado | Robert Kampf | CC BY 4.0 | https://www.inaturalist.org/photos/680840254 |
-| EU-146 | Roquero solitario | Alexander Naumov | CC BY 4.0 | https://www.inaturalist.org/photos/473091576 |
+| EU-146 | Roquero solitario | Лариса Артемьева | CC0 | https://www.inaturalist.org/photos/277731160 |
 | EU-147 | Tarabilla europea | Susanne Vogel | CC BY 4.0 | https://www.inaturalist.org/photos/265326749 |
 | EU-148 | Tarro blanco | Stephen John Davies | CC0 | https://www.inaturalist.org/photos/45709631 |
 | EU-149 | Torcecuello euroasiático | Сергей Неклюдов | CC BY 4.0 | https://www.inaturalist.org/photos/504668472 |
