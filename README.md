@@ -60,6 +60,10 @@ Como administrador ves el **modo prueba** (abrir sobres y jugar a los juegos cua
 - **Repucoins** (la moneda del juego, con un zorzal real): se ganan vendiendo repetidas (a mitad de precio) y, cuando ya se han cobrado los 5 premios de duelo del día, con cada victoria.
 - Precios, probabilidades y repucoins por victoria están en `aves/cartas.json` → `juego` (`sobre.precio`, `sobre_extra.precio`, `tienda`, `duelos.monedas_victoria`). Si se cambian, se vuelve a pegar `supabase/instalar.sql`.
 
+## Premios de los duelos
+
+En las 5 primeras victorias de cada día el ganador elige entre 7 puntos o un sobre de duelo de 5 cartas, que se abre en la pestaña Sobres. A partir de ahí, cada victoria da repucoins. Se cambia en `aves/cartas.json` → `juego` (`duelos.puntos_victoria`, `duelos.premios_por_dia`, `sobre_duelo`).
+
 ## Duelos contra el bot
 
 Con 5 cartas elegidas se puede jugar contra el bot. El bot coge 5 aves cualesquiera del juego y en cada ronda saca la que mejor queda en esa categoría, guardando las que sirven para muchas. Solo conoce la categoría de la ronda en curso, igual que un jugador. Lo que da ganarle se cambia en `aves/cartas.json` → `juego.duelos.bot_premio` (`normal`, `repucoins` o `ninguno`).

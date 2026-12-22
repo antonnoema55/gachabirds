@@ -136,13 +136,15 @@ const ZZ=(()=>{const n=18,d=2.4,pts=[];for(let i=0;i<=n;i++)pts.push(`${i*100/n}
 document.documentElement.style.setProperty('--zz',ZZ);
 function packHTML(id,cls,foto,tit,sub,ok,lbl){return `<button class="pack ${cls}" id="${id}" ${ok?'':'disabled'} aria-label="${esc(lbl)}"><div class="wr"><div class="lg">GachaBirds<small>Aves de Europa · ${esc(sub)}</small></div><div class="ph"><img src="${foto}" alt=""></div><span class="nb">${esc(tit)}</span></div><div class="cut"></div></button>`}
 function renderSobres(){
-  const s=J.sobre,e=J.sobre_extra,ok=!!yo&&(prueba||!yo.diario_abierto),okE=!!yo&&(yo.extras>0||prueba);
+  const s=J.sobre,e=J.sobre_extra,v=J.sobre_duelo,ok=!!yo&&(prueba||!yo.diario_abierto),okE=!!yo&&(yo.extras>0||prueba),okV=!!yo&&(yo.extras_duelo>0||prueba);
   $('t-sobres').innerHTML=`<div class="panels">
 <div class="panel"><div class="sob">${packHTML('abrirD','',s.portada,s.nombre,s.cartas+' cartas',ok,'Abrir sobre diario')}<div><h2>${esc(s.nombre)}</h2><p class="muted">${s.cartas} cartas, uno al día. Se recarga a las 00:00, hora española. También puedes comprar sobres en la Tienda.</p>${oddsHTML(s.prob)}
 <p class="small muted">Probabilidad por carta. Cada ave nueva suma puntos al top según su rareza (las repetidas no suman): ${D.rarezas.map(r=>`${esc(r.nombre.toLowerCase())} ${PTS[r.id]}`).join(', ')}.</p>
 <p class="big">${!yo?'Cargando…':ok?(prueba?'Toca el sobre (modo prueba)':'¡Toca el sobre para abrirlo!'):'Ya lo has abierto hoy'}</p></div></div></div>
-<div class="panel"><div class="sob">${packHTML('abrirE','oro',e.portada,e.nombre,e.cartas+' carta',okE,'Abrir sobre de premio')}<div><h2>${esc(e.nombre)}</h2><p class="muted">${e.cartas} carta con más opciones de rareza. Se gana acertando los dos juegos del día o ganando un duelo.</p>${oddsHTML(e.prob)}
+<div class="panel"><div class="sob">${packHTML('abrirE','oro',e.portada,e.nombre,e.cartas+' carta',okE,'Abrir sobre de premio')}<div><h2>${esc(e.nombre)}</h2><p class="muted">${e.cartas} carta con más opciones de rareza. Se gana acertando los dos juegos del día.</p>${oddsHTML(e.prob)}
 <p class="big">Tienes ${yo?.extras||0}</p></div></div></div>
+<div class="panel"><div class="sob">${packHTML('abrirV','duelo',v.portada,v.nombre,v.cartas+' cartas',okV,'Abrir sobre de duelo')}<div><h2>${esc(v.nombre)}</h2><p class="muted">${v.cartas} cartas. Se puede elegir como premio en tus ${J.duelos.premios_por_dia} primeras victorias en duelos de cada día.</p>${oddsHTML(v.prob)}
+<p class="big">Tienes ${yo?.extras_duelo||0}</p></div></div></div>
 ${yo?.es_admin?`<div class="panel"><h2>Modo prueba</h2><p class="muted small">Solo lo ves tú, como administrador. Con el modo prueba abres sobres y juegas a los juegos del día cuando quieras, y no se guarda nada.</p><button id="prueba" aria-pressed="${prueba}">${prueba?'Modo prueba activado':'Activar modo prueba'}</button></div>`:''}
 </div>`;
   const rasgar=(btn,fn)=>{btn.classList.add('tear');btn.disabled=true;setTimeout(fn,matchMedia('(prefers-reduced-motion:reduce)').matches?0:750)};
@@ -155,6 +157,7 @@ ${yo?.es_admin?`<div class="panel"><h2>Modo prueba</h2><p class="muted small">So
   };
   if($('abrirD'))$('abrirD').onclick=()=>abrirSrv('diario',s,$('abrirD'));
   if($('abrirE'))$('abrirE').onclick=()=>abrirSrv('extra',e,$('abrirE'));
+  if($('abrirV'))$('abrirV').onclick=()=>abrirSrv('duelo',v,$('abrirV'));
   if($('prueba'))$('prueba').onclick=()=>{prueba=!prueba;juegos={};renderAll()};
 }
 function mostrar(tit,res){
@@ -370,7 +373,7 @@ function premioHTML(d){
   if(d.ganador!==uid)return'';
   if(d.cobrado_en)return d.premio==='monedas'?`<div class="msg">${RC}<b>+${J.duelos.monedas_victoria} repucoins</b> sumados a tu cuenta (ya tenías los ${J.duelos.premios_por_dia} premios del día).</div>`:'<div class="msg">Ya has cobrado el premio de este duelo.</div>';
   if(premiosHoy>=J.duelos.premios_por_dia)return`<div class="msg">Ya has cobrado tus ${J.duelos.premios_por_dia} premios de duelo de hoy. Los repucoins de esta victoria se suman solos en cuanto termina el duelo.</div>`;
-  return `<p>Elige tu premio:</p><div class="row"><button class="pri" data-premio="puntos">${J.duelos.puntos_victoria} puntos</button><button class="pri" data-premio="sobre">Sobre de 1 carta</button></div>`;
+  return `<p>Elige tu premio:</p><div class="row"><button class="pri" data-premio="puntos">${J.duelos.puntos_victoria} puntos</button><button class="pri" data-premio="sobre">Sobre de ${J.sobre_duelo.cartas} cartas</button></div>`;
 }
 async function cobrar(tipo){
   $('t-duelos').querySelectorAll('[data-premio]').forEach(b=>b.disabled=true);
