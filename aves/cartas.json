@@ -38,7 +38,7 @@
    "nombre_en": "European Bee-Eater",
    "cientifico": "Merops apiaster",
    "rareza": "rareza",
-   "rango_citas": 44,
+   "rango_citas": 90,
    "citas_ebird_europa": 324892,
    "habitat": [
     "pradera"
@@ -82,7 +82,7 @@
    "nombre_en": "European Honey Buzzard",
    "cientifico": "Pernis apivorus",
    "rareza": "rareza",
-   "rango_citas": 58,
+   "rango_citas": 118,
    "citas_ebird_europa": 116892,
    "habitat": [
     "bosque"
@@ -126,7 +126,7 @@
    "nombre_en": "Dunnock",
    "cientifico": "Prunella modularis",
    "rareza": "comun",
-   "rango_citas": 20,
+   "rango_citas": 34,
    "citas_ebird_europa": 1167403,
    "habitat": [
     "bosque"
@@ -169,7 +169,7 @@
    "nombre_en": "Short-Toed Treecreeper",
    "cientifico": "Certhia brachydactyla",
    "rareza": "comun",
-   "rango_citas": 35,
+   "rango_citas": 67,
    "citas_ebird_europa": 600015,
    "habitat": [
     "bosque"
@@ -210,7 +210,7 @@
    "nombre_en": "Montagu's Harrier",
    "cientifico": "Circus pygargus",
    "rareza": "historica",
-   "rango_citas": 63,
+   "rango_citas": 127,
    "citas_ebird_europa": 83767,
    "habitat": [
     "pradera"
@@ -254,7 +254,7 @@
    "nombre_en": "Black-Tailed Godwit",
    "cientifico": "Limosa limosa",
    "rareza": "rareza",
-   "rango_citas": 43,
+   "rango_citas": 89,
    "citas_ebird_europa": 345905,
    "habitat": [
     "humedal"
@@ -299,7 +299,7 @@
    "nombre_en": "Northern Gannet",
    "cientifico": "Morus bassanus",
    "rareza": "rareza",
-   "rango_citas": 46,
+   "rango_citas": 93,
    "citas_ebird_europa": 273437,
    "habitat": [
     "humedal"
@@ -342,7 +342,7 @@
    "nombre_en": "Red-Backed Shrike",
    "cientifico": "Lanius collurio",
    "rareza": "rareza",
-   "rango_citas": 50,
+   "rango_citas": 104,
    "citas_ebird_europa": 207905,
    "habitat": [
     "pradera"
@@ -386,7 +386,7 @@
    "nombre_en": "Eurasian Hobby",
    "cientifico": "Falco subbuteo",
    "rareza": "rareza",
-   "rango_citas": 55,
+   "rango_citas": 112,
    "citas_ebird_europa": 170689,
    "habitat": [
     "bosque",
@@ -432,7 +432,7 @@
    "nombre_en": "Eurasian Jay",
    "cientifico": "Garrulus glandarius",
    "rareza": "comun",
-   "rango_citas": 18,
+   "rango_citas": 32,
    "citas_ebird_europa": 1204707,
    "habitat": [
     "bosque"
@@ -474,7 +474,7 @@
    "nombre_en": "Common Little Bittern",
    "cientifico": "Ixobrychus minutus",
    "rareza": "historica",
-   "rango_citas": 68,
+   "rango_citas": 134,
    "citas_ebird_europa": 58540,
    "habitat": [
     "humedal"
@@ -518,7 +518,7 @@
    "nombre_en": "Northern Goshawk",
    "cientifico": "Accipiter gentilis",
    "rareza": "rareza",
-   "rango_citas": 60,
+   "rango_citas": 120,
    "citas_ebird_europa": 109844,
    "habitat": [
     "bosque"
@@ -562,7 +562,7 @@
    "nombre_en": "Griffon Vulture",
    "cientifico": "Gyps fulvus",
    "rareza": "rareza",
-   "rango_citas": 41,
+   "rango_citas": 85,
    "citas_ebird_europa": 378993,
    "habitat": [
     "pradera"
@@ -605,7 +605,7 @@
    "nombre_en": "Common Buzzard",
    "cientifico": "Buteo buteo",
    "rareza": "comun",
-   "rango_citas": 14,
+   "rango_citas": 21,
    "citas_ebird_europa": 1845157,
    "habitat": [
     "bosque",
@@ -650,7 +650,7 @@
    "nombre_en": "Savi's Warbler",
    "cientifico": "Locustella luscinioides",
    "rareza": "historica",
-   "rango_citas": 65,
+   "rango_citas": 131,
    "citas_ebird_europa": 61769,
    "habitat": [
     "humedal"
@@ -694,7 +694,7 @@
    "nombre_en": "Snowy Owl",
    "cientifico": "Bubo scandiacus",
    "rareza": "nacheira",
-   "rango_citas": 80,
+   "rango_citas": 159,
    "citas_ebird_europa": 1187,
    "habitat": [
     "pradera",
@@ -739,7 +739,7 @@
    "nombre_en": "Bullfinch",
    "cientifico": "Pyrrhula pyrrhula",
    "rareza": "rareza",
-   "rango_citas": 38,
+   "rango_citas": 77,
    "citas_ebird_europa": 458706,
    "habitat": [
     "bosque"
@@ -782,7 +782,7 @@
    "nombre_en": "Great Tit",
    "cientifico": "Parus major",
    "rareza": "comun",
-   "rango_citas": 2,
+   "rango_citas": 3,
    "citas_ebird_europa": 3404165,
    "habitat": [
     "bosque"
@@ -826,7 +826,7 @@
    "nombre_en": "Coal Tit",
    "cientifico": "Periparus ater",
    "rareza": "comun",
-   "rango_citas": 28,
+   "rango_citas": 55,
    "citas_ebird_europa": 791878,
    "habitat": [
     "bosque"
@@ -869,7 +869,7 @@
    "nombre_en": "European Roller",
    "cientifico": "Coracias garrulus",
    "rareza": "historica",
-   "rango_citas": 70,
+   "rango_citas": 139,
    "citas_ebird_europa": 39569,
    "habitat": [
     "pradera"
@@ -912,7 +912,7 @@
    "nombre_en": "Eurasian Nutcracker",
    "cientifico": "Nucifraga caryocatactes",
    "rareza": "historica",
-   "rango_citas": 71,
+   "rango_citas": 140,
    "citas_ebird_europa": 36715,
    "habitat": [
     "bosque"
@@ -955,7 +955,7 @@
    "nombre_en": "White Stork",
    "cientifico": "Ciconia ciconia",
    "rareza": "comun",
-   "rango_citas": 34,
+   "rango_citas": 66,
    "citas_ebird_europa": 611093,
    "habitat": [
     "pradera",
@@ -1000,7 +1000,7 @@
    "nombre_en": "Mute Swan",
    "cientifico": "Cygnus olor",
    "rareza": "comun",
-   "rango_citas": 17,
+   "rango_citas": 30,
    "citas_ebird_europa": 1340151,
    "habitat": [
     "humedal"
@@ -1043,7 +1043,7 @@
    "nombre_en": "Thekla's Lark",
    "cientifico": "Galerida theklae",
    "rareza": "rareza",
-   "rango_citas": 57,
+   "rango_citas": 116,
    "citas_ebird_europa": 143361,
    "habitat": [
     "pradera"
@@ -1086,7 +1086,7 @@
    "nombre_en": "Black-Throated Diver",
    "cientifico": "Gavia arctica",
    "rareza": "historica",
-   "rango_citas": 67,
+   "rango_citas": 133,
    "citas_ebird_europa": 59282,
    "habitat": [
     "humedal"
@@ -1129,7 +1129,7 @@
    "nombre_en": "Black Redstart",
    "cientifico": "Phoenicurus ochruros",
    "rareza": "comun",
-   "rango_citas": 24,
+   "rango_citas": 42,
    "citas_ebird_europa": 1013564,
    "habitat": [
     "pradera"
@@ -1173,7 +1173,7 @@
    "nombre_en": "Ruff",
    "cientifico": "Calidris pugnax",
    "rareza": "rareza",
-   "rango_citas": 47,
+   "rango_citas": 95,
    "citas_ebird_europa": 271314,
    "habitat": [
     "pradera",
@@ -1217,7 +1217,7 @@
    "nombre_en": "Hooded Crow",
    "cientifico": "Corvus cornix",
    "rareza": "comun",
-   "rango_citas": 21,
+   "rango_citas": 37,
    "citas_ebird_europa": 1079060,
    "habitat": [
     "pradera",
@@ -1261,7 +1261,7 @@
    "nombre_en": "Carrion Crow",
    "cientifico": "Corvus corone",
    "rareza": "comun",
-   "rango_citas": 7,
+   "rango_citas": 10,
    "citas_ebird_europa": 2649507,
    "habitat": [
     "pradera",
@@ -1305,7 +1305,7 @@
    "nombre_en": "Red Knot",
    "cientifico": "Calidris canutus",
    "rareza": "rareza",
-   "rango_citas": 59,
+   "rango_citas": 119,
    "citas_ebird_europa": 111830,
    "habitat": [
     "humedal"
@@ -1353,7 +1353,7 @@
    "nombre_en": "Common Cuckoo",
    "cientifico": "Cuculus canorus",
    "rareza": "rareza",
-   "rango_citas": 39,
+   "rango_citas": 79,
    "citas_ebird_europa": 417777,
    "habitat": [
     "bosque",
@@ -1398,7 +1398,7 @@
    "nombre_en": "Moltoni's Warbler",
    "cientifico": "Sylvia subalpina",
    "rareza": "nacheira",
-   "rango_citas": 78,
+   "rango_citas": 155,
    "citas_ebird_europa": 3267,
    "habitat": [
     "pradera"
@@ -1440,7 +1440,7 @@
    "nombre_en": "Lesser Whitethroat",
    "cientifico": "Sylvia curruca",
    "rareza": "rareza",
-   "rango_citas": 53,
+   "rango_citas": 107,
    "citas_ebird_europa": 193430,
    "habitat": [
     "bosque",
@@ -1485,7 +1485,7 @@
    "nombre_en": "Yellowhammer",
    "cientifico": "Emberiza citrinella",
    "rareza": "rareza",
-   "rango_citas": 37,
+   "rango_citas": 73,
    "citas_ebird_europa": 567583,
    "habitat": [
     "bosque",
@@ -1529,7 +1529,7 @@
    "nombre_en": "Snow Bunting",
    "cientifico": "Plectrophenax nivalis",
    "rareza": "historica",
-   "rango_citas": 69,
+   "rango_citas": 135,
    "citas_ebird_europa": 56613,
    "habitat": [
     "pradera",
@@ -1574,7 +1574,7 @@
    "nombre_en": "Common Starling",
    "cientifico": "Sturnus vulgaris",
    "rareza": "comun",
-   "rango_citas": 12,
+   "rango_citas": 16,
    "citas_ebird_europa": 2028426,
    "habitat": [
     "pradera",
@@ -1618,7 +1618,7 @@
    "nombre_en": "Greater Flamingo",
    "cientifico": "Phoenicopterus roseus",
    "rareza": "rareza",
-   "rango_citas": 51,
+   "rango_citas": 105,
    "citas_ebird_europa": 203033,
    "habitat": [
     "humedal"
@@ -1662,7 +1662,7 @@
    "nombre_en": "Common Moorhen",
    "cientifico": "Gallinula chloropus",
    "rareza": "comun",
-   "rango_citas": 16,
+   "rango_citas": 28,
    "citas_ebird_europa": 1423831,
    "habitat": [
     "humedal"
@@ -1707,7 +1707,7 @@
    "nombre_en": "Squacco Heron",
    "cientifico": "Ardeola ralloides",
    "rareza": "historica",
-   "rango_citas": 66,
+   "rango_citas": 132,
    "citas_ebird_europa": 59437,
    "habitat": [
     "humedal"
@@ -1750,7 +1750,7 @@
    "nombre_en": "Grey Heron",
    "cientifico": "Ardea cinerea",
    "rareza": "comun",
-   "rango_citas": 11,
+   "rango_citas": 15,
    "citas_ebird_europa": 2077442,
    "habitat": [
     "humedal"
@@ -1795,7 +1795,7 @@
    "nombre_en": "Eurasian Sparrowhawk",
    "cientifico": "Accipiter nisus",
    "rareza": "comun",
-   "rango_citas": 33,
+   "rango_citas": 65,
    "citas_ebird_europa": 615469,
    "habitat": [
     "bosque"
@@ -1839,7 +1839,7 @@
    "nombre_en": "Audouin's Gull",
    "cientifico": "Ichthyaetus audouinii",
    "rareza": "historica",
-   "rango_citas": 64,
+   "rango_citas": 128,
    "citas_ebird_europa": 83402,
    "habitat": [
     "humedal"
@@ -1882,7 +1882,7 @@
    "nombre_en": "Black-Headed Gull",
    "cientifico": "Chroicocephalus ridibundus",
    "rareza": "comun",
-   "rango_citas": 9,
+   "rango_citas": 12,
    "citas_ebird_europa": 2355070,
    "habitat": [
     "humedal"
@@ -1927,7 +1927,7 @@
    "nombre_en": "House Sparrow",
    "cientifico": "Passer domesticus",
    "rareza": "comun",
-   "rango_citas": 5,
+   "rango_citas": 8,
    "citas_ebird_europa": 2847608,
    "habitat": [
     "pradera"
@@ -1969,7 +1969,7 @@
    "nombre_en": "Eurasian Tree Sparrow",
    "cientifico": "Passer montanus",
    "rareza": "comun",
-   "rango_citas": 30,
+   "rango_citas": 60,
    "citas_ebird_europa": 696323,
    "habitat": [
     "bosque",
@@ -2013,7 +2013,7 @@
    "nombre_en": "Eleonora's Falcon",
    "cientifico": "Falco eleonorae",
    "rareza": "historica",
-   "rango_citas": 74,
+   "rango_citas": 146,
    "citas_ebird_europa": 13226,
    "habitat": [
     "humedal"
@@ -2056,7 +2056,7 @@
    "nombre_en": "European Goldfinch",
    "cientifico": "Carduelis carduelis",
    "rareza": "comun",
-   "rango_citas": 8,
+   "rango_citas": 11,
    "citas_ebird_europa": 2565443,
    "habitat": [
     "bosque",
@@ -2099,7 +2099,7 @@
    "nombre_en": "White Wagtail",
    "cientifico": "Motacilla alba",
    "rareza": "comun",
-   "rango_citas": 10,
+   "rango_citas": 13,
    "citas_ebird_europa": 2336107,
    "habitat": [
     "pradera",
@@ -2144,7 +2144,7 @@
    "nombre_en": "Common Kingfisher",
    "cientifico": "Alcedo atthis",
    "rareza": "comun",
-   "rango_citas": 36,
+   "rango_citas": 71,
    "citas_ebird_europa": 585158,
    "habitat": [
     "humedal"
@@ -2188,7 +2188,7 @@
    "nombre_en": "Red Kite",
    "cientifico": "Milvus milvus",
    "rareza": "comun",
-   "rango_citas": 29,
+   "rango_citas": 58,
    "citas_ebird_europa": 724968,
    "habitat": [
     "bosque",
@@ -2232,7 +2232,7 @@
    "nombre_en": "White-Throated Dipper",
    "cientifico": "Cinclus cinclus",
    "rareza": "historica",
-   "rango_citas": 62,
+   "rango_citas": 122,
    "citas_ebird_europa": 95345,
    "habitat": [
     "humedal"
@@ -2316,7 +2316,7 @@
    "nombre_en": "Long-Tailed Tit",
    "cientifico": "Aegithalos caudatus",
    "rareza": "comun",
-   "rango_citas": 19,
+   "rango_citas": 33,
    "citas_ebird_europa": 1174081,
    "habitat": [
     "bosque"
@@ -2358,7 +2358,7 @@
    "nombre_en": "Little Owl",
    "cientifico": "Athene noctua",
    "rareza": "rareza",
-   "rango_citas": 54,
+   "rango_citas": 111,
    "citas_ebird_europa": 171836,
    "habitat": [
     "bosque",
@@ -2403,7 +2403,7 @@
    "nombre_en": "Common Chiffchaff",
    "cientifico": "Phylloscopus collybita",
    "rareza": "comun",
-   "rango_citas": 13,
+   "rango_citas": 18,
    "citas_ebird_europa": 1963535,
    "habitat": [
     "bosque",
@@ -2446,7 +2446,7 @@
    "nombre_en": "Eurasian Golden Oriole",
    "cientifico": "Oriolus oriolus",
    "rareza": "rareza",
-   "rango_citas": 49,
+   "rango_citas": 100,
    "citas_ebird_europa": 253082,
    "habitat": [
     "bosque",
@@ -2490,7 +2490,7 @@
    "nombre_en": "Wilson's Storm Petrel",
    "cientifico": "Oceanites oceanicus",
    "rareza": "nacheira",
-   "rango_citas": 79,
+   "rango_citas": 157,
    "citas_ebird_europa": 1496,
    "habitat": [
     "humedal"
@@ -2538,7 +2538,7 @@
    "nombre_en": "Bluethroat",
    "cientifico": "Luscinia svecica",
    "rareza": "historica",
-   "rango_citas": 61,
+   "rango_citas": 121,
    "citas_ebird_europa": 96876,
    "habitat": [
     "pradera",
@@ -2582,7 +2582,7 @@
    "nombre_en": "Red-Legged Partridge",
    "cientifico": "Alectoris rufa",
    "rareza": "rareza",
-   "rango_citas": 45,
+   "rango_citas": 92,
    "citas_ebird_europa": 277796,
    "habitat": [
     "pradera"
@@ -2624,7 +2624,7 @@
    "nombre_en": "European Robin",
    "cientifico": "Erithacus rubecula",
    "rareza": "comun",
-   "rango_citas": 3,
+   "rango_citas": 4,
    "citas_ebird_europa": 3191477,
    "habitat": [
     "bosque"
@@ -2667,7 +2667,7 @@
    "nombre_en": "Black Woodpecker",
    "cientifico": "Dryocopus martius",
    "rareza": "rareza",
-   "rango_citas": 56,
+   "rango_citas": 113,
    "citas_ebird_europa": 168009,
    "habitat": [
     "bosque"
@@ -2709,7 +2709,7 @@
    "nombre_en": "White-Backed Woodpecker",
    "cientifico": "Dendrocopos leucotos",
    "rareza": "nacheira",
-   "rango_citas": 75,
+   "rango_citas": 147,
    "citas_ebird_europa": 11205,
    "habitat": [
     "bosque"
@@ -2751,7 +2751,7 @@
    "nombre_en": "Hawfinch",
    "cientifico": "Coccothraustes coccothraustes",
    "rareza": "rareza",
-   "rango_citas": 48,
+   "rango_citas": 97,
    "citas_ebird_europa": 263199,
    "habitat": [
     "bosque"
@@ -2793,7 +2793,7 @@
    "nombre_en": "Common Chaffinch",
    "cientifico": "Fringilla coelebs",
    "rareza": "comun",
-   "rango_citas": 6,
+   "rango_citas": 9,
    "citas_ebird_europa": 2751037,
    "habitat": [
     "bosque",
@@ -2837,7 +2837,7 @@
    "nombre_en": "Parrot Crossbill",
    "cientifico": "Loxia pytyopsittacus",
    "rareza": "nacheira",
-   "rango_citas": 77,
+   "rango_citas": 151,
    "citas_ebird_europa": 7858,
    "habitat": [
     "bosque"
@@ -2879,7 +2879,7 @@
    "nombre_en": "Eurasian Green Woodpecker",
    "cientifico": "Picus viridis",
    "rareza": "comun",
-   "rango_citas": 32,
+   "rango_citas": 62,
    "citas_ebird_europa": 668394,
    "habitat": [
     "bosque",
@@ -2921,7 +2921,7 @@
    "nombre_en": "Common Goldeneye",
    "cientifico": "Bucephala clangula",
    "rareza": "rareza",
-   "rango_citas": 42,
+   "rango_citas": 88,
    "citas_ebird_europa": 347234,
    "habitat": [
     "bosque",
@@ -2966,7 +2966,7 @@
    "nombre_en": "Goldcrest",
    "cientifico": "Regulus regulus",
    "rareza": "comun",
-   "rango_citas": 31,
+   "rango_citas": 61,
    "citas_ebird_europa": 669577,
    "habitat": [
     "bosque"
@@ -3008,7 +3008,7 @@
    "nombre_en": "Cetti's Warbler",
    "cientifico": "Cettia cetti",
    "rareza": "comun",
-   "rango_citas": 27,
+   "rango_citas": 54,
    "citas_ebird_europa": 799171,
    "habitat": [
     "humedal"
@@ -3050,7 +3050,7 @@
    "nombre_en": "Common Nightingale",
    "cientifico": "Luscinia megarhynchos",
    "rareza": "rareza",
-   "rango_citas": 40,
+   "rango_citas": 82,
    "citas_ebird_europa": 400818,
    "habitat": [
     "bosque",
@@ -3096,7 +3096,7 @@
    "nombre_en": "Little Bustard",
    "cientifico": "Tetrax tetrax",
    "rareza": "historica",
-   "rango_citas": 73,
+   "rango_citas": 144,
    "citas_ebird_europa": 24561,
    "habitat": [
     "pradera"
@@ -3139,7 +3139,7 @@
    "nombre_en": "Great Crested Grebe",
    "cientifico": "Podiceps cristatus",
    "rareza": "comun",
-   "rango_citas": 25,
+   "rango_citas": 45,
    "citas_ebird_europa": 966647,
    "habitat": [
     "humedal"
@@ -3184,7 +3184,7 @@
    "nombre_en": "Eurasian Nuthatch",
    "cientifico": "Sitta europaea",
    "rareza": "comun",
-   "rango_citas": 26,
+   "rango_citas": 51,
    "citas_ebird_europa": 852868,
    "habitat": [
     "bosque"
@@ -3226,7 +3226,7 @@
    "nombre_en": "Corsican Nuthatch",
    "cientifico": "Sitta whiteheadi",
    "rareza": "nacheira",
-   "rango_citas": 81,
+   "rango_citas": 160,
    "citas_ebird_europa": 850,
    "habitat": [
     "bosque"
@@ -3267,7 +3267,7 @@
    "nombre_en": "European Turtle Dove",
    "cientifico": "Streptopelia turtur",
    "rareza": "rareza",
-   "rango_citas": 52,
+   "rango_citas": 106,
    "citas_ebird_europa": 195812,
    "habitat": [
     "bosque",
@@ -3312,7 +3312,7 @@
    "nombre_en": "Eurasian Collared-Dove",
    "cientifico": "Streptopelia decaocto",
    "rareza": "comun",
-   "rango_citas": 15,
+   "rango_citas": 23,
    "citas_ebird_europa": 1774772,
    "habitat": [
     "pradera"
@@ -3355,7 +3355,7 @@
    "nombre_en": "Eurasian Magpie",
    "cientifico": "Pica pica",
    "rareza": "comun",
-   "rango_citas": 4,
+   "rango_citas": 5,
    "citas_ebird_europa": 3123531,
    "habitat": [
     "pradera"
@@ -3398,7 +3398,7 @@
    "nombre_en": "Common Swift",
    "cientifico": "Apus apus",
    "rareza": "comun",
-   "rango_citas": 23,
+   "rango_citas": 39,
    "citas_ebird_europa": 1068618,
    "habitat": [
     "pradera"
@@ -3442,7 +3442,7 @@
    "nombre_en": "Eastern Imperial Eagle",
    "cientifico": "Aquila heliaca",
    "rareza": "nacheira",
-   "rango_citas": 76,
+   "rango_citas": 148,
    "citas_ebird_europa": 9442,
    "habitat": [
     "pradera"
@@ -3486,7 +3486,7 @@
    "nombre_en": "Bonelli's Eagle",
    "cientifico": "Aquila fasciata",
    "rareza": "historica",
-   "rango_citas": 72,
+   "rango_citas": 143,
    "citas_ebird_europa": 28554,
    "habitat": [
     "bosque",
@@ -3532,7 +3532,7 @@
    "nombre_en": "Greylag Goose",
    "cientifico": "Anser anser",
    "rareza": "comun",
-   "rango_citas": 22,
+   "rango_citas": 38,
    "citas_ebird_europa": 1078682,
    "habitat": [
     "humedal"
@@ -3567,6 +3567,3507 @@
    },
    "silueta": "siluetas/EU-081.png",
    "huevos_puesta": 5
+  },
+  {
+   "id": "EU-082",
+   "set": "europa",
+   "nombre": "Abubilla",
+   "nombre_en": "Eurasian Hoopoe",
+   "cientifico": "Upupa epops",
+   "rareza": "rareza",
+   "rango_citas": 81,
+   "citas_ebird_europa": 410720,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 46,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#d09c6e",
+    "dorso": "#948068",
+    "vientre": "#212526",
+    "pico": "#2a2a2a",
+    "acento": "#e7a875"
+   },
+   "img": "img/EU-082.jpg",
+   "foto": {
+    "autor": "Марина Садыкова",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/277848334"
+   },
+   "longitud_cm": 27,
+   "peso_g": 65,
+   "canto": {
+    "archivo": "cantos/EU-082.mp3",
+    "autor": "Clara Rondeau",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/551446",
+    "xc": "XC551446"
+   },
+   "silueta": "siluetas/EU-082.png",
+   "huevos_puesta": 7.5
+  },
+  {
+   "id": "EU-083",
+   "set": "europa",
+   "nombre": "Agachadiza común",
+   "nombre_en": "Common Snipe",
+   "cientifico": "Gallinago gallinago",
+   "rareza": "rareza",
+   "rango_citas": 74,
+   "citas_ebird_europa": 547492,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 45,
+   "arte": {
+    "forma": "limicola",
+    "cabeza": "#a08361",
+    "dorso": "#85745e",
+    "vientre": "#7d7d74",
+    "pico": "#2a2a2a",
+    "acento": "#b99160"
+   },
+   "img": "img/EU-083.jpg",
+   "foto": {
+    "autor": "Лариса Артемьева",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/657474358"
+   },
+   "longitud_cm": 26,
+   "peso_g": 120,
+   "canto": {
+    "archivo": "cantos/EU-083.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1168495",
+    "xc": "XC1168495"
+   },
+   "silueta": "siluetas/EU-083.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-084",
+   "set": "europa",
+   "nombre": "Aguililla calzada",
+   "nombre_en": "Booted Eagle",
+   "cientifico": "Hieraaetus pennatus",
+   "rareza": "rareza",
+   "rango_citas": 101,
+   "citas_ebird_europa": 251300,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 120,
+   "arte": {
+    "forma": "rapaz",
+    "cabeza": "#6d5c56",
+    "dorso": "#cda983",
+    "vientre": "#8b6e5c",
+    "pico": "#2a2a2a",
+    "acento": "#e5af75"
+   },
+   "img": "img/EU-084.jpg",
+   "foto": {
+    "autor": "euqirneto",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/369607289"
+   },
+   "longitud_cm": 49,
+   "peso_g": 842,
+   "canto": {
+    "archivo": "cantos/EU-084.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/414691",
+    "xc": "XC414691"
+   },
+   "silueta": "siluetas/EU-084.png",
+   "huevos_puesta": 2.0
+  },
+  {
+   "id": "EU-085",
+   "set": "europa",
+   "nombre": "Aguilucho lagunero",
+   "nombre_en": "Western Marsh Harrier",
+   "cientifico": "Circus aeruginosus",
+   "rareza": "comun",
+   "rango_citas": 53,
+   "citas_ebird_europa": 811601,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 125,
+   "arte": {
+    "forma": "rapaz",
+    "cabeza": "#38312d",
+    "dorso": "#41322a",
+    "vientre": "#674a34",
+    "pico": "#2a2a2a",
+    "acento": "#bc8040"
+   },
+   "img": "img/EU-085.jpg",
+   "foto": {
+    "autor": "bristolian",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/634400935"
+   },
+   "longitud_cm": 52,
+   "peso_g": 584,
+   "canto": {
+    "archivo": "cantos/EU-085.mp3",
+    "autor": "Sergio Mazzotti",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/716131",
+    "xc": "XC716131"
+   },
+   "silueta": "siluetas/EU-085.png",
+   "huevos_puesta": 5.5
+  },
+  {
+   "id": "EU-086",
+   "set": "europa",
+   "nombre": "Alondra común",
+   "nombre_en": "Eurasian Skylark",
+   "cientifico": "Alauda arvensis",
+   "rareza": "comun",
+   "rango_citas": 48,
+   "citas_ebird_europa": 919302,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "Oceanía"
+   ],
+   "envergadura_cm": 33,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#ae9d87",
+    "dorso": "#918677",
+    "vientre": "#73795a",
+    "pico": "#2a2a2a",
+    "acento": "#aa824c"
+   },
+   "img": "img/EU-086.jpg",
+   "foto": {
+    "autor": "Frank Sengpiel",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/280442721"
+   },
+   "longitud_cm": 18.5,
+   "peso_g": 38,
+   "canto": {
+    "archivo": "cantos/EU-086.mp3",
+    "autor": "Esperanza Poveda",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1040599",
+    "xc": "XC1040599"
+   },
+   "silueta": "siluetas/EU-086.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-087",
+   "set": "europa",
+   "nombre": "Alondra ricotí",
+   "nombre_en": "Dupont's Lark",
+   "cientifico": "Chersophilus duponti",
+   "rareza": "nacheira",
+   "rango_citas": 156,
+   "citas_ebird_europa": 2785,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "África"
+   ],
+   "envergadura_cm": 29,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#5c5555",
+    "dorso": "#5a5a60",
+    "vientre": "#6f6e73",
+    "pico": "#2a2a2a",
+    "acento": "#9d8067"
+   },
+   "img": "img/EU-087.jpg",
+   "foto": {
+    "autor": "Christoph Moning",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/724032774"
+   },
+   "longitud_cm": 18,
+   "peso_g": 39,
+   "canto": {
+    "archivo": "cantos/EU-087.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/730403",
+    "xc": "XC730403"
+   },
+   "silueta": "siluetas/EU-087.png",
+   "huevos_puesta": 3.5
+  },
+  {
+   "id": "EU-088",
+   "set": "europa",
+   "nombre": "Ampelis europeo",
+   "nombre_en": "Bohemian Waxwing",
+   "cientifico": "Bombycilla garrulus",
+   "rareza": "historica",
+   "rango_citas": 137,
+   "citas_ebird_europa": 48287,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 34,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#6f6268",
+    "dorso": "#808190",
+    "vientre": "#5c434c",
+    "pico": "#2a2a2a",
+    "acento": "#7d432c"
+   },
+   "img": "img/EU-088.jpg",
+   "foto": {
+    "autor": "Сергей",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/625413930"
+   },
+   "longitud_cm": 18,
+   "peso_g": 62,
+   "canto": {
+    "archivo": "cantos/EU-088.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1168242",
+    "xc": "XC1168242"
+   },
+   "huevos_puesta": 5.5
+  },
+  {
+   "id": "EU-089",
+   "set": "europa",
+   "nombre": "Andarríos chico",
+   "nombre_en": "Common Sandpiper",
+   "cientifico": "Actitis hypoleucos",
+   "rareza": "comun",
+   "rango_citas": 68,
+   "citas_ebird_europa": 589890,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía"
+   ],
+   "envergadura_cm": 40,
+   "arte": {
+    "forma": "limicola",
+    "cabeza": "#685847",
+    "dorso": "#534637",
+    "vientre": "#655e53",
+    "pico": "#2a2a2a",
+    "acento": "#726148"
+   },
+   "img": "img/EU-089.jpg",
+   "foto": {
+    "autor": "Anne Thomson",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/492478328"
+   },
+   "longitud_cm": 20,
+   "peso_g": 48,
+   "canto": {
+    "archivo": "cantos/EU-089.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/989219",
+    "xc": "XC989219"
+   },
+   "silueta": "siluetas/EU-089.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-090",
+   "set": "europa",
+   "nombre": "Arrendajo funesto",
+   "nombre_en": "Siberian Jay",
+   "cientifico": "Perisoreus infaustus",
+   "rareza": "nacheira",
+   "rango_citas": 154,
+   "citas_ebird_europa": 4610,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 41,
+   "arte": {
+    "forma": "cuervo",
+    "cabeza": "#aa9681",
+    "dorso": "#8c7967",
+    "vientre": "#a28e62",
+    "pico": "#2a2a2a",
+    "acento": "#ed9b49"
+   },
+   "img": "img/EU-090.jpg",
+   "foto": {
+    "autor": "Andrea Battisti",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/762031007"
+   },
+   "longitud_cm": 30.5,
+   "peso_g": 88,
+   "canto": {
+    "archivo": "cantos/EU-090.mp3",
+    "autor": "Teet Sirotkin",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1092406",
+    "xc": "XC1092406"
+   },
+   "silueta": "siluetas/EU-090.png",
+   "huevos_puesta": 3.5
+  },
+  {
+   "id": "EU-091",
+   "set": "europa",
+   "nombre": "Avefría europea",
+   "nombre_en": "Northern Lapwing",
+   "cientifico": "Vanellus vanellus",
+   "rareza": "comun",
+   "rango_citas": 40,
+   "citas_ebird_europa": 1034632,
+   "habitat": [
+    "pradera",
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 85,
+   "arte": {
+    "forma": "limicola",
+    "cabeza": "#454453",
+    "dorso": "#5a5756",
+    "vientre": "#9c9d65",
+    "pico": "#2a2a2a",
+    "acento": "#8a6a34"
+   },
+   "img": "img/EU-091.jpg",
+   "foto": {
+    "autor": "bristolian",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/513027490"
+   },
+   "longitud_cm": 29.5,
+   "peso_g": 218,
+   "canto": {
+    "archivo": "cantos/EU-091.mp3",
+    "autor": "Paul Kelly",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/897849",
+    "xc": "XC897849"
+   },
+   "silueta": "siluetas/EU-091.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-092",
+   "set": "europa",
+   "nombre": "Avión común",
+   "nombre_en": "Western House Martin",
+   "cientifico": "Delichon urbicum",
+   "rareza": "comun",
+   "rango_citas": 36,
+   "citas_ebird_europa": 1109076,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 28,
+   "arte": {
+    "forma": "vencejo",
+    "cabeza": "#67676e",
+    "dorso": "#7f7869",
+    "vientre": "#726b5d",
+    "pico": "#2a2a2a",
+    "acento": "#776d5d"
+   },
+   "img": "img/EU-092.jpg",
+   "foto": {
+    "autor": "Tomáš Marek",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/506241919"
+   },
+   "longitud_cm": 12.5,
+   "peso_g": 20,
+   "canto": {
+    "archivo": "cantos/EU-092.mp3",
+    "autor": "Beatrix Saadi-Varchmin",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1175786",
+    "xc": "XC1175786"
+   },
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-093",
+   "set": "europa",
+   "nombre": "Avión zapador",
+   "nombre_en": "Sand Martin",
+   "cientifico": "Riparia riparia",
+   "rareza": "rareza",
+   "rango_citas": 83,
+   "citas_ebird_europa": 399062,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Norteamérica",
+    "Sudamérica"
+   ],
+   "envergadura_cm": 28,
+   "arte": {
+    "forma": "vencejo",
+    "cabeza": "#a38d7e",
+    "dorso": "#9b826a",
+    "vientre": "#6a584b",
+    "pico": "#2a2a2a",
+    "acento": "#bd9c7c"
+   },
+   "img": "img/EU-093.jpg",
+   "foto": {
+    "autor": "Сергей",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/521889390"
+   },
+   "longitud_cm": 12,
+   "peso_g": 14,
+   "canto": {
+    "archivo": "cantos/EU-093.mp3",
+    "autor": "Esperanza Poveda",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/826720",
+    "xc": "XC826720"
+   },
+   "silueta": "siluetas/EU-093.png",
+   "huevos_puesta": 5.0
+  },
+  {
+   "id": "EU-094",
+   "set": "europa",
+   "nombre": "Avoceta común",
+   "nombre_en": "Pied Avocet",
+   "cientifico": "Recurvirostra avosetta",
+   "rareza": "rareza",
+   "rango_citas": 94,
+   "citas_ebird_europa": 272439,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 72,
+   "arte": {
+    "forma": "limicola",
+    "cabeza": "#8898a0",
+    "dorso": "#787e7f",
+    "vientre": "#63625d",
+    "pico": "#2a2a2a",
+    "acento": "#f1d6ad"
+   },
+   "img": "img/EU-094.jpg",
+   "foto": {
+    "autor": "Richard Shirky",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/494234403"
+   },
+   "longitud_cm": 43.5,
+   "peso_g": 254,
+   "canto": {
+    "archivo": "cantos/EU-094.mp3",
+    "autor": "Benjamin Drillat",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/269654",
+    "xc": "XC269654"
+   },
+   "silueta": "siluetas/EU-094.png",
+   "huevos_puesta": 3.5
+  },
+  {
+   "id": "EU-095",
+   "set": "europa",
+   "nombre": "Barnacla cuellirroja",
+   "nombre_en": "Red-Breasted Goose",
+   "cientifico": "Branta ruficollis",
+   "rareza": "nacheira",
+   "rango_citas": 150,
+   "citas_ebird_europa": 9023,
+   "habitat": [
+    "pradera",
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 125,
+   "arte": {
+    "forma": "pato",
+    "cabeza": "#6f3c2b",
+    "dorso": "#743923",
+    "vientre": "#2c1d17",
+    "pico": "#2a2a2a",
+    "acento": "#ad4e23"
+   },
+   "img": "img/EU-095.jpg",
+   "foto": {
+    "autor": "Christoph Moning",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/94322294"
+   },
+   "longitud_cm": 57,
+   "peso_g": 1300,
+   "canto": {
+    "archivo": "cantos/EU-095.mp3",
+    "autor": "Michel Veldt",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/769281",
+    "xc": "XC769281"
+   },
+   "silueta": "siluetas/EU-095.png",
+   "huevos_puesta": 6.5
+  },
+  {
+   "id": "EU-096",
+   "set": "europa",
+   "nombre": "Bigotudo",
+   "nombre_en": "Bearded Reedling",
+   "cientifico": "Panurus biarmicus",
+   "rareza": "historica",
+   "rango_citas": 126,
+   "citas_ebird_europa": 85521,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 17,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#9e7b5c",
+    "dorso": "#73451d",
+    "vientre": "#6d431b",
+    "pico": "#2a2a2a",
+    "acento": "#db9a3e"
+   },
+   "img": "img/EU-096.jpg",
+   "foto": {
+    "autor": "Jon J. Laysell",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/455196212"
+   },
+   "longitud_cm": 12.5,
+   "peso_g": 15,
+   "canto": {
+    "archivo": "cantos/EU-096.mp3",
+    "autor": "Olivier SWIFT",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/784490",
+    "xc": "XC784490"
+   },
+   "silueta": "siluetas/EU-096.png",
+   "huevos_puesta": 6.0
+  },
+  {
+   "id": "EU-097",
+   "set": "europa",
+   "nombre": "Buitre negro",
+   "nombre_en": "Cinereous Vulture",
+   "cientifico": "Aegypius monachus",
+   "rareza": "historica",
+   "rango_citas": 123,
+   "citas_ebird_europa": 94463,
+   "habitat": [
+    "bosque",
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 270,
+   "arte": {
+    "forma": "buitre",
+    "cabeza": "#0c0c13",
+    "dorso": "#0c0c11",
+    "vientre": "#0b0b10",
+    "pico": "#2a2a2a",
+    "acento": "#706a73"
+   },
+   "img": "img/EU-097.jpg",
+   "foto": {
+    "autor": "Diego González Dopico",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/652946352"
+   },
+   "longitud_cm": 105,
+   "peso_g": 9625,
+   "canto": {
+    "archivo": "cantos/EU-097.mp3",
+    "autor": "Patrik Åberg",
+    "licencia": "CC BY-NC-SA 3.0",
+    "fuente": "https://xeno-canto.org/148443",
+    "xc": "XC148443"
+   },
+   "silueta": "siluetas/EU-097.png",
+   "huevos_puesta": 1.0
+  },
+  {
+   "id": "EU-098",
+   "set": "europa",
+   "nombre": "Cernícalo vulgar",
+   "nombre_en": "Eurasian Kestrel",
+   "cientifico": "Falco tinnunculus",
+   "rareza": "comun",
+   "rango_citas": 26,
+   "citas_ebird_europa": 1540322,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 75,
+   "arte": {
+    "forma": "halcon",
+    "cabeza": "#72623f",
+    "dorso": "#725f40",
+    "vientre": "#836840",
+    "pico": "#2a2a2a",
+    "acento": "#856330"
+   },
+   "img": "img/EU-098.jpg",
+   "foto": {
+    "autor": "Roy Lowry",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/123418248"
+   },
+   "longitud_cm": 33.5,
+   "peso_g": 234,
+   "canto": {
+    "archivo": "cantos/EU-098.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1055740",
+    "xc": "XC1055740"
+   },
+   "silueta": "siluetas/EU-098.png",
+   "huevos_puesta": 4.5
+  },
+  {
+   "id": "EU-099",
+   "set": "europa",
+   "nombre": "Charrán común",
+   "nombre_en": "Common Tern",
+   "cientifico": "Sterna hirundo",
+   "rareza": "rareza",
+   "rango_citas": 80,
+   "citas_ebird_europa": 413847,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía",
+    "Norteamérica",
+    "Sudamérica"
+   ],
+   "envergadura_cm": 85,
+   "arte": {
+    "forma": "gaviota",
+    "cabeza": "#bba8b7",
+    "dorso": "#f9f9fb",
+    "vientre": "#c9c6d1",
+    "pico": "#2a2a2a",
+    "acento": "#ba4a4f"
+   },
+   "img": "img/EU-099.jpg",
+   "foto": {
+    "autor": "Carl Linnér",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/652022666"
+   },
+   "longitud_cm": 33,
+   "peso_g": 129,
+   "canto": {
+    "archivo": "cantos/EU-099.mp3",
+    "autor": "Paul Kelly",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/920553",
+    "xc": "XC920553"
+   },
+   "silueta": "siluetas/EU-099.png",
+   "huevos_puesta": 2.5
+  },
+  {
+   "id": "EU-100",
+   "set": "europa",
+   "nombre": "Chochín común",
+   "nombre_en": "Eurasian Wren",
+   "cientifico": "Troglodytes troglodytes",
+   "rareza": "comun",
+   "rango_citas": 14,
+   "citas_ebird_europa": 2078251,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 15,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#827b72",
+    "dorso": "#957a5c",
+    "vientre": "#695943",
+    "pico": "#2a2a2a",
+    "acento": "#b2865a"
+   },
+   "img": "img/EU-100.jpg",
+   "foto": {
+    "autor": "mcfegan_ian",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/67111187"
+   },
+   "longitud_cm": 9.5,
+   "peso_g": 8.9,
+   "canto": {
+    "archivo": "cantos/EU-100.mp3",
+    "autor": "Adrien Peillon",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1187722",
+    "xc": "XC1187722"
+   },
+   "huevos_puesta": 6.5
+  },
+  {
+   "id": "EU-101",
+   "set": "europa",
+   "nombre": "Chotacabras europeo",
+   "nombre_en": "Eurasian Nightjar",
+   "cientifico": "Caprimulgus europaeus",
+   "rareza": "historica",
+   "rango_citas": 138,
+   "citas_ebird_europa": 41667,
+   "habitat": [
+    "bosque",
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 57,
+   "arte": {
+    "forma": "vencejo",
+    "cabeza": "#958482",
+    "dorso": "#a99b9f",
+    "vientre": "#93888f",
+    "pico": "#2a2a2a",
+    "acento": "#8b6854"
+   },
+   "img": "img/EU-101.jpg",
+   "foto": {
+    "autor": "Frank Sengpiel",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/46740601"
+   },
+   "longitud_cm": 27,
+   "peso_g": 72,
+   "canto": {
+    "archivo": "cantos/EU-101.mp3",
+    "autor": "Christian Kerihuel",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1133316",
+    "xc": "XC1133316"
+   },
+   "silueta": "siluetas/EU-101.png",
+   "huevos_puesta": 2.0
+  },
+  {
+   "id": "EU-102",
+   "set": "europa",
+   "nombre": "Chova piquirroja",
+   "nombre_en": "Red-Billed Chough",
+   "cientifico": "Pyrrhocorax pyrrhocorax",
+   "rareza": "rareza",
+   "rango_citas": 117,
+   "citas_ebird_europa": 124603,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 78,
+   "arte": {
+    "forma": "cuervo",
+    "cabeza": "#352d38",
+    "dorso": "#47424f",
+    "vientre": "#2f2930",
+    "pico": "#2a2a2a",
+    "acento": "#a74740"
+   },
+   "img": "img/EU-102.jpg",
+   "foto": {
+    "autor": "Andy Wilson",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/416320589"
+   },
+   "longitud_cm": 39.5,
+   "peso_g": 322,
+   "canto": {
+    "archivo": "cantos/EU-102.mp3",
+    "autor": "Carlo Fracasso",
+    "licencia": "CC0",
+    "fuente": "https://xeno-canto.org/919339",
+    "xc": "XC919339"
+   },
+   "silueta": "siluetas/EU-102.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-103",
+   "set": "europa",
+   "nombre": "Cigüeña negra",
+   "nombre_en": "Black Stork",
+   "cientifico": "Ciconia nigra",
+   "rareza": "historica",
+   "rango_citas": 130,
+   "citas_ebird_europa": 79637,
+   "habitat": [
+    "bosque",
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 190,
+   "arte": {
+    "forma": "garza",
+    "cabeza": "#433c37",
+    "dorso": "#231e19",
+    "vientre": "#5d5144",
+    "pico": "#2a2a2a",
+    "acento": "#d76f5f"
+   },
+   "img": "img/EU-103.jpg",
+   "foto": {
+    "autor": "Jan Ebr & Ivana Ebrová",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/298877856"
+   },
+   "longitud_cm": 97.5,
+   "peso_g": 3000,
+   "canto": {
+    "archivo": "cantos/EU-103.mp3",
+    "autor": "Francesco Sottile",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/980027",
+    "xc": "XC980027"
+   },
+   "silueta": "siluetas/EU-103.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-104",
+   "set": "europa",
+   "nombre": "Cigüeñuela común",
+   "nombre_en": "Black-Winged Stilt",
+   "cientifico": "Himantopus himantopus",
+   "rareza": "rareza",
+   "rango_citas": 91,
+   "citas_ebird_europa": 301467,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía"
+   ],
+   "envergadura_cm": 72,
+   "arte": {
+    "forma": "limicola",
+    "cabeza": "#867e74",
+    "dorso": "#141414",
+    "vientre": "#7e4244",
+    "pico": "#2a2a2a",
+    "acento": "#b8393d"
+   },
+   "img": "img/EU-104.jpg",
+   "foto": {
+    "autor": "Matteo Martini",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/634173809"
+   },
+   "longitud_cm": 37.5,
+   "peso_g": 190,
+   "canto": {
+    "archivo": "cantos/EU-104.mp3",
+    "autor": "Dimitri",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1090919",
+    "xc": "XC1090919"
+   },
+   "silueta": "siluetas/EU-104.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-105",
+   "set": "europa",
+   "nombre": "Cogujada común",
+   "nombre_en": "Crested Lark",
+   "cientifico": "Galerida cristata",
+   "rareza": "rareza",
+   "rango_citas": 76,
+   "citas_ebird_europa": 496432,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 32,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#8b6b54",
+    "dorso": "#ae886d",
+    "vientre": "#cca685",
+    "pico": "#2a2a2a",
+    "acento": "#e1ae71"
+   },
+   "img": "img/EU-105.jpg",
+   "foto": {
+    "autor": "Paulo Caseirito",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/496962212"
+   },
+   "longitud_cm": 17,
+   "peso_g": 46,
+   "canto": {
+    "archivo": "cantos/EU-105.mp3",
+    "autor": "Arjun Dutta",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1027431",
+    "xc": "XC1027431"
+   },
+   "silueta": "siluetas/EU-105.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-106",
+   "set": "europa",
+   "nombre": "Collalba gris",
+   "nombre_en": "Northern Wheatear",
+   "cientifico": "Oenanthe oenanthe",
+   "rareza": "rareza",
+   "rango_citas": 84,
+   "citas_ebird_europa": 384418,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 29,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#8f9199",
+    "dorso": "#7c7b81",
+    "vientre": "#978d82",
+    "pico": "#2a2a2a",
+    "acento": "#fedbab"
+   },
+   "img": "img/EU-106.jpg",
+   "foto": {
+    "autor": "A Emmerson",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/747910458"
+   },
+   "longitud_cm": 15,
+   "peso_g": 23,
+   "canto": {
+    "archivo": "cantos/EU-106.mp3",
+    "autor": "Thierry THOMAS",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1004781",
+    "xc": "XC1004781"
+   },
+   "silueta": "siluetas/EU-106.png",
+   "huevos_puesta": 5.5
+  },
+  {
+   "id": "EU-107",
+   "set": "europa",
+   "nombre": "Cormorán grande",
+   "nombre_en": "Great Cormorant",
+   "cientifico": "Phalacrocorax carbo",
+   "rareza": "comun",
+   "rango_citas": 17,
+   "citas_ebird_europa": 1966688,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 140,
+   "arte": {
+    "forma": "pato",
+    "cabeza": "#514e49",
+    "dorso": "#25272a",
+    "vientre": "#0f131c",
+    "pico": "#2a2a2a",
+    "acento": "#618092"
+   },
+   "img": "img/EU-107.jpg",
+   "foto": {
+    "autor": "Gabriele Vaudano",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/604875206"
+   },
+   "longitud_cm": 90,
+   "peso_g": 2254,
+   "canto": {
+    "archivo": "cantos/EU-107.mp3",
+    "autor": "Sonothèque ADVL",
+    "licencia": "CC0",
+    "fuente": "https://xeno-canto.org/1059525",
+    "xc": "XC1059525"
+   },
+   "huevos_puesta": 3.5
+  },
+  {
+   "id": "EU-108",
+   "set": "europa",
+   "nombre": "Cuervo grande",
+   "nombre_en": "Common Raven",
+   "cientifico": "Corvus corax",
+   "rareza": "comun",
+   "rango_citas": 50,
+   "citas_ebird_europa": 887171,
+   "habitat": [
+    "bosque",
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 130,
+   "arte": {
+    "forma": "cuervo",
+    "cabeza": "#20242d",
+    "dorso": "#4d4a4e",
+    "vientre": "#867770",
+    "pico": "#2a2a2a",
+    "acento": "#a38678"
+   },
+   "img": "img/EU-108.jpg",
+   "foto": {
+    "autor": "vyatka",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/131951903"
+   },
+   "longitud_cm": 64,
+   "peso_g": 1218,
+   "canto": {
+    "archivo": "cantos/EU-108.mp3",
+    "autor": "Miika Silfverberg",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1027616",
+    "xc": "XC1027616"
+   },
+   "huevos_puesta": 5.0
+  },
+  {
+   "id": "EU-109",
+   "set": "europa",
+   "nombre": "Curruca cabecinegra",
+   "nombre_en": "Sardinian Warbler",
+   "cientifico": "Curruca melanocephala",
+   "rareza": "comun",
+   "rango_citas": 56,
+   "citas_ebird_europa": 763180,
+   "habitat": [
+    "bosque",
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 17,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#2e2a27",
+    "dorso": "#979593",
+    "vientre": "#7c746a",
+    "pico": "#2a2a2a",
+    "acento": "#c99b7b"
+   },
+   "img": "img/EU-109.jpg",
+   "foto": {
+    "autor": "Matthieu Gauvain",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/267836699"
+   },
+   "longitud_cm": 13.5,
+   "peso_g": 12,
+   "canto": {
+    "archivo": "cantos/EU-109.mp3",
+    "autor": "Pablo Guillemaud",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1141676",
+    "xc": "XC1141676"
+   },
+   "silueta": "siluetas/EU-109.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-110",
+   "set": "europa",
+   "nombre": "Curruca capirotada",
+   "nombre_en": "Eurasian Blackcap",
+   "cientifico": "Sylvia atricapilla",
+   "rareza": "comun",
+   "rango_citas": 24,
+   "citas_ebird_europa": 1689242,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 22,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#6e6557",
+    "dorso": "#967f62",
+    "vientre": "#7a664f",
+    "pico": "#2a2a2a",
+    "acento": "#ae936c"
+   },
+   "img": "img/EU-110.jpg",
+   "foto": {
+    "autor": "Alexis Lours",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/483153909"
+   },
+   "longitud_cm": 13,
+   "peso_g": 19,
+   "canto": {
+    "archivo": "cantos/EU-110.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/996541",
+    "xc": "XC996541"
+   },
+   "silueta": "siluetas/EU-110.png",
+   "huevos_puesta": 5.0
+  },
+  {
+   "id": "EU-111",
+   "set": "europa",
+   "nombre": "Cárabo común",
+   "nombre_en": "Tawny Owl",
+   "cientifico": "Strix aluco",
+   "rareza": "rareza",
+   "rango_citas": 115,
+   "citas_ebird_europa": 154180,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 95,
+   "arte": {
+    "forma": "buho",
+    "cabeza": "#6d636f",
+    "dorso": "#413840",
+    "vientre": "#221e1e",
+    "pico": "#2a2a2a",
+    "acento": "#998eb0"
+   },
+   "img": "img/EU-111.jpg",
+   "foto": {
+    "autor": "A Emmerson",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/94854132"
+   },
+   "longitud_cm": 38,
+   "peso_g": 496,
+   "canto": {
+    "archivo": "cantos/EU-111.mp3",
+    "autor": "Xavier Riera",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1072943",
+    "xc": "XC1072943"
+   },
+   "silueta": "siluetas/EU-111.png",
+   "huevos_puesta": 3.5
+  },
+  {
+   "id": "EU-112",
+   "set": "europa",
+   "nombre": "Eider común",
+   "nombre_en": "Common Eider",
+   "cientifico": "Somateria mollissima",
+   "rareza": "rareza",
+   "rango_citas": 98,
+   "citas_ebird_europa": 262727,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 95,
+   "arte": {
+    "forma": "pato",
+    "cabeza": "#4a423b",
+    "dorso": "#e6efe7",
+    "vientre": "#41434a",
+    "pico": "#2a2a2a",
+    "acento": "#6b593a"
+   },
+   "img": "img/EU-112.jpg",
+   "foto": {
+    "autor": "Charlie Farrell",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/133681366"
+   },
+   "longitud_cm": 60.5,
+   "peso_g": 2066,
+   "canto": {
+    "archivo": "cantos/EU-112.mp3",
+    "autor": "Lars Edenius",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/549046",
+    "xc": "XC549046"
+   },
+   "silueta": "siluetas/EU-112.png",
+   "huevos_puesta": 5.0
+  },
+  {
+   "id": "EU-113",
+   "set": "europa",
+   "nombre": "Espátula común",
+   "nombre_en": "Eurasian Spoonbill",
+   "cientifico": "Platalea leucorodia",
+   "rareza": "rareza",
+   "rango_citas": 99,
+   "citas_ebird_europa": 256371,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 125,
+   "arte": {
+    "forma": "garza",
+    "cabeza": "#b6a27b",
+    "dorso": "#8e7e65",
+    "vientre": "#c5b89e",
+    "pico": "#2a2a2a",
+    "acento": "#936f46"
+   },
+   "img": "img/EU-113.jpg",
+   "foto": {
+    "autor": "Alexis Lours",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/192761722"
+   },
+   "longitud_cm": 85,
+   "peso_g": 1868,
+   "canto": {
+    "archivo": "cantos/EU-113.mp3",
+    "autor": "Tristan Guillebot de Nerville",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/596491",
+    "xc": "XC596491"
+   },
+   "silueta": "siluetas/EU-113.png",
+   "huevos_puesta": 3.5
+  },
+  {
+   "id": "EU-114",
+   "set": "europa",
+   "nombre": "Estornino negro",
+   "nombre_en": "Spotless Starling",
+   "cientifico": "Sturnus unicolor",
+   "rareza": "comun",
+   "rango_citas": 47,
+   "citas_ebird_europa": 920912,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "África"
+   ],
+   "envergadura_cm": 40,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#756769",
+    "dorso": "#30272d",
+    "vientre": "#926a53",
+    "pico": "#2a2a2a",
+    "acento": "#a87855"
+   },
+   "img": "img/EU-114.jpg",
+   "foto": {
+    "autor": "euqirneto",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/198067753"
+   },
+   "longitud_cm": 22,
+   "peso_g": 92,
+   "canto": {
+    "archivo": "cantos/EU-114.mp3",
+    "autor": "Nelson Conceição",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1063784",
+    "xc": "XC1063784"
+   },
+   "silueta": "siluetas/EU-114.png",
+   "huevos_puesta": 4.5
+  },
+  {
+   "id": "EU-115",
+   "set": "europa",
+   "nombre": "Estornino rosado",
+   "nombre_en": "Rosy Starling",
+   "cientifico": "Pastor roseus",
+   "rareza": "nacheira",
+   "rango_citas": 152,
+   "citas_ebird_europa": 6364,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 39,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#0e1720",
+    "dorso": "#616169",
+    "vientre": "#48413e",
+    "pico": "#2a2a2a",
+    "acento": "#305175"
+   },
+   "img": "img/EU-115.jpg",
+   "foto": {
+    "autor": "Лариса Артемьева",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/280008953"
+   },
+   "longitud_cm": 21.5,
+   "peso_g": 73,
+   "canto": {
+    "archivo": "cantos/EU-115.mp3",
+    "autor": "Dimitri",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/417464",
+    "xc": "XC417464"
+   },
+   "silueta": "siluetas/EU-115.png",
+   "huevos_puesta": 4.5
+  },
+  {
+   "id": "EU-116",
+   "set": "europa",
+   "nombre": "Focha común",
+   "nombre_en": "Eurasian Coot",
+   "cientifico": "Fulica atra",
+   "rareza": "comun",
+   "rango_citas": 25,
+   "citas_ebird_europa": 1542648,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía"
+   ],
+   "envergadura_cm": 75,
+   "arte": {
+    "forma": "rascon",
+    "cabeza": "#1b1b1e",
+    "dorso": "#45454a",
+    "vientre": "#403f43",
+    "pico": "#2a2a2a",
+    "acento": "#c8b3af"
+   },
+   "img": "img/EU-116.jpg",
+   "foto": {
+    "autor": "Radu Teodoreanu",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/608623225"
+   },
+   "longitud_cm": 37,
+   "peso_g": 732,
+   "canto": {
+    "archivo": "cantos/EU-116.mp3",
+    "autor": "Olivier SWIFT",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1082830",
+    "xc": "XC1082830"
+   },
+   "silueta": "siluetas/EU-116.png",
+   "huevos_puesta": 8.0
+  },
+  {
+   "id": "EU-117",
+   "set": "europa",
+   "nombre": "Frailecillo atlántico",
+   "nombre_en": "Atlantic Puffin",
+   "cientifico": "Fratercula arctica",
+   "rareza": "historica",
+   "rango_citas": 136,
+   "citas_ebird_europa": 51397,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 55,
+   "arte": {
+    "forma": "pato",
+    "cabeza": "#43372f",
+    "dorso": "#61524d",
+    "vientre": "#a97c6f",
+    "pico": "#2a2a2a",
+    "acento": "#e94e02"
+   },
+   "img": "img/EU-117.jpg",
+   "foto": {
+    "autor": "Sebastián Lescano",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/309355083"
+   },
+   "longitud_cm": 27.5,
+   "peso_g": 452,
+   "canto": {
+    "archivo": "cantos/EU-117.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/432782",
+    "xc": "XC432782"
+   },
+   "silueta": "siluetas/EU-117.png",
+   "huevos_puesta": 1.0
+  },
+  {
+   "id": "EU-118",
+   "set": "europa",
+   "nombre": "Garceta común",
+   "nombre_en": "Little Egret",
+   "cientifico": "Egretta garzetta",
+   "rareza": "comun",
+   "rango_citas": 41,
+   "citas_ebird_europa": 1028889,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 95,
+   "arte": {
+    "forma": "garza",
+    "cabeza": "#ada9a2",
+    "dorso": "#b9b6aa",
+    "vientre": "#d6d4c5",
+    "pico": "#2a2a2a",
+    "acento": "#b8985f"
+   },
+   "img": "img/EU-118.jpg",
+   "foto": {
+    "autor": "José Antonio León Mangado",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/521232556"
+   },
+   "longitud_cm": 60,
+   "peso_g": 532,
+   "canto": {
+    "archivo": "cantos/EU-118.mp3",
+    "autor": "Steven Heywood",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1151618",
+    "xc": "XC1151618"
+   },
+   "silueta": "siluetas/EU-118.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-119",
+   "set": "europa",
+   "nombre": "Garceta grande",
+   "nombre_en": "Great Egret",
+   "cientifico": "Ardea alba",
+   "rareza": "comun",
+   "rango_citas": 70,
+   "citas_ebird_europa": 586146,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía",
+    "Norteamérica",
+    "Sudamérica"
+   ],
+   "envergadura_cm": 155,
+   "arte": {
+    "forma": "garza",
+    "cabeza": "#444a46",
+    "dorso": "#4e5656",
+    "vientre": "#717370",
+    "pico": "#2a2a2a",
+    "acento": "#435262"
+   },
+   "img": "img/EU-119.jpg",
+   "foto": {
+    "autor": "Paolo Zucca",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/144684985"
+   },
+   "longitud_cm": 93.5,
+   "peso_g": 995,
+   "canto": {
+    "archivo": "cantos/EU-119.mp3",
+    "autor": "Erik Hansson",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1045560",
+    "xc": "XC1045560"
+   },
+   "silueta": "siluetas/EU-119.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-120",
+   "set": "europa",
+   "nombre": "Garcilla bueyera",
+   "nombre_en": "Western Cattle Egret",
+   "cientifico": "Bubulcus ibis",
+   "rareza": "rareza",
+   "rango_citas": 87,
+   "citas_ebird_europa": 368706,
+   "habitat": [
+    "pradera",
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía",
+    "Norteamérica",
+    "Sudamérica"
+   ],
+   "envergadura_cm": 90,
+   "arte": {
+    "forma": "garza",
+    "cabeza": "#646b66",
+    "dorso": "#c6cbc7",
+    "vientre": "#515c56",
+    "pico": "#2a2a2a",
+    "acento": "#daa593"
+   },
+   "img": "img/EU-120.jpg",
+   "foto": {
+    "autor": "gianluigi",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/122721338"
+   },
+   "longitud_cm": 50.5,
+   "peso_g": 366,
+   "canto": {
+    "archivo": "cantos/EU-120.mp3",
+    "autor": "Paul Coiffard",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1172446",
+    "xc": "XC1172446"
+   },
+   "silueta": "siluetas/EU-120.png",
+   "huevos_puesta": 4.5
+  },
+  {
+   "id": "EU-121",
+   "set": "europa",
+   "nombre": "Gaviota argéntea",
+   "nombre_en": "Herring Gull",
+   "cientifico": "Larus argentatus",
+   "rareza": "comun",
+   "rango_citas": 27,
+   "citas_ebird_europa": 1523096,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 140,
+   "arte": {
+    "forma": "gaviota",
+    "cabeza": "#d6d9d4",
+    "dorso": "#6a593e",
+    "vientre": "#6d684b",
+    "pico": "#2a2a2a",
+    "acento": "#a26138"
+   },
+   "img": "img/EU-121.jpg",
+   "foto": {
+    "autor": "Africa Gomez",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/288451637"
+   },
+   "longitud_cm": 61,
+   "peso_g": 1054,
+   "canto": {
+    "archivo": "cantos/EU-121.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1042735",
+    "xc": "XC1042735"
+   },
+   "huevos_puesta": 3.0
+  },
+  {
+   "id": "EU-122",
+   "set": "europa",
+   "nombre": "Gaviota marfil",
+   "nombre_en": "Ivory Gull",
+   "cientifico": "Pagophila eburnea",
+   "rareza": "nacheira",
+   "rango_citas": 158,
+   "citas_ebird_europa": 1407,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 112,
+   "arte": {
+    "forma": "gaviota",
+    "cabeza": "#abadcb",
+    "dorso": "#c1c4e5",
+    "vientre": "#5a575e",
+    "pico": "#2a2a2a",
+    "acento": "#bbbfe4"
+   },
+   "img": "img/EU-122.jpg",
+   "foto": {
+    "autor": "Adam Z. Lendvai",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/291030971"
+   },
+   "longitud_cm": 41.5,
+   "peso_g": 562,
+   "canto": {
+    "archivo": "cantos/EU-122.mp3",
+    "autor": "Stein Ø. Nilsen",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/930192",
+    "xc": "XC930192"
+   },
+   "silueta": "siluetas/EU-122.png",
+   "huevos_puesta": 1.5
+  },
+  {
+   "id": "EU-123",
+   "set": "europa",
+   "nombre": "Gaviota patiamarilla",
+   "nombre_en": "Yellow-Legged Gull",
+   "cientifico": "Larus michahellis",
+   "rareza": "comun",
+   "rango_citas": 43,
+   "citas_ebird_europa": 996667,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 140,
+   "arte": {
+    "forma": "gaviota",
+    "cabeza": "#bfc0c6",
+    "dorso": "#898d9a",
+    "vientre": "#6a5e5a",
+    "pico": "#2a2a2a",
+    "acento": "#94977c"
+   },
+   "img": "img/EU-123.jpg",
+   "foto": {
+    "autor": "Kevin Achtmeyer",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/637634715"
+   },
+   "longitud_cm": 63,
+   "peso_g": 1154,
+   "canto": {
+    "archivo": "cantos/EU-123.mp3",
+    "autor": "Dimitri",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/983106",
+    "xc": "XC983106"
+   },
+   "silueta": "siluetas/EU-123.png",
+   "huevos_puesta": 3.0
+  },
+  {
+   "id": "EU-124",
+   "set": "europa",
+   "nombre": "Golondrina común",
+   "nombre_en": "Barn Swallow",
+   "cientifico": "Hirundo rustica",
+   "rareza": "comun",
+   "rango_citas": 19,
+   "citas_ebird_europa": 1952493,
+   "habitat": [
+    "pradera",
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Norteamérica",
+    "Sudamérica"
+   ],
+   "envergadura_cm": 33,
+   "arte": {
+    "forma": "vencejo",
+    "cabeza": "#4a5161",
+    "dorso": "#887e72",
+    "vientre": "#2f251f",
+    "pico": "#2a2a2a",
+    "acento": "#9b6d31"
+   },
+   "img": "img/EU-124.jpg",
+   "foto": {
+    "autor": "Gabi Rusu",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/266866464"
+   },
+   "longitud_cm": 18,
+   "peso_g": 19,
+   "canto": {
+    "archivo": "cantos/EU-124.mp3",
+    "autor": "Esperanza Poveda",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/988212",
+    "xc": "XC988212"
+   },
+   "silueta": "siluetas/EU-124.png",
+   "huevos_puesta": 4.5
+  },
+  {
+   "id": "EU-125",
+   "set": "europa",
+   "nombre": "Grajilla occidental",
+   "nombre_en": "Eurasian Jackdaw",
+   "cientifico": "Coloeus monedula",
+   "rareza": "comun",
+   "rango_citas": 20,
+   "citas_ebird_europa": 1872385,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 70,
+   "arte": {
+    "forma": "cuervo",
+    "cabeza": "#404141",
+    "dorso": "#181819",
+    "vientre": "#1c1c1d",
+    "pico": "#2a2a2a",
+    "acento": "#546d81"
+   },
+   "img": "img/EU-125.jpg",
+   "foto": {
+    "autor": "Лариса Артемьева",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/265012224"
+   },
+   "longitud_cm": 33.5,
+   "peso_g": 236,
+   "canto": {
+    "archivo": "cantos/EU-125.mp3",
+    "autor": "Thierry THOMAS",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1075128",
+    "xc": "XC1075128"
+   },
+   "silueta": "siluetas/EU-125.png",
+   "huevos_puesta": 5.0
+  },
+  {
+   "id": "EU-126",
+   "set": "europa",
+   "nombre": "Grulla común",
+   "nombre_en": "Common Crane",
+   "cientifico": "Grus grus",
+   "rareza": "rareza",
+   "rango_citas": 102,
+   "citas_ebird_europa": 249036,
+   "habitat": [
+    "pradera",
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 220,
+   "arte": {
+    "forma": "garza",
+    "cabeza": "#222025",
+    "dorso": "#242124",
+    "vientre": "#171718",
+    "pico": "#2a2a2a",
+    "acento": "#745e50"
+   },
+   "img": "img/EU-126.jpg",
+   "foto": {
+    "autor": "Jakob Horz",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/411369320"
+   },
+   "longitud_cm": 115,
+   "peso_g": 6055,
+   "canto": {
+    "archivo": "cantos/EU-126.mp3",
+    "autor": "Lennart Jeppsson",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/895038",
+    "xc": "XC895038"
+   },
+   "silueta": "siluetas/EU-126.png",
+   "huevos_puesta": 2.0
+  },
+  {
+   "id": "EU-127",
+   "set": "europa",
+   "nombre": "Halcón peregrino",
+   "nombre_en": "Peregrine Falcon",
+   "cientifico": "Falco peregrinus",
+   "rareza": "rareza",
+   "rango_citas": 103,
+   "citas_ebird_europa": 231564,
+   "habitat": [
+    "pradera",
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía",
+    "Norteamérica",
+    "Sudamérica"
+   ],
+   "envergadura_cm": 100,
+   "arte": {
+    "forma": "halcon",
+    "cabeza": "#685c51",
+    "dorso": "#766a5d",
+    "vientre": "#786c62",
+    "pico": "#2a2a2a",
+    "acento": "#895e2f"
+   },
+   "img": "img/EU-127.jpg",
+   "foto": {
+    "autor": "Tristan Smith",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/543461473"
+   },
+   "longitud_cm": 42,
+   "peso_g": 893,
+   "canto": {
+    "archivo": "cantos/EU-127.mp3",
+    "autor": "Gil Lissens",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/985566",
+    "xc": "XC985566"
+   },
+   "silueta": "siluetas/EU-127.png",
+   "huevos_puesta": 3.5
+  },
+  {
+   "id": "EU-128",
+   "set": "europa",
+   "nombre": "Herrerillo capuchino",
+   "nombre_en": "European Crested Tit",
+   "cientifico": "Lophophanes cristatus",
+   "rareza": "rareza",
+   "rango_citas": 96,
+   "citas_ebird_europa": 270477,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa"
+   ],
+   "envergadura_cm": 19,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#68584b",
+    "dorso": "#847674",
+    "vientre": "#88786b",
+    "pico": "#2a2a2a",
+    "acento": "#b89268"
+   },
+   "img": "img/EU-128.jpg",
+   "foto": {
+    "autor": "Paulo Caseirito",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/587487408"
+   },
+   "longitud_cm": 11.5,
+   "peso_g": 11,
+   "canto": {
+    "archivo": "cantos/EU-128.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1070802",
+    "xc": "XC1070802"
+   },
+   "huevos_puesta": 6.5
+  },
+  {
+   "id": "EU-129",
+   "set": "europa",
+   "nombre": "Herrerillo común",
+   "nombre_en": "Eurasian Blue Tit",
+   "cientifico": "Cyanistes caeruleus",
+   "rareza": "comun",
+   "rango_citas": 7,
+   "citas_ebird_europa": 3026384,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 19,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#b7b8d3",
+    "dorso": "#baada6",
+    "vientre": "#c2b3b7",
+    "pico": "#2a2a2a",
+    "acento": "#7181b9"
+   },
+   "img": "img/EU-129.jpg",
+   "foto": {
+    "autor": "Markus Döring",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/123017622"
+   },
+   "longitud_cm": 11.5,
+   "peso_g": 12,
+   "canto": {
+    "archivo": "cantos/EU-129.mp3",
+    "autor": "Susanne Kuijpers",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1089531",
+    "xc": "XC1089531"
+   },
+   "silueta": "siluetas/EU-129.png",
+   "huevos_puesta": 11.0
+  },
+  {
+   "id": "EU-130",
+   "set": "europa",
+   "nombre": "Lavandera cascadeña",
+   "nombre_en": "Grey Wagtail",
+   "cientifico": "Motacilla cinerea",
+   "rareza": "comun",
+   "rango_citas": 64,
+   "citas_ebird_europa": 620216,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 26,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#858276",
+    "dorso": "#b19930",
+    "vientre": "#a88826",
+    "pico": "#2a2a2a",
+    "acento": "#d2b104"
+   },
+   "img": "img/EU-130.jpg",
+   "foto": {
+    "autor": "Paul Lewis",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/67621678"
+   },
+   "longitud_cm": 18.5,
+   "peso_g": 18,
+   "canto": {
+    "archivo": "cantos/EU-130.mp3",
+    "autor": "Georg Amann",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/708141",
+    "xc": "XC708141"
+   },
+   "silueta": "siluetas/EU-130.png",
+   "huevos_puesta": 5.0
+  },
+  {
+   "id": "EU-131",
+   "set": "europa",
+   "nombre": "Lechuza común",
+   "nombre_en": "Western Barn Owl",
+   "cientifico": "Tyto alba",
+   "rareza": "historica",
+   "rango_citas": 129,
+   "citas_ebird_europa": 83228,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 90,
+   "arte": {
+    "forma": "buho",
+    "cabeza": "#abaeac",
+    "dorso": "#b1b5b3",
+    "vientre": "#919d9f",
+    "pico": "#2a2a2a",
+    "acento": "#a9bfd8"
+   },
+   "img": "img/EU-131.jpg",
+   "foto": {
+    "autor": "Morgan Caygill",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/701583439"
+   },
+   "longitud_cm": 34,
+   "peso_g": 354,
+   "canto": {
+    "archivo": "cantos/EU-131.mp3",
+    "autor": "Bruno Jonge Poerink",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1086470",
+    "xc": "XC1086470"
+   },
+   "silueta": "siluetas/EU-131.png",
+   "huevos_puesta": 5.5
+  },
+  {
+   "id": "EU-132",
+   "set": "europa",
+   "nombre": "Lúgano",
+   "nombre_en": "Eurasian Siskin",
+   "cientifico": "Spinus spinus",
+   "rareza": "comun",
+   "rango_citas": 72,
+   "citas_ebird_europa": 576830,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 22,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#856c38",
+    "dorso": "#89763e",
+    "vientre": "#65613c",
+    "pico": "#2a2a2a",
+    "acento": "#f8d444"
+   },
+   "img": "img/EU-132.jpg",
+   "foto": {
+    "autor": "Pål A. Olsvik",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/293416505"
+   },
+   "longitud_cm": 12,
+   "peso_g": 14,
+   "canto": {
+    "archivo": "cantos/EU-132.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1168263",
+    "xc": "XC1168263"
+   },
+   "silueta": "siluetas/EU-132.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-133",
+   "set": "europa",
+   "nombre": "Malvasía cabeciblanca",
+   "nombre_en": "White-Headed Duck",
+   "cientifico": "Oxyura leucocephala",
+   "rareza": "historica",
+   "rango_citas": 141,
+   "citas_ebird_europa": 32659,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 66,
+   "arte": {
+    "forma": "pato",
+    "cabeza": "#393c4a",
+    "dorso": "#302922",
+    "vientre": "#1f1411",
+    "pico": "#2a2a2a",
+    "acento": "#a3644a"
+   },
+   "img": "img/EU-133.jpg",
+   "foto": {
+    "autor": "Jan Ebr & Ivana Ebrová",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/121339375"
+   },
+   "longitud_cm": 45.5,
+   "peso_g": 796,
+   "canto": {
+    "archivo": "cantos/EU-133.mp3",
+    "autor": "João Ferreira Tomás",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1105811",
+    "xc": "XC1105811"
+   },
+   "silueta": "siluetas/EU-133.png",
+   "huevos_puesta": 5.5
+  },
+  {
+   "id": "EU-134",
+   "set": "europa",
+   "nombre": "Milano negro",
+   "nombre_en": "Black Kite",
+   "cientifico": "Milvus migrans",
+   "rareza": "rareza",
+   "rango_citas": 78,
+   "citas_ebird_europa": 425255,
+   "habitat": [
+    "bosque",
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía"
+   ],
+   "envergadura_cm": 150,
+   "arte": {
+    "forma": "rapaz",
+    "cabeza": "#6b5658",
+    "dorso": "#80645f",
+    "vientre": "#624e4e",
+    "pico": "#2a2a2a",
+    "acento": "#e3b39d"
+   },
+   "img": "img/EU-134.jpg",
+   "foto": {
+    "autor": "Christophe Boebion",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/657212510"
+   },
+   "longitud_cm": 57.5,
+   "peso_g": 828,
+   "canto": {
+    "archivo": "cantos/EU-134.mp3",
+    "autor": "Charlie Bodin",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/543648",
+    "xc": "XC543648"
+   },
+   "silueta": "siluetas/EU-134.png",
+   "huevos_puesta": 2.5
+  },
+  {
+   "id": "EU-135",
+   "set": "europa",
+   "nombre": "Morito común",
+   "nombre_en": "Glossy Ibis",
+   "cientifico": "Plegadis falcinellus",
+   "rareza": "rareza",
+   "rango_citas": 110,
+   "citas_ebird_europa": 174557,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía",
+    "Norteamérica",
+    "Sudamérica"
+   ],
+   "envergadura_cm": 95,
+   "arte": {
+    "forma": "garza",
+    "cabeza": "#334b56",
+    "dorso": "#182a34",
+    "vientre": "#46565d",
+    "pico": "#2a2a2a",
+    "acento": "#5481a4"
+   },
+   "img": "img/EU-135.jpg",
+   "foto": {
+    "autor": "Alexander Naumov",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/754857541"
+   },
+   "longitud_cm": 60,
+   "peso_g": 634,
+   "canto": {
+    "archivo": "cantos/EU-135.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/800221",
+    "xc": "XC800221"
+   },
+   "silueta": "siluetas/EU-135.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-136",
+   "set": "europa",
+   "nombre": "Ostrero euroasiático",
+   "nombre_en": "Eurasian Oystercatcher",
+   "cientifico": "Haematopus ostralegus",
+   "rareza": "comun",
+   "rango_citas": 57,
+   "citas_ebird_europa": 753620,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 83,
+   "arte": {
+    "forma": "limicola",
+    "cabeza": "#4d413b",
+    "dorso": "#25211e",
+    "vientre": "#413932",
+    "pico": "#2a2a2a",
+    "acento": "#922a13"
+   },
+   "img": "img/EU-136.jpg",
+   "foto": {
+    "autor": "Константин Селивёрстов",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/274879938"
+   },
+   "longitud_cm": 42.5,
+   "peso_g": 510,
+   "canto": {
+    "archivo": "cantos/EU-136.mp3",
+    "autor": "Paul Kelly",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1014178",
+    "xc": "XC1014178"
+   },
+   "silueta": "siluetas/EU-136.png",
+   "huevos_puesta": 3.0
+  },
+  {
+   "id": "EU-137",
+   "set": "europa",
+   "nombre": "Paloma torcaz",
+   "nombre_en": "Common Wood-Pigeon",
+   "cientifico": "Columba palumbus",
+   "rareza": "comun",
+   "rango_citas": 2,
+   "citas_ebird_europa": 3837478,
+   "habitat": [
+    "bosque",
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 75,
+   "arte": {
+    "forma": "paloma",
+    "cabeza": "#818182",
+    "dorso": "#ab9d91",
+    "vientre": "#928272",
+    "pico": "#2a2a2a",
+    "acento": "#96755b"
+   },
+   "img": "img/EU-137.jpg",
+   "foto": {
+    "autor": "Roy Lowry",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/124521067"
+   },
+   "longitud_cm": 41,
+   "peso_g": 496,
+   "canto": {
+    "archivo": "cantos/EU-137.mp3",
+    "autor": "Esperanza Poveda",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1101528",
+    "xc": "XC1101528"
+   },
+   "silueta": "siluetas/EU-137.png",
+   "huevos_puesta": 1.5
+  },
+  {
+   "id": "EU-138",
+   "set": "europa",
+   "nombre": "Pardillo común",
+   "nombre_en": "Eurasian Linnet",
+   "cientifico": "Linaria cannabina",
+   "rareza": "comun",
+   "rango_citas": 35,
+   "citas_ebird_europa": 1150635,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 24,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#ac9e9a",
+    "dorso": "#927b72",
+    "vientre": "#5e5d64",
+    "pico": "#2a2a2a",
+    "acento": "#a07056"
+   },
+   "img": "img/EU-138.jpg",
+   "foto": {
+    "autor": "vyatka",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/490174780"
+   },
+   "longitud_cm": 13.5,
+   "peso_g": 19,
+   "canto": {
+    "archivo": "cantos/EU-138.mp3",
+    "autor": "Frank X. Moffatt",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1145434",
+    "xc": "XC1145434"
+   },
+   "silueta": "siluetas/EU-138.png",
+   "huevos_puesta": 5.0
+  },
+  {
+   "id": "EU-139",
+   "set": "europa",
+   "nombre": "Pato cuchara",
+   "nombre_en": "Northern Shoveler",
+   "cientifico": "Spatula clypeata",
+   "rareza": "comun",
+   "rango_citas": 59,
+   "citas_ebird_europa": 710845,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 77,
+   "arte": {
+    "forma": "pato",
+    "cabeza": "#394a3e",
+    "dorso": "#806047",
+    "vientre": "#614127",
+    "pico": "#2a2a2a",
+    "acento": "#b57134"
+   },
+   "img": "img/EU-139.jpg",
+   "foto": {
+    "autor": "Jon J. Laysell",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/384964730"
+   },
+   "longitud_cm": 48,
+   "peso_g": 656,
+   "canto": {
+    "archivo": "cantos/EU-139.mp3",
+    "autor": "David Farrow",
+    "licencia": "CC BY-NC-SA 3.0",
+    "fuente": "https://xeno-canto.org/37573",
+    "xc": "XC37573"
+   },
+   "silueta": "siluetas/EU-139.png",
+   "huevos_puesta": 10.0
+  },
+  {
+   "id": "EU-140",
+   "set": "europa",
+   "nombre": "Pico picapinos",
+   "nombre_en": "Great Spotted Woodpecker",
+   "cientifico": "Dendrocopos major",
+   "rareza": "comun",
+   "rango_citas": 29,
+   "citas_ebird_europa": 1368553,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 40,
+   "arte": {
+    "forma": "pico",
+    "cabeza": "#7cacc5",
+    "dorso": "#8fafc1",
+    "vientre": "#400f21",
+    "pico": "#2a2a2a",
+    "acento": "#890c2b"
+   },
+   "img": "img/EU-140.jpg",
+   "foto": {
+    "autor": "Robert Kampf",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/606492390"
+   },
+   "longitud_cm": 22.5,
+   "peso_g": 74,
+   "canto": {
+    "archivo": "cantos/EU-140.mp3",
+    "autor": "Théo Treels",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1095853",
+    "xc": "XC1095853"
+   },
+   "silueta": "siluetas/EU-140.png",
+   "huevos_puesta": 5.5
+  },
+  {
+   "id": "EU-141",
+   "set": "europa",
+   "nombre": "Pigargo europeo",
+   "nombre_en": "White-Tailed Eagle",
+   "cientifico": "Haliaeetus albicilla",
+   "rareza": "rareza",
+   "rango_citas": 109,
+   "citas_ebird_europa": 179362,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 220,
+   "arte": {
+    "forma": "rapaz",
+    "cabeza": "#6e6257",
+    "dorso": "#8c7765",
+    "vientre": "#383734",
+    "pico": "#2a2a2a",
+    "acento": "#b59271"
+   },
+   "img": "img/EU-141.jpg",
+   "foto": {
+    "autor": "Benjamin Schedl",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/613687921"
+   },
+   "longitud_cm": 80,
+   "peso_g": 4793,
+   "canto": {
+    "archivo": "cantos/EU-141.mp3",
+    "autor": "Romuald Mikusek",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1192205",
+    "xc": "XC1192205"
+   },
+   "silueta": "siluetas/EU-141.png",
+   "huevos_puesta": 2.0
+  },
+  {
+   "id": "EU-142",
+   "set": "europa",
+   "nombre": "Porrón moñudo",
+   "nombre_en": "Tufted Duck",
+   "cientifico": "Aythya fuligula",
+   "rareza": "comun",
+   "rango_citas": 49,
+   "citas_ebird_europa": 915420,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "Norteamérica"
+   ],
+   "envergadura_cm": 70,
+   "arte": {
+    "forma": "pato",
+    "cabeza": "#121014",
+    "dorso": "#262222",
+    "vientre": "#191717",
+    "pico": "#2a2a2a",
+    "acento": "#768193"
+   },
+   "img": "img/EU-142.jpg",
+   "foto": {
+    "autor": "Sameer Shaik",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/303429513"
+   },
+   "longitud_cm": 43.5,
+   "peso_g": 766,
+   "canto": {
+    "archivo": "cantos/EU-142.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1167536",
+    "xc": "XC1167536"
+   },
+   "silueta": "siluetas/EU-142.png",
+   "huevos_puesta": 9.5
+  },
+  {
+   "id": "EU-143",
+   "set": "europa",
+   "nombre": "Quebrantahuesos",
+   "nombre_en": "Bearded Vulture",
+   "cientifico": "Gypaetus barbatus",
+   "rareza": "historica",
+   "rango_citas": 145,
+   "citas_ebird_europa": 20546,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 270,
+   "arte": {
+    "forma": "buitre",
+    "cabeza": "#897a65",
+    "dorso": "#7f6d57",
+    "vientre": "#756754",
+    "pico": "#2a2a2a",
+    "acento": "#bf975a"
+   },
+   "img": "img/EU-143.jpg",
+   "foto": {
+    "autor": "Susan Murphy",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/294058273"
+   },
+   "longitud_cm": 107.5,
+   "peso_g": 5421,
+   "canto": {
+    "archivo": "cantos/EU-143.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/569323",
+    "xc": "XC569323"
+   },
+   "silueta": "siluetas/EU-143.png",
+   "huevos_puesta": 1.5
+  },
+  {
+   "id": "EU-144",
+   "set": "europa",
+   "nombre": "Rabilargo ibérico",
+   "nombre_en": "Iberian Magpie",
+   "cientifico": "Cyanopica cooki",
+   "rareza": "rareza",
+   "rango_citas": 108,
+   "citas_ebird_europa": 179719,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa"
+   ],
+   "envergadura_cm": 40,
+   "arte": {
+    "forma": "cuervo",
+    "cabeza": "#716b70",
+    "dorso": "#5f595b",
+    "vientre": "#4b413b",
+    "pico": "#2a2a2a",
+    "acento": "#a68f7e"
+   },
+   "img": "img/EU-144.jpg",
+   "foto": {
+    "autor": "euqirneto",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/705982247"
+   },
+   "longitud_cm": 34.5,
+   "peso_g": 73,
+   "canto": {
+    "archivo": "cantos/EU-144.mp3",
+    "autor": "José Carlos Sires",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/293923",
+    "xc": "XC293923"
+   },
+   "silueta": "siluetas/EU-144.png",
+   "huevos_puesta": 6.0
+  },
+  {
+   "id": "EU-145",
+   "set": "europa",
+   "nombre": "Reyezuelo listado",
+   "nombre_en": "Common Firecrest",
+   "cientifico": "Regulus ignicapilla",
+   "rareza": "rareza",
+   "rango_citas": 86,
+   "citas_ebird_europa": 371994,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa"
+   ],
+   "envergadura_cm": 15,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#96887b",
+    "dorso": "#70716f",
+    "vientre": "#55543d",
+    "pico": "#2a2a2a",
+    "acento": "#ae8403"
+   },
+   "img": "img/EU-145.jpg",
+   "foto": {
+    "autor": "Robert Kampf",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/680840254"
+   },
+   "longitud_cm": 9,
+   "peso_g": 5.2,
+   "canto": {
+    "archivo": "cantos/EU-145.mp3",
+    "autor": "Rafael Costas",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1144809",
+    "xc": "XC1144809"
+   },
+   "silueta": "siluetas/EU-145.png",
+   "huevos_puesta": 8.8
+  },
+  {
+   "id": "EU-146",
+   "set": "europa",
+   "nombre": "Roquero solitario",
+   "nombre_en": "Blue Rock-Thrush",
+   "cientifico": "Monticola solitarius",
+   "rareza": "historica",
+   "rango_citas": 125,
+   "citas_ebird_europa": 85725,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 36,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#52504a",
+    "dorso": "#524f4a",
+    "vientre": "#403528",
+    "pico": "#2a2a2a",
+    "acento": "#78532d"
+   },
+   "img": "img/EU-146.jpg",
+   "foto": {
+    "autor": "Alexander Naumov",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/473091576"
+   },
+   "longitud_cm": 20,
+   "peso_g": 58,
+   "canto": {
+    "archivo": "cantos/EU-146.mp3",
+    "autor": "Charlie Bodin",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/554170",
+    "xc": "XC554170"
+   },
+   "silueta": "siluetas/EU-146.png",
+   "huevos_puesta": 4.5
+  },
+  {
+   "id": "EU-147",
+   "set": "europa",
+   "nombre": "Tarabilla europea",
+   "nombre_en": "European Stonechat",
+   "cientifico": "Saxicola rubicola",
+   "rareza": "comun",
+   "rango_citas": 44,
+   "citas_ebird_europa": 986685,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 20,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#67573f",
+    "dorso": "#786343",
+    "vientre": "#4b4138",
+    "pico": "#2a2a2a",
+    "acento": "#dd9956"
+   },
+   "img": "img/EU-147.jpg",
+   "foto": {
+    "autor": "Susanne Vogel",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/265326749"
+   },
+   "longitud_cm": 12.5,
+   "peso_g": 14,
+   "canto": {
+    "archivo": "cantos/EU-147.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/989524",
+    "xc": "XC989524"
+   },
+   "silueta": "siluetas/EU-147.png",
+   "huevos_puesta": 5.0
+  },
+  {
+   "id": "EU-148",
+   "set": "europa",
+   "nombre": "Tarro blanco",
+   "nombre_en": "Common Shelduck",
+   "cientifico": "Tadorna tadorna",
+   "rareza": "comun",
+   "rango_citas": 63,
+   "citas_ebird_europa": 645167,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 110,
+   "arte": {
+    "forma": "pato",
+    "cabeza": "#251b0f",
+    "dorso": "#b79574",
+    "vientre": "#b5926b",
+    "pico": "#2a2a2a",
+    "acento": "#b35716"
+   },
+   "img": "img/EU-148.jpg",
+   "foto": {
+    "autor": "Stephen John Davies",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/45709631"
+   },
+   "longitud_cm": 62.5,
+   "peso_g": 1106,
+   "canto": {
+    "archivo": "cantos/EU-148.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/790753",
+    "xc": "XC790753"
+   },
+   "silueta": "siluetas/EU-148.png",
+   "huevos_puesta": 9.0
+  },
+  {
+   "id": "EU-149",
+   "set": "europa",
+   "nombre": "Torcecuello euroasiático",
+   "nombre_en": "Eurasian Wryneck",
+   "cientifico": "Jynx torquilla",
+   "rareza": "historica",
+   "rango_citas": 124,
+   "citas_ebird_europa": 86937,
+   "habitat": [
+    "bosque",
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 26,
+   "arte": {
+    "forma": "pico",
+    "cabeza": "#97827c",
+    "dorso": "#917972",
+    "vientre": "#574c3b",
+    "pico": "#2a2a2a",
+    "acento": "#92957d"
+   },
+   "img": "img/EU-149.jpg",
+   "foto": {
+    "autor": "Сергей Неклюдов",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/504668472"
+   },
+   "longitud_cm": 16.5,
+   "peso_g": 40,
+   "canto": {
+    "archivo": "cantos/EU-149.mp3",
+    "autor": "Pascal Christe",
+    "licencia": "CC BY-SA 4.0",
+    "fuente": "https://xeno-canto.org/1096570",
+    "xc": "XC1096570"
+   },
+   "silueta": "siluetas/EU-149.png",
+   "huevos_puesta": 8.5
+  },
+  {
+   "id": "EU-150",
+   "set": "europa",
+   "nombre": "Treparriscos",
+   "nombre_en": "Wallcreeper",
+   "cientifico": "Tichodroma muraria",
+   "rareza": "nacheira",
+   "rango_citas": 149,
+   "citas_ebird_europa": 9318,
+   "habitat": [
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 30,
+   "arte": {
+    "forma": "trepador",
+    "cabeza": "#93979e",
+    "dorso": "#62282f",
+    "vientre": "#1b1b1e",
+    "pico": "#2a2a2a",
+    "acento": "#bb122a"
+   },
+   "img": "img/EU-150.jpg",
+   "foto": {
+    "autor": "cello caruso-turiello",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/750515798"
+   },
+   "longitud_cm": 16.5,
+   "peso_g": 18,
+   "canto": {
+    "archivo": "cantos/EU-150.mp3",
+    "autor": "Thomas ARMAND",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/512329",
+    "xc": "XC512329"
+   },
+   "silueta": "siluetas/EU-150.png",
+   "huevos_puesta": 4.5
+  },
+  {
+   "id": "EU-151",
+   "set": "europa",
+   "nombre": "Urogallo común",
+   "nombre_en": "Western Capercaillie",
+   "cientifico": "Tetrao urogallus",
+   "rareza": "nacheira",
+   "rango_citas": 153,
+   "citas_ebird_europa": 6057,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 105,
+   "arte": {
+    "forma": "perdiz",
+    "cabeza": "#211d18",
+    "dorso": "#3c3733",
+    "vientre": "#574733",
+    "pico": "#2a2a2a",
+    "acento": "#a67848"
+   },
+   "img": "img/EU-151.jpg",
+   "foto": {
+    "autor": "Andrew Thompson",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/108174687"
+   },
+   "longitud_cm": 73.5,
+   "peso_g": 3034,
+   "canto": {
+    "archivo": "cantos/EU-151.mp3",
+    "autor": "Aku Kalliomäki",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1161512",
+    "xc": "XC1161512"
+   },
+   "huevos_puesta": 9.0
+  },
+  {
+   "id": "EU-152",
+   "set": "europa",
+   "nombre": "Verdecillo",
+   "nombre_en": "European Serin",
+   "cientifico": "Serinus serinus",
+   "rareza": "comun",
+   "rango_citas": 46,
+   "citas_ebird_europa": 947637,
+   "habitat": [
+    "bosque",
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 21,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#c6ad60",
+    "dorso": "#b59c66",
+    "vientre": "#a9936a",
+    "pico": "#2a2a2a",
+    "acento": "#edc800"
+   },
+   "img": "img/EU-152.jpg",
+   "foto": {
+    "autor": "euqirneto",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/280564596"
+   },
+   "longitud_cm": 11.5,
+   "peso_g": 12,
+   "canto": {
+    "archivo": "cantos/EU-152.mp3",
+    "autor": "David Pennington",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/994999",
+    "xc": "XC994999"
+   },
+   "silueta": "siluetas/EU-152.png",
+   "huevos_puesta": 3.5
+  },
+  {
+   "id": "EU-153",
+   "set": "europa",
+   "nombre": "Verderón común",
+   "nombre_en": "European Greenfinch",
+   "cientifico": "Chloris chloris",
+   "rareza": "comun",
+   "rango_citas": 22,
+   "citas_ebird_europa": 1778146,
+   "habitat": [
+    "bosque",
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía"
+   ],
+   "envergadura_cm": 27,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#7d7438",
+    "dorso": "#3b3108",
+    "vientre": "#403819",
+    "pico": "#2a2a2a",
+    "acento": "#cdb22c"
+   },
+   "img": "img/EU-153.jpg",
+   "foto": {
+    "autor": "Paulo Martins",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/126969036"
+   },
+   "longitud_cm": 15,
+   "peso_g": 26,
+   "canto": {
+    "archivo": "cantos/EU-153.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1168717",
+    "xc": "XC1168717"
+   },
+   "silueta": "siluetas/EU-153.png",
+   "huevos_puesta": 5.0
+  },
+  {
+   "id": "EU-154",
+   "set": "europa",
+   "nombre": "Zampullín común",
+   "nombre_en": "Little Grebe",
+   "cientifico": "Tachybaptus ruficollis",
+   "rareza": "comun",
+   "rango_citas": 52,
+   "citas_ebird_europa": 846459,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 42,
+   "arte": {
+    "forma": "pato",
+    "cabeza": "#4e2e24",
+    "dorso": "#52311c",
+    "vientre": "#5d4e42",
+    "pico": "#2a2a2a",
+    "acento": "#b9540d"
+   },
+   "img": "img/EU-154.jpg",
+   "foto": {
+    "autor": "Alexis Lours",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/502336384"
+   },
+   "longitud_cm": 27,
+   "peso_g": 135,
+   "canto": {
+    "archivo": "cantos/EU-154.mp3",
+    "autor": "Esperanza Poveda",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1169784",
+    "xc": "XC1169784"
+   },
+   "silueta": "siluetas/EU-154.png",
+   "huevos_puesta": 5.0
+  },
+  {
+   "id": "EU-155",
+   "set": "europa",
+   "nombre": "Zarapito real",
+   "nombre_en": "Eurasian Curlew",
+   "cientifico": "Numenius arquata",
+   "rareza": "comun",
+   "rango_citas": 69,
+   "citas_ebird_europa": 586829,
+   "habitat": [
+    "pradera",
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África"
+   ],
+   "envergadura_cm": 90,
+   "arte": {
+    "forma": "limicola",
+    "cabeza": "#938772",
+    "dorso": "#8f7e66",
+    "vientre": "#b4aea0",
+    "pico": "#2a2a2a",
+    "acento": "#b09771"
+   },
+   "img": "img/EU-155.jpg",
+   "foto": {
+    "autor": "Graeme Baxter",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/627213685"
+   },
+   "longitud_cm": 55,
+   "peso_g": 725,
+   "canto": {
+    "archivo": "cantos/EU-155.mp3",
+    "autor": "Lars Edenius",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1140523",
+    "xc": "XC1140523"
+   },
+   "silueta": "siluetas/EU-155.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-156",
+   "set": "europa",
+   "nombre": "Zorzal común",
+   "nombre_en": "Song Thrush",
+   "cientifico": "Turdus philomelos",
+   "rareza": "comun",
+   "rango_citas": 31,
+   "citas_ebird_europa": 1232969,
+   "habitat": [
+    "bosque"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "Oceanía"
+   ],
+   "envergadura_cm": 35,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#735840",
+    "dorso": "#705d48",
+    "vientre": "#594a3c",
+    "pico": "#2a2a2a",
+    "acento": "#c18c53"
+   },
+   "img": "img/EU-156.jpg",
+   "foto": {
+    "autor": "Charlotte Kirchner",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/487232697"
+   },
+   "longitud_cm": 23,
+   "peso_g": 76,
+   "canto": {
+    "archivo": "cantos/EU-156.mp3",
+    "autor": "David Darrell-Lambert",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1078573",
+    "xc": "XC1078573"
+   },
+   "silueta": "siluetas/EU-156.png",
+   "huevos_puesta": 4.0
+  },
+  {
+   "id": "EU-157",
+   "set": "europa",
+   "nombre": "Zorzal real",
+   "nombre_en": "Fieldfare",
+   "cientifico": "Turdus pilaris",
+   "rareza": "rareza",
+   "rango_citas": 75,
+   "citas_ebird_europa": 541086,
+   "habitat": [
+    "bosque",
+    "pradera"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia"
+   ],
+   "envergadura_cm": 41,
+   "arte": {
+    "forma": "pajaro",
+    "cabeza": "#666159",
+    "dorso": "#564d42",
+    "vientre": "#615647",
+    "pico": "#2a2a2a",
+    "acento": "#bb8f57"
+   },
+   "img": "img/EU-157.jpg",
+   "foto": {
+    "autor": "Лариса Артемьева",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/189425099"
+   },
+   "longitud_cm": 25.5,
+   "peso_g": 105,
+   "canto": {
+    "archivo": "cantos/EU-157.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1168002",
+    "xc": "XC1168002"
+   },
+   "silueta": "siluetas/EU-157.png",
+   "huevos_puesta": 5.5
+  },
+  {
+   "id": "EU-158",
+   "set": "europa",
+   "nombre": "Águila imperial ibérica",
+   "nombre_en": "Spanish Imperial Eagle",
+   "cientifico": "Aquila adalberti",
+   "rareza": "historica",
+   "rango_citas": 142,
+   "citas_ebird_europa": 31355,
+   "habitat": [
+    "bosque",
+    "pradera"
+   ],
+   "regiones": [
+    "Europa"
+   ],
+   "envergadura_cm": 205,
+   "arte": {
+    "forma": "rapaz",
+    "cabeza": "#483c37",
+    "dorso": "#443831",
+    "vientre": "#221f1f",
+    "pico": "#2a2a2a",
+    "acento": "#6c616f"
+   },
+   "img": "img/EU-158.jpg",
+   "foto": {
+    "autor": "antoterryn",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/484557901"
+   },
+   "longitud_cm": 80,
+   "peso_g": 3000,
+   "canto": {
+    "archivo": "cantos/EU-158.mp3",
+    "autor": "Esperanza Poveda",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/401581",
+    "xc": "XC401581"
+   },
+   "silueta": "siluetas/EU-158.png",
+   "huevos_puesta": 2.5
+  },
+  {
+   "id": "EU-159",
+   "set": "europa",
+   "nombre": "Águila pescadora",
+   "nombre_en": "Osprey",
+   "cientifico": "Pandion haliaetus",
+   "rareza": "rareza",
+   "rango_citas": 114,
+   "citas_ebird_europa": 155993,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía",
+    "Norteamérica",
+    "Sudamérica"
+   ],
+   "envergadura_cm": 160,
+   "arte": {
+    "forma": "rapaz",
+    "cabeza": "#685c47",
+    "dorso": "#8e8f78",
+    "vientre": "#6a746d",
+    "pico": "#2a2a2a",
+    "acento": "#3277c2"
+   },
+   "img": "img/EU-159.jpg",
+   "foto": {
+    "autor": "Alexander Naumov",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://www.inaturalist.org/photos/501938682"
+   },
+   "longitud_cm": 56.5,
+   "peso_g": 1528,
+   "canto": {
+    "archivo": "cantos/EU-159.mp3",
+    "autor": "Stanislas Wroza",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/471930",
+    "xc": "XC471930"
+   },
+   "silueta": "siluetas/EU-159.png",
+   "huevos_puesta": 2.5
+  },
+  {
+   "id": "EU-160",
+   "set": "europa",
+   "nombre": "Ánade azulón",
+   "nombre_en": "Mallard",
+   "cientifico": "Anas platyrhynchos",
+   "rareza": "comun",
+   "rango_citas": 6,
+   "citas_ebird_europa": 3085838,
+   "habitat": [
+    "humedal"
+   ],
+   "regiones": [
+    "Europa",
+    "Asia",
+    "África",
+    "Oceanía",
+    "Norteamérica",
+    "Sudamérica"
+   ],
+   "envergadura_cm": 88,
+   "arte": {
+    "forma": "pato",
+    "cabeza": "#534f56",
+    "dorso": "#60524b",
+    "vientre": "#48413f",
+    "pico": "#2a2a2a",
+    "acento": "#0d4675"
+   },
+   "img": "img/EU-160.jpg",
+   "foto": {
+    "autor": "gianluigi",
+    "licencia": "CC0",
+    "fuente": "https://www.inaturalist.org/photos/118905458"
+   },
+   "longitud_cm": 57.5,
+   "peso_g": 1119,
+   "canto": {
+    "archivo": "cantos/EU-160.mp3",
+    "autor": "João Ferreira Tomás",
+    "licencia": "CC BY-NC-SA 4.0",
+    "fuente": "https://xeno-canto.org/1082130",
+    "xc": "XC1082130"
+   },
+   "silueta": "siluetas/EU-160.png",
+   "huevos_puesta": 11.0
   }
  ],
  "juego": {
@@ -3701,5 +7202,5 @@
    "nacheira": 7
   }
  },
- "fuente_medidas": "Longitud y huevos por puesta: Storchová, L. & Hořák, D. (2018). Life-history characteristics of European birds. Global Ecology and Biogeography 27: 400-406 (valores medios tomados de The Birds of the Western Palearctic). Paíño de Wilson (no cría en Europa) y tórtola europea: Myhrvold et al. (2015), An amniote life-history database, Ecology 96: 3109. Peso: valores medios aproximados de guías de campo europeas."
+ "fuente_medidas": "Longitud y huevos por puesta: Storchová, L. & Hořák, D. (2018). Life-history characteristics of European birds. Global Ecology and Biogeography 27: 400-406 (valores medios tomados de The Birds of the Western Palearctic). Paíño de Wilson (no cría en Europa) y tórtola europea: Myhrvold et al. (2015), An amniote life-history database, Ecology 96: 3109. Peso: valores medios aproximados de guías de campo europeas (aves EU-082 a EU-160: Storchová & Hořák 2018). Barnacla cuellirroja (no está en esa base): guías de campo."
 }
