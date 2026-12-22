@@ -23,7 +23,7 @@ async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(erro
 
 /* ---------- tiempo (hora del servidor, en hora española) ---------- */
 function ahora(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:J.zona_horaria,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(Date.now()+desfase));const g=t=>p.find(x=>x.type===t).value;return{fecha:`${g('year')}-${g('month')}-${g('day')}`,min:+g('hour')*60+ +g('minute'),seg:+g('second')}}
-const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 
 /* ---------- cartas ---------- */
 const C=id=>BASE.find(c=>c.id===id)||CUSTOM.find(c=>c.id===id);
@@ -211,6 +211,9 @@ ${c.foto?`<dt>Foto</dt><dd>${cred(c.foto,'iNaturalist')}</dd>`:''}</dl>
 
 /* ---------- juegos del día (los genera y corrige el servidor) ---------- */
 const TIPOS={silueta:{nombre:'¿De quién es la silueta?'},canto:{nombre:'¿De quién es el canto?'}};
+/* minutos desde las 00:00 del día en que abre el juego (puede pasar de 24 h, porque cierra al día siguiente) y estado que le toca ahora */
+const minJuego=g=>{const v=ahora();return v.min+Math.round((Date.parse(v.fecha)-Date.parse(g.fecha))/864e5)*1440};
+const estadoJuego=g=>{const m=minJuego(g);return m<g.ini?'antes':m<g.fin?'abierto':'cerrado'};
 async function cargarJuegos(){
   try{const [s,c]=await Promise.all([rpc('juego_hoy',{tipo:'silueta',prueba}),rpc('juego_hoy',{tipo:'canto',prueba})]);juegos={silueta:s,canto:c,t:Date.now()}}
   catch(e){juegos={error:msgErr(e)}}
@@ -221,13 +224,13 @@ function renderJuegos(){
   if(!juegos.t&&!juegos.error){$('t-juegos').innerHTML='<p>Cargando…</p>';cargarJuegos();return}
   if(juegos.error){$('t-juegos').innerHTML=`<div class="msg err">${esc(juegos.error)}</div>`;return}
   const g=juegos.silueta;
-  const head=`<p class="muted">Cada día a las <b>${hm(g.ini)}</b> (hora española) se abren los dos juegos durante ${g.fin-g.ini} minutos. Tienes un intento en cada uno. Si aciertas los dos, ganas un sobre de premio de 1 carta con más opciones de rareza.</p>`;
+  const head=`<p class="muted">Cada día a las <b>${hm(g.ini)}</b> (hora española) se abren dos juegos nuevos, y puedes jugar hasta las <b>${hm(g.fin)}</b>${g.fin>1440?' del día siguiente':''}. Tienes un intento en cada uno. Si aciertas los dos, ganas un sobre de premio de 1 carta con más opciones de rareza.</p>`;
   $('t-juegos').innerHTML=head+`<div class="panels">${Object.keys(TIPOS).map(t=>panelJuego(juegos[t])).join('')}</div>`;
   $('t-juegos').querySelectorAll('.opts button[data-c]').forEach(b=>b.onclick=()=>responder(b.dataset.t,b.dataset.c));
 }
 function panelJuego(g){
-  const tipo=g.tipo,hecho=g.respuesta,v=ahora();let body='';
-  if(g.estado==='antes'&&!hecho){const falta=g.ini-v.min;body=`<p class="big">Empieza a las ${hm(g.ini)}</p><p class="muted">Faltan ${falta>=60?Math.floor(falta/60)+' h ':''}${Math.max(0,falta%60)} min.</p>`}
+  const tipo=g.tipo,hecho=g.respuesta;let body='';
+  if(g.estado==='antes'&&!hecho){const falta=g.ini-minJuego(g);body=`<p class="big">Empieza a las ${hm(g.ini)}</p><p class="muted">Faltan ${falta>=60?Math.floor(falta/60)+' h ':''}${Math.max(0,falta%60)} min.</p>`}
   else{
     const sol=g.solucion&&C(g.solucion),ver=!!hecho||g.estado==='cerrado';
     const medio=tipo==='silueta'?`<div class="sil"><img src="${esc(g.media)}" alt="Silueta del ave del día"></div>`:`<audio controls preload="none" src="${esc(g.media)}"></audio>`;
@@ -239,6 +242,8 @@ function panelJuego(g){
     const cred=sol&&(hecho?.ok||g.estado==='cerrado')?`<p class="small muted">Era ${esc(sol.nombre)} (<i>${esc(sol.cientifico)}</i>).${tipo==='canto'?` Grabación: ${esc(sol.canto.autor)}, ${esc(sol.canto.licencia)}, xeno-canto ${esc(sol.canto.xc)}.`:' Silueta sacada de la foto de '+esc(sol.foto.autor)+'.'}</p>`:'';
     body=medio+`<div class="opts">${(g.opciones||[]).map(btn).join('')}</div>`+res+cred;
   }
+  const ant=g.anterior,as=ant&&C(ant.solucion);
+  if(as)body+=`<p class="small muted">Solución del juego anterior: <b>${esc(as.nombre)}</b>${ant.elegida?ant.ok?' (la acertaste)':` (dijiste ${esc(C(ant.elegida)?.nombre)})`:''}.</p>`;
   return `<div class="panel"><h2>${TIPOS[tipo].nombre}</h2>${body}</div>`;
 }
 function premioTxt(tipo){const o=juegos[tipo==='silueta'?'canto':'silueta']?.respuesta;
@@ -246,6 +251,8 @@ function premioTxt(tipo){const o=juegos[tipo==='silueta'?'canto':'silueta']?.res
 async function responder(tipo,id){
   if(prueba){const ok=id===juegos[tipo].solucion;const m=document.createElement('div');m.className='msg'+(ok?'':' err');m.textContent=(ok?'Correcto':'Incorrecto')+' (modo prueba, no se guarda)';$('t-juegos').prepend(m);setTimeout(()=>m.remove(),2500);return}
   $('t-juegos').querySelectorAll('.opts button').forEach(b=>b.disabled=true);
+  /* si ha cerrado con la pantalla abierta, no se gasta el intento del juego nuevo */
+  if(estadoJuego(juegos[tipo])!=='abierto'){await cargarJuegos();alertaEn('t-juegos','Ese juego ya ha cerrado. Este es el nuevo.');return}
   try{await rpc('responder_juego',{tipo,carta:id});await refrescar()}
   catch(e){alertaEn('t-juegos',msgErr(e))}
   await cargarJuegos();
@@ -488,7 +495,7 @@ $('ov').onclick=e=>{if(e.target.id==='ov')cerrar()};
 /* cada 20 s: si el juego del día cambia de estado (abre o cierra) o cambia el día, se recarga */
 setInterval(()=>{if(!yo)return;const v=ahora();
   if(v.fecha!==yo.hoy){refrescar().then(()=>{juegos={};renderAll()});return}
-  if(tabAct==='juegos'&&juegos.silueta&&!$('ov').classList.contains('on')&&!document.activeElement?.closest?.('audio')){const g=juegos.silueta,e=v.min<g.ini?'antes':v.min<g.fin?'abierto':'cerrado';if(!prueba&&e!==g.estado)cargarJuegos();else if(g.estado==='antes')renderJuegos()}
+  if(tabAct==='juegos'&&juegos.silueta&&!$('ov').classList.contains('on')&&!document.activeElement?.closest?.('audio')){const g=juegos.silueta,e=estadoJuego(g);if(!prueba&&e!==g.estado)cargarJuegos();else if(g.estado==='antes')renderJuegos()}
 },20000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&yo){refrescar().then(()=>{juegos={};renderAll()})}});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
