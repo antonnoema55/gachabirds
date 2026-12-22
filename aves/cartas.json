@@ -352,7 +352,7 @@
     "Asia",
     "África"
    ],
-   "envergadura_cm": 33,
+   "envergadura_cm": 26,
    "arte": {
     "forma": "pajaro",
     "cabeza": "#8a96a4",
@@ -835,7 +835,7 @@
     "Europa",
     "Asia"
    ],
-   "envergadura_cm": 16,
+   "envergadura_cm": 19,
    "arte": {
     "forma": "pajaro",
     "cabeza": "#161616",
@@ -1848,7 +1848,7 @@
     "Europa",
     "África"
    ],
-   "envergadura_cm": 132,
+   "envergadura_cm": 125,
    "arte": {
     "forma": "gaviota",
     "cabeza": "#ffffff",
@@ -1936,7 +1936,7 @@
     "Europa",
     "Asia"
    ],
-   "envergadura_cm": 22,
+   "envergadura_cm": 24,
    "arte": {
     "forma": "pajaro",
     "cabeza": "#8a8e96",
@@ -2803,7 +2803,7 @@
     "Europa",
     "Asia"
    ],
-   "envergadura_cm": 23,
+   "envergadura_cm": 26,
    "arte": {
     "forma": "pajaro",
     "cabeza": "#6a7a94",
@@ -7202,5 +7202,5 @@
    "nacheira": 7
   }
  },
- "fuente_medidas": "Longitud y huevos por puesta: Storchová, L. & Hořák, D. (2018). Life-history characteristics of European birds. Global Ecology and Biogeography 27: 400-406 (valores medios tomados de The Birds of the Western Palearctic). Paíño de Wilson (no cría en Europa) y tórtola europea: Myhrvold et al. (2015), An amniote life-history database, Ecology 96: 3109. Peso: el mayor de los pesos medios de macho y hembra según Storchová & Hořák (2018); corneja cenicienta, curruca de Moltoni, rabilargo ibérico y tarabilla europea con el dato de la especie con la que esa base las agrupa (corneja negra, curruca carrasqueña, rabilargo asiático y tarabilla común). Paíño de Wilson: Myhrvold et al. (2015), media sin separar sexos. Barnacla cuellirroja (no está en esa base): guías de campo."
+ "fuente_medidas": "Longitud y huevos por puesta: Storchová, L. & Hořák, D. (2018). Life-history characteristics of European birds. Global Ecology and Biogeography 27: 400-406 (valores medios tomados de The Birds of the Western Palearctic). Paíño de Wilson (no cría en Europa) y tórtola europea: Myhrvold et al. (2015), An amniote life-history database, Ecology 96: 3109. Peso: el mayor de los pesos medios de macho y hembra según Storchová & Hořák (2018); corneja cenicienta, curruca de Moltoni, rabilargo ibérico y tarabilla europea con el dato de la especie con la que esa base las agrupa (corneja negra, curruca carrasqueña, rabilargo asiático y tarabilla común). Paíño de Wilson: Myhrvold et al. (2015), media sin separar sexos. Barnacla cuellirroja (no está en esa base): guías de campo. Envergadura: guías de campo europeas, revisada el 2026-12-19 para EU-001 a EU-081."
 }
