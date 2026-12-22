@@ -1142,7 +1142,7 @@ update public.personalizadas
          "longitud_cm": 90,
          "huevos_puesta": 2.5,
          "envergadura_cm": 225,
-         "peso_g": 7896,
+         "peso_g": 11975,
          "citas_ebird_europa": 40670,
          "habitat": [
            "pradera"
