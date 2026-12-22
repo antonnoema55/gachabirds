@@ -340,6 +340,7 @@ Las siluetas de `siluetas/` se han recortado a partir de las fotos de cada ave (
 
 | Ave | Foto | Licencia | Fuente |
 |---|---|---|---|
+| Avutarda común (`img/P-avutarda-comun.jpg`, canto `cantos/P-avutarda-comun.mp3`) | Foto: David Pereira; canto: Lars Lachmann | Foto CC BY 4.0; canto CC BY-NC-SA 4.0 | https://www.inaturalist.org/photos/605418032 · https://xeno-canto.org/721832 |
 
 # Datos de las aves
 
