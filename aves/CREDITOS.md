@@ -149,7 +149,7 @@ Fotos de iNaturalist, con licencia CC0 o CC BY 4.0. Cada foto se ha reducido de 
 | EU-143 | Quebrantahuesos | Susan Murphy | CC BY 4.0 | https://www.inaturalist.org/photos/294058273 |
 | EU-144 | Rabilargo ibérico | euqirneto | CC0 | https://www.inaturalist.org/photos/705982247 |
 | EU-145 | Reyezuelo listado | Robert Kampf | CC BY 4.0 | https://www.inaturalist.org/photos/680840254 |
-| EU-146 | Roquero solitario | Alexander Naumov | CC BY 4.0 | https://www.inaturalist.org/photos/473091576 |
+| EU-146 | Roquero solitario | Лариса Артемьева | CC0 | https://www.inaturalist.org/photos/277731160 |
 | EU-147 | Tarabilla europea | Susanne Vogel | CC BY 4.0 | https://www.inaturalist.org/photos/265326749 |
 | EU-148 | Tarro blanco | Stephen John Davies | CC0 | https://www.inaturalist.org/photos/45709631 |
 | EU-149 | Torcecuello euroasiático | Сергей Неклюдов | CC BY 4.0 | https://www.inaturalist.org/photos/504668472 |
@@ -340,6 +340,7 @@ Las siluetas de `siluetas/` se han recortado a partir de las fotos de cada ave (
 
 | Ave | Foto | Licencia | Fuente |
 |---|---|---|---|
+| Avutarda común (`img/P-avutarda-comun.jpg`, canto `cantos/P-avutarda-comun.mp3`) | Foto: David Pereira; canto: Lars Lachmann | Foto CC BY 4.0; canto CC BY-NC-SA 4.0 | https://www.inaturalist.org/photos/605418032 · https://xeno-canto.org/721832 |
 
 # Datos de las aves
 
