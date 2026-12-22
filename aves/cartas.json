@@ -7096,13 +7096,24 @@
    "portada": "img/EU-008.jpg",
    "precio": 20
   },
+  "sobre_duelo": {
+   "nombre": "Sobre de duelo",
+   "cartas": 5,
+   "prob": {
+    "comun": 62,
+    "rareza": 26,
+    "historica": 9,
+    "nacheira": 3
+   },
+   "portada": "img/EU-047.jpg"
+  },
   "juegos": {
    "hora": "18:00",
    "duracion_min": 60,
    "opciones": 6
   },
   "duelos": {
-   "puntos_victoria": 2,
+   "puntos_victoria": 7,
    "premios_por_dia": 5,
    "rondas": 5,
    "categorias": [

@@ -55,6 +55,8 @@ create unique index if not exists perfiles_alias_unico on public.perfiles (lower
 alter table public.perfiles add column if not exists monedas int not null default 0 check (monedas >= 0);
 alter table public.perfiles add column if not exists equipos jsonb not null default '[null,null,null]';  -- 3 equipos guardados para duelos
 
+alter table public.perfiles add column if not exists extras_duelo int not null default 0 check (extras_duelo >= 0);  -- sobres de duelo (5 cartas) sin abrir
+
 -- Aves personalizadas (premio del top semanal)
 create table if not exists public.personalizadas (
   id        text primary key default 'P-' || substr(md5(random()::text), 1, 10),
@@ -135,6 +137,7 @@ create table if not exists public.duelos (
 create index if not exists duelos_creado on public.duelos (creado desc);
 alter table public.duelos add column if not exists bot boolean not null default false;
 alter table public.duelos add column if not exists premio text;  -- qué premio cobró el ganador: puntos, sobre o monedas
+alter table public.duelos add column if not exists premio_puntos int;  -- puntos que dio el premio, si eligió puntos (vacío en los antiguos: eran 2)
 alter table public.duelos add column if not exists invitado uuid references public.perfiles (id) on delete cascade;  -- revancha: solo él puede aceptar  -- true = contra el bot (b queda vacío)
 
 -- Cartas elegidas en cada ronda. Nadie puede leerlas: así el rival no ve
@@ -369,6 +372,7 @@ begin
     'alias', p.alias,
     'es_admin', p.es_admin,
     'extras', p.extras,
+    'extras_duelo', p.extras_duelo,
     'monedas', p.monedas,
     'equipos', _equipos(u),
     'diario_abierto', p.ultimo_diario = f,
@@ -403,7 +407,7 @@ language sql stable security definer set search_path = public as $$
   select id, alias from perfiles where auth.uid() is not null
 $$;
 
--- Abre el sobre diario ('diario') o un sobre de premio ('extra')
+-- Abre el sobre diario ('diario'), un sobre de premio ('extra') o un sobre de duelo ('duelo')
 -- Saca las cartas de un sobre, las mete en la pajarera y suma los puntos
 create or replace function public._abrir_cartas(u uuid, cfg jsonb) returns jsonb
 language plpgsql volatile set search_path = public as $$
@@ -437,6 +441,10 @@ begin
     if p.extras < 1 then raise exception 'sin_sobres_premio'; end if;
     cfg := _cfg()->'sobre_extra';
     update perfiles set extras = extras - 1 where id = u;
+  elsif tipo = 'duelo' then
+    if p.extras_duelo < 1 then raise exception 'sin_sobres_premio'; end if;
+    cfg := coalesce(_cfg()->'sobre_duelo', _cfg()->'sobre');
+    update perfiles set extras_duelo = extras_duelo - 1 where id = u;
   else
     raise exception 'tipo_invalido';
   end if;
@@ -810,7 +818,7 @@ end $$;
 
 create or replace function public.cobrar_premio(duelo uuid, tipo text) returns void
 language plpgsql security definer set search_path = public as $$
-declare u uuid := _uid(); d duelos; n int; dc jsonb := _cfg()->'duelos';
+declare u uuid := _uid(); d duelos; n int; pts int; dc jsonb := _cfg()->'duelos';
 begin
   perform 1 from perfiles where id = u for update;
   select * into d from duelos where id = duelo for update;
@@ -833,10 +841,12 @@ begin
     if tipo <> 'monedas' then raise exception 'limite_premios'; end if;
     update perfiles set monedas = monedas + coalesce((dc->>'monedas_victoria')::int, 10) where id = u;
   elsif tipo = 'monedas' then raise exception 'aun_quedan_premios';
-  elsif tipo = 'puntos' then perform _sumar(u, coalesce((dc->>'puntos_victoria')::int, 2));
-  elsif tipo = 'sobre' then update perfiles set extras = extras + 1 where id = u;
+  elsif tipo = 'puntos' then
+    pts := coalesce((dc->>'puntos_victoria')::int, 7);
+    perform _sumar(u, pts);
+  elsif tipo = 'sobre' then update perfiles set extras_duelo = extras_duelo + 1 where id = u;
   else raise exception 'tipo_invalido'; end if;
-  update duelos set cobrado_en = now(), premio = tipo where id = d.id;
+  update duelos set cobrado_en = now(), premio = tipo, premio_puntos = pts where id = d.id;
 end $$;
 
 create or replace function public.premios_hoy() returns int
@@ -947,7 +957,7 @@ end $$;
 -- Se puede pegar en Supabase tantas veces como haga falta: actualiza lo que ya existe.
 
 insert into public.config (id, juego, rarezas, expansiones)
-values (1, '{"zona_horaria":"Europe/Madrid","sobre":{"nombre":"Sobre diario","cartas":5,"prob":{"comun":62,"rareza":26,"historica":9,"nacheira":3},"portada":"img/EU-049.jpg","precio":100},"sobre_extra":{"nombre":"Sobre de premio","cartas":1,"prob":{"comun":62,"rareza":26,"historica":9,"nacheira":3},"portada":"img/EU-008.jpg","precio":20},"juegos":{"hora":"18:00","duracion_min":60,"opciones":6},"duelos":{"puntos_victoria":2,"premios_por_dia":5,"rondas":5,"categorias":[{"id":"envergadura","nombre":"Envergadura superior","campo":"envergadura_cm","unidad":"cm","gana":"mayor"},{"id":"envergadura_inf","nombre":"Envergadura inferior","campo":"envergadura_cm","unidad":"cm","gana":"menor"},{"id":"peso","nombre":"Peso superior","campo":"peso_g","unidad":"g","gana":"mayor"},{"id":"peso_inf","nombre":"Peso inferior","campo":"peso_g","unidad":"g","gana":"menor"},{"id":"citas","nombre":"Citas en eBird","campo":"citas_ebird_europa","unidad":"citas","gana":"mayor"},{"id":"esquiva","nombre":"La más esquiva","campo":"citas_ebird_europa","unidad":"citas","gana":"menor"},{"id":"longitud","nombre":"Longitud superior","campo":"longitud_cm","unidad":"cm","gana":"mayor"},{"id":"longitud_inf","nombre":"Longitud inferior","campo":"longitud_cm","unidad":"cm","gana":"menor"},{"id":"huevos","nombre":"Más huevos por puesta","campo":"huevos_puesta","unidad":"huevos","gana":"mayor"},{"id":"huevos_inf","nombre":"Menos huevos por puesta","campo":"huevos_puesta","unidad":"huevos","gana":"menor"}],"monedas_victoria":10,"desempate":true,"bot_premio":"normal"},"nombre":"GachaBirds","tienda":{"cartas":3,"sin_rarezas":["nacheira"],"precios":{"comun":10,"rareza":25,"historica":60,"nacheira":150},"venta":0.5},"puntos":{"comun":1,"rareza":2,"historica":4,"nacheira":7}}'::jsonb, '[{"id":"comun","nombre":"Común","color":"#8fa37a"},{"id":"rareza","nombre":"Rareza","color":"#3d8bff"},{"id":"historica","nombre":"Histórica","color":"#c0782e"},{"id":"nacheira","nombre":"Nacheira","color":"#e8c547"}]'::jsonb, '[{"id":"europa","nombre":"Aves de Europa","juego":"GachaBirds"}]'::jsonb)
+values (1, '{"zona_horaria":"Europe/Madrid","sobre":{"nombre":"Sobre diario","cartas":5,"prob":{"comun":62,"rareza":26,"historica":9,"nacheira":3},"portada":"img/EU-049.jpg","precio":100},"sobre_extra":{"nombre":"Sobre de premio","cartas":1,"prob":{"comun":62,"rareza":26,"historica":9,"nacheira":3},"portada":"img/EU-008.jpg","precio":20},"sobre_duelo":{"nombre":"Sobre de duelo","cartas":5,"prob":{"comun":62,"rareza":26,"historica":9,"nacheira":3},"portada":"img/EU-047.jpg"},"juegos":{"hora":"18:00","duracion_min":60,"opciones":6},"duelos":{"puntos_victoria":7,"premios_por_dia":5,"rondas":5,"categorias":[{"id":"envergadura","nombre":"Envergadura superior","campo":"envergadura_cm","unidad":"cm","gana":"mayor"},{"id":"envergadura_inf","nombre":"Envergadura inferior","campo":"envergadura_cm","unidad":"cm","gana":"menor"},{"id":"peso","nombre":"Peso superior","campo":"peso_g","unidad":"g","gana":"mayor"},{"id":"peso_inf","nombre":"Peso inferior","campo":"peso_g","unidad":"g","gana":"menor"},{"id":"citas","nombre":"Citas en eBird","campo":"citas_ebird_europa","unidad":"citas","gana":"mayor"},{"id":"esquiva","nombre":"La más esquiva","campo":"citas_ebird_europa","unidad":"citas","gana":"menor"},{"id":"longitud","nombre":"Longitud superior","campo":"longitud_cm","unidad":"cm","gana":"mayor"},{"id":"longitud_inf","nombre":"Longitud inferior","campo":"longitud_cm","unidad":"cm","gana":"menor"},{"id":"huevos","nombre":"Más huevos por puesta","campo":"huevos_puesta","unidad":"huevos","gana":"mayor"},{"id":"huevos_inf","nombre":"Menos huevos por puesta","campo":"huevos_puesta","unidad":"huevos","gana":"menor"}],"monedas_victoria":10,"desempate":true,"bot_premio":"normal"},"nombre":"GachaBirds","tienda":{"cartas":3,"sin_rarezas":["nacheira"],"precios":{"comun":10,"rareza":25,"historica":60,"nacheira":150},"venta":0.5},"puntos":{"comun":1,"rareza":2,"historica":4,"nacheira":7}}'::jsonb, '[{"id":"comun","nombre":"Común","color":"#8fa37a"},{"id":"rareza","nombre":"Rareza","color":"#3d8bff"},{"id":"historica","nombre":"Histórica","color":"#c0782e"},{"id":"nacheira","nombre":"Nacheira","color":"#e8c547"}]'::jsonb, '[{"id":"europa","nombre":"Aves de Europa","juego":"GachaBirds"}]'::jsonb)
 on conflict (id) do update set juego = excluded.juego, rarezas = excluded.rarezas, expansiones = excluded.expansiones;
 
 insert into public.cartas (id, set, rareza, nombre, en_sobres, datos) values

@@ -53,6 +53,8 @@ create unique index if not exists perfiles_alias_unico on public.perfiles (lower
 alter table public.perfiles add column if not exists monedas int not null default 0 check (monedas >= 0);
 alter table public.perfiles add column if not exists equipos jsonb not null default '[null,null,null]';  -- 3 equipos guardados para duelos
 
+alter table public.perfiles add column if not exists extras_duelo int not null default 0 check (extras_duelo >= 0);  -- sobres de duelo (5 cartas) sin abrir
+
 -- Aves personalizadas (premio del top semanal)
 create table if not exists public.personalizadas (
   id        text primary key default 'P-' || substr(md5(random()::text), 1, 10),
@@ -133,6 +135,7 @@ create table if not exists public.duelos (
 create index if not exists duelos_creado on public.duelos (creado desc);
 alter table public.duelos add column if not exists bot boolean not null default false;
 alter table public.duelos add column if not exists premio text;  -- qué premio cobró el ganador: puntos, sobre o monedas
+alter table public.duelos add column if not exists premio_puntos int;  -- puntos que dio el premio, si eligió puntos (vacío en los antiguos: eran 2)
 alter table public.duelos add column if not exists invitado uuid references public.perfiles (id) on delete cascade;  -- revancha: solo él puede aceptar  -- true = contra el bot (b queda vacío)
 
 -- Cartas elegidas en cada ronda. Nadie puede leerlas: así el rival no ve
@@ -367,6 +370,7 @@ begin
     'alias', p.alias,
     'es_admin', p.es_admin,
     'extras', p.extras,
+    'extras_duelo', p.extras_duelo,
     'monedas', p.monedas,
     'equipos', _equipos(u),
     'diario_abierto', p.ultimo_diario = f,
@@ -401,7 +405,7 @@ language sql stable security definer set search_path = public as $$
   select id, alias from perfiles where auth.uid() is not null
 $$;
 
--- Abre el sobre diario ('diario') o un sobre de premio ('extra')
+-- Abre el sobre diario ('diario'), un sobre de premio ('extra') o un sobre de duelo ('duelo')
 -- Saca las cartas de un sobre, las mete en la pajarera y suma los puntos
 create or replace function public._abrir_cartas(u uuid, cfg jsonb) returns jsonb
 language plpgsql volatile set search_path = public as $$
@@ -435,6 +439,10 @@ begin
     if p.extras < 1 then raise exception 'sin_sobres_premio'; end if;
     cfg := _cfg()->'sobre_extra';
     update perfiles set extras = extras - 1 where id = u;
+  elsif tipo = 'duelo' then
+    if p.extras_duelo < 1 then raise exception 'sin_sobres_premio'; end if;
+    cfg := coalesce(_cfg()->'sobre_duelo', _cfg()->'sobre');
+    update perfiles set extras_duelo = extras_duelo - 1 where id = u;
   else
     raise exception 'tipo_invalido';
   end if;
@@ -808,7 +816,7 @@ end $$;
 
 create or replace function public.cobrar_premio(duelo uuid, tipo text) returns void
 language plpgsql security definer set search_path = public as $$
-declare u uuid := _uid(); d duelos; n int; dc jsonb := _cfg()->'duelos';
+declare u uuid := _uid(); d duelos; n int; pts int; dc jsonb := _cfg()->'duelos';
 begin
   perform 1 from perfiles where id = u for update;
   select * into d from duelos where id = duelo for update;
@@ -831,10 +839,12 @@ begin
     if tipo <> 'monedas' then raise exception 'limite_premios'; end if;
     update perfiles set monedas = monedas + coalesce((dc->>'monedas_victoria')::int, 10) where id = u;
   elsif tipo = 'monedas' then raise exception 'aun_quedan_premios';
-  elsif tipo = 'puntos' then perform _sumar(u, coalesce((dc->>'puntos_victoria')::int, 2));
-  elsif tipo = 'sobre' then update perfiles set extras = extras + 1 where id = u;
+  elsif tipo = 'puntos' then
+    pts := coalesce((dc->>'puntos_victoria')::int, 7);
+    perform _sumar(u, pts);
+  elsif tipo = 'sobre' then update perfiles set extras_duelo = extras_duelo + 1 where id = u;
   else raise exception 'tipo_invalido'; end if;
-  update duelos set cobrado_en = now(), premio = tipo where id = d.id;
+  update duelos set cobrado_en = now(), premio = tipo, premio_puntos = pts where id = d.id;
 end $$;
 
 create or replace function public.premios_hoy() returns int
