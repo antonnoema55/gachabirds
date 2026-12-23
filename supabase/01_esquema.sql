@@ -2,7 +2,7 @@
 -- GachaBirds · esquema de la base de datos (Supabase / PostgreSQL)
 --
 -- Todas las reglas del juego viven aquí, en el servidor: el sobre diario,
--- los juegos del día (de 12:00 a 12:00), los duelos, los cambios y los puntos. Los
+-- los juegos del día (de 00:00 a 00:00), los duelos, los cambios y los puntos. Los
 -- jugadores solo pueden leer lo que les toca y solo pueden cambiar cosas
 -- llamando a estas funciones, así nadie puede hacer trampas desde el móvil.
 --
@@ -536,7 +536,8 @@ create or replace function public.comprar_sobre(tipo text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare u uuid := _uid(); cfg jsonb; precio int;
 begin
-  if tipo = 'diario' then cfg := _cfg()->'sobre'; elsif tipo = 'extra' then cfg := _cfg()->'sobre_extra'; else raise exception 'tipo_invalido'; end if;
+  if tipo = 'diario' then cfg := _cfg()->'sobre'; elsif tipo = 'extra' then cfg := coalesce(_cfg()->'sobre_suelto', _cfg()->'sobre_extra');  -- el de 1 carta
+  else raise exception 'tipo_invalido'; end if;
   precio := (cfg->>'precio')::int;
   if precio is null or precio <= 0 then raise exception 'no_se_vende'; end if;
   update perfiles set monedas = monedas - precio where id = u and monedas >= precio;
