@@ -1,37 +1,15 @@
--- GachaBirds · juego del día de 12:00 a 12:00 del día siguiente (hora española), y reinicio del juego del 22-12-2026.
--- Pégalo en Supabase → SQL Editor → Run. No toca los datos de las aves ni los premios de los duelos.
--- El reinicio solo se hacía si se pegaba antes de las 12:00 del 23-12-2026. Después ya no borra ninguna respuesta:
--- solo cambia el horario, y se puede pegar más de una vez.
+-- GachaBirds · juego del día de 00:00 a 00:00 (hora española) y premio de un sobre de 5 cartas.
+-- Pégalo en Supabase → SQL Editor → Run. Se puede ejecutar más de una vez, y sirve tanto si se había cambiado
+-- antes el horario a las 12:00 como si seguía a las 18:00.
+-- No borra respuestas ni sobres, y no toca los datos de las aves ni los duelos.
 -- (Quien instale el juego de cero no lo necesita: ya va incluido en instalar.sql.)
 begin;
 
--- Reinicio: borra las respuestas de TODOS los jugadores al juego del 22 y saca aves distintas, porque la
--- solución ya se había visto. Los sobres de premio ya ganados no se quitan.
-do $$
-declare f date := ((now() at time zone public._tz()) - interval '12 hours')::date; t text; vieja text; n int; intento int;
-begin
-  if to_regprocedure('public._juego_ventana()') is not null then
-    raise notice 'El horario ya estaba cambiado: no se reinicia nada.'; return;
-  end if;
-  if f <> date '2026-12-22' then
-    raise notice 'El juego del 22 ya ha cerrado: solo se cambia el horario.'; return;
-  end if;
-  delete from public.respuestas where fecha = f;
-  get diagnostics n = row_count;
-  raise notice 'Juego del %: % respuestas borradas', f, n;
-  foreach t in array array['silueta', 'canto'] loop
-    vieja := null;
-    select solucion into vieja from public.juegos_dia where fecha = f and tipo = t;
-    for intento in 1..50 loop
-      update public.secreto set sal = md5(random()::text || clock_timestamp()::text) || md5(random()::text) where id = 1;
-      delete from public.juegos_dia where fecha = f and tipo = t;
-      exit when (public._generar_juego(f, t)).solucion is distinct from vieja;
-    end loop;
-  end loop;
-end $$;
-
-update public.config set juego = juego || jsonb_build_object('juegos',
-  coalesce(juego->'juegos', '{}'::jsonb) || '{"hora":"12:00","duracion_min":1440}'::jsonb) where id = 1;
+-- El sobre de premio pasa a 5 cartas. El de 1 carta se sigue vendiendo en la tienda (sobre_suelto).
+update public.config set juego = juego || jsonb_build_object(
+  'juegos', coalesce(juego->'juegos', '{}'::jsonb) || '{"hora":"00:00","duracion_min":1440,"opciones":6}'::jsonb,
+  'sobre_extra', '{"nombre":"Sobre de premio","cartas":5,"prob":{"comun":62,"rareza":26,"historica":9,"nacheira":3},"portada":"img/EU-008.jpg"}'::jsonb,
+  'sobre_suelto', '{"nombre":"Sobre de 1 carta","cartas":1,"prob":{"comun":62,"rareza":26,"historica":9,"nacheira":3},"precio":20}'::jsonb) where id = 1;
 
 -- Juego del día en curso. Si la ventana cruza la medianoche, hasta que cierre sigue siendo el del día anterior.
 create or replace function public._juego_ventana(out fecha date, out ini int, out fin int, out ahora int)
@@ -95,8 +73,22 @@ begin
   return jsonb_build_object('ok', ok, 'premio', premio, 'solucion', case when ok then j.solucion end);
 end $$;
 
+create or replace function public.comprar_sobre(tipo text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); cfg jsonb; precio int;
+begin
+  if tipo = 'diario' then cfg := _cfg()->'sobre'; elsif tipo = 'extra' then cfg := coalesce(_cfg()->'sobre_suelto', _cfg()->'sobre_extra');  -- el de 1 carta
+  else raise exception 'tipo_invalido'; end if;
+  precio := (cfg->>'precio')::int;
+  if precio is null or precio <= 0 then raise exception 'no_se_vende'; end if;
+  update perfiles set monedas = monedas - precio where id = u and monedas >= precio;
+  if not found then raise exception 'sin_monedas'; end if;
+  return _abrir_cartas(u, cfg);
+end $$;
+
 commit;
 
--- Comprobación: tiene que salir 12:00, 1440 y la fecha del juego que está abierto
-select juego->'juegos'->>'hora' as hora, juego->'juegos'->>'duracion_min' as minutos, (public._juego_ventana()).fecha as juego_abierto
+-- Comprobación: tiene que salir 00:00, 1440, 5 y la fecha de hoy
+select juego->'juegos'->>'hora' as hora, juego->'juegos'->>'duracion_min' as minutos,
+       juego->'sobre_extra'->>'cartas' as cartas_premio, (public._juego_ventana()).fecha as juego_abierto
   from public.config where id = 1;

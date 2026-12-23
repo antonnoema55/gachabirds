@@ -145,7 +145,7 @@ function renderSobres(){
 <div class="panel"><div class="sob">${packHTML('abrirD','',s.portada,s.nombre,s.cartas+' cartas',ok,'Abrir sobre diario')}<div><h2>${esc(s.nombre)}</h2><p class="muted">${s.cartas} cartas, uno al día. Se recarga a las 00:00, hora española. También puedes comprar sobres en la Tienda.</p>${oddsHTML(s.prob)}
 <p class="small muted">Probabilidad por carta. Cada ave nueva suma puntos al top según su rareza (las repetidas no suman): ${D.rarezas.map(r=>`${esc(r.nombre.toLowerCase())} ${PTS[r.id]}`).join(', ')}.</p>
 <p class="big">${!yo?'Cargando…':ok?(prueba?'Toca el sobre (modo prueba)':'¡Toca el sobre para abrirlo!'):'Ya lo has abierto hoy'}</p></div></div></div>
-<div class="panel"><div class="sob">${packHTML('abrirE','oro',e.portada,e.nombre,e.cartas+' carta',okE,'Abrir sobre de premio')}<div><h2>${esc(e.nombre)}</h2><p class="muted">${e.cartas} carta con más opciones de rareza. Se gana acertando los dos juegos del día.</p>${oddsHTML(e.prob)}
+<div class="panel"><div class="sob">${packHTML('abrirE','oro',e.portada,e.nombre,e.cartas+' cartas',okE,'Abrir sobre de premio')}<div><h2>${esc(e.nombre)}</h2><p class="muted">${e.cartas} cartas. Se gana acertando los dos juegos del día.</p>${oddsHTML(e.prob)}
 <p class="big">Tienes ${yo?.extras||0}</p></div></div></div>
 <div class="panel"><div class="sob">${packHTML('abrirV','duelo',v.portada,v.nombre,v.cartas+' cartas',okV,'Abrir sobre de duelo')}<div><h2>${esc(v.nombre)}</h2><p class="muted">${v.cartas} cartas. Se puede elegir como premio en tus ${J.duelos.premios_por_dia} primeras victorias en duelos de cada día.</p>${oddsHTML(v.prob)}
 <p class="big">Tienes ${yo?.extras_duelo||0}</p></div></div></div>
@@ -236,7 +236,7 @@ function renderJuegos(){
   if(!juegos.t&&!juegos.error){$('t-juegos').innerHTML='<p>Cargando…</p>';cargarJuegos();return}
   if(juegos.error){$('t-juegos').innerHTML=`<div class="msg err">${esc(juegos.error)}</div>`;return}
   const g=juegos.silueta;
-  const head=`<p class="muted">Cada día a las <b>${hm(g.ini)}</b> (hora española) se abren dos juegos nuevos, y puedes jugar hasta las <b>${hm(g.fin)}</b>${g.fin>1440?' del día siguiente':''}. Tienes un intento en cada uno. Si aciertas los dos, ganas un sobre de premio de 1 carta con más opciones de rareza.</p>`;
+  const head=`<p class="muted">Cada día a las <b>${hm(g.ini)}</b> (hora española) se abren dos juegos nuevos, y puedes jugar ${g.ini===0&&g.fin===1440?'durante todo el día':`hasta las <b>${hm(g.fin)}</b>${g.fin>1440?' del día siguiente':''}`}. Tienes un intento en cada uno. Si aciertas los dos, ganas un sobre de premio de ${J.sobre_extra.cartas} cartas.</p>`;
   $('t-juegos').innerHTML=head+`<div class="panels">${Object.keys(TIPOS).map(t=>panelJuego(juegos[t])).join('')}</div>`;
   $('t-juegos').querySelectorAll('.opts button[data-c]').forEach(b=>b.onclick=()=>responder(b.dataset.t,b.dataset.c));
 }
@@ -449,7 +449,7 @@ async function renderTienda(){
   const el=$('t-tienda');
   if(!yo){el.innerHTML='<p>Cargando…</p>';return}
   if(!tiendaD){el.innerHTML='<p>Cargando…</p>';try{tiendaD=await rpc('tienda_hoy')}catch(e){el.innerHTML=`<div class="msg err">${esc(msgErr(e))}</div>`;return}if(tabAct!=='tienda')return}
-  const mon=yo.monedas||0,own=owned(),d=dups(),s=J.sobre,e=J.sobre_extra;
+  const mon=yo.monedas||0,own=owned(),d=dups(),s=J.sobre,e=J.sobre_suelto;
   el.innerHTML=`<p class="muted">Tienes <b class="mon">${RC}${num(mon)} repucoins</b>. Los repucoins se ganan vendiendo cartas repetidas y con las victorias en duelos cuando ya has cobrado los ${J.duelos.premios_por_dia} premios del día.</p>
 <div class="panels"><div class="panel" style="grid-column:1/-1"><h2>Cartas de hoy</h2><p class="small muted">Cambian cada día a las 00:00. Son las mismas para todos, y cada uno puede comprar cada carta una vez. Salen con las probabilidades de los sobres, sin ${esc((J.tienda.sin_rarezas||[]).map(r=>RZ[r]?.nombre.toLowerCase()).join(', '))}.</p>
 <div class="tgrid">${tiendaD.cartas.map(x=>{const c=C(x.id);return `<div class="tcard">${cardHTML(c,{qty:own[c.id]})}<p class="precio mon">${RC}${num(x.precio)}</p><div class="row"><button class="pri" data-compra="${esc(c.id)}" ${x.comprada||mon<x.precio?'disabled':''}>${x.comprada?'Comprada':'Comprar'}</button></div></div>`}).join('')}</div></div>
