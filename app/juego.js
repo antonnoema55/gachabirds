@@ -44,6 +44,10 @@ function calcPts(){
   for(const r of D.rarezas)PTS[r.id]=pc(r.id)>0?Math.max(1,Math.round(pc('comun')/pc(r.id))):0;
 }
 const owned=()=>yo?.owned||{};
+/* buscador de cartas: por nombre o nombre científico, sin importar tildes, mayúsculas ni el orden de las palabras */
+const plano=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function coincide(c,q){const t=plano(c.nombre+' '+(c.cientifico||''));return plano(q).split(/\s+/).every(p=>t.includes(p))}
+const sinResultados=(q,extra='')=>`<p class="muted nada">No tienes ninguna carta que coincida con «${esc(limpio(q))}»${extra}.</p>`;
 
 /* ---------- cuenta ---------- */
 async function arrancar(){
@@ -194,10 +198,18 @@ function renderCol(){
   $('bar').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{filtro=b.dataset.r||null;renderCol()});
   $('solo').onclick=()=>{soloMias=!soloMias;renderCol()};
   $('orden').onchange=e=>{orden=e.target.value;try{localStorage.setItem('gb-orden',orden)}catch(x){}renderCol()};
-  const l=[...(expSel?[]:misCustom()),...VIS.filter(c=>(!filtro||c.rareza===filtro)&&(!soloMias||own[c.id])).sort(ordenCol)];
-  $('grid').innerHTML=l.map(c=>{const has=c.rareza==='personalizada'||own[c.id];return cardHTML(c,{miss:!has,qty:own[c.id],tab:has})}).join('');
+  pintarCol();
+}
+/* solo la cuadrícula, para no perder el cursor mientras se escribe en el buscador; al buscar no salen las que faltan (su nombre es secreto) */
+function pintarCol(){
+  const own=owned(),q=$('buscaCol').value.trim();
+  let l=[...(expSel?[]:misCustom()),...BASE.filter(c=>(!expSel||c.set===expSel)&&(!filtro||c.rareza===filtro)&&(!(soloMias||q)||own[c.id])).sort(ordenCol)];
+  if(q)l=l.filter(c=>coincide(c,q));
+  $('grid').innerHTML=q&&!l.length?sinResultados(q,expSel||filtro?' con los filtros elegidos':''):l.map(c=>{const has=c.rareza==='personalizada'||own[c.id];return cardHTML(c,{miss:!has,qty:own[c.id],tab:has})}).join('');
   $('grid').querySelectorAll('.card:not(.miss)').forEach(el=>{el.onclick=()=>zoom(el.dataset.id);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom(el.dataset.id)}}});
 }
+$('buscaCol').oninput=pintarCol;
+$('buscaCol').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 function zoom(id){
   const c=C(id),r=RZ[c.rareza];
   const cred=(o,txt)=>o?`${esc(o.autor)}, ${esc(o.licencia)}${/^https:\/\//.test(o.fuente||'')?`, <a href="${esc(o.fuente)}" target="_blank" rel="noopener">${txt}</a>`:''}`:'';
@@ -259,7 +271,7 @@ async function responder(tipo,id){
 }
 
 /* ---------- duelos (el servidor guarda la carta de cada uno en secreto y resuelve la ronda) ---------- */
-let duActual=null,duDoc=null,duPoll=null,selec=[];
+let duActual=null,duDoc=null,duPoll=null,selec=[],buscaDu='';
 const CATS=()=>J.duelos.categorias;
 const TM=()=>J.duelos.rondas;  // aves por equipo = rondas del duelo
 const catDe=id=>CATS().find(c=>c.id===id)||{id,nombre:id,gana:'mayor'};
@@ -269,12 +281,16 @@ async function renderDuelos(){
   if(!yo){el.innerHTML='<p>Cargando…</p>';return}
   if(duActual)return renderDuelo();
   const abiertos=duelos.filter(d=>d.estado==='abierto'&&d.a!==uid&&(!d.invitado||d.invitado===uid)).sort((x,y)=>(y.invitado===uid)-(x.invitado===uid)),mios=duelos.filter(d=>(d.a===uid||d.b===uid)&&d.estado!=='cancelado').slice(0,12);
+  const act=document.activeElement,cursor=act?.id==='buscaDu'?[act.selectionStart,act.selectionEnd]:null;  // si llega un aviso mientras se escribe, no se pierde el cursor
   el.innerHTML=`<p class="muted">Elige ${TM()} de tus cartas. Se juega al mejor de ${TM()} rondas: en cada ronda sale al azar una de las ${CATS().length} categorías (${CATS().map(c=>esc(c.nombre.toLowerCase())).join(', ')}) y los dos elegís a la vez, sin ver la del otro, qué carta sacar. Cada carta se usa una vez. Si no hay nadie con quien jugar, puedes jugar contra el bot, que usa ${TM()} aves cualesquiera del juego y da los mismos premios. Si al final hay empate, se juega una ronda de desempate con otra categoría y podéis sacar cualquiera de vuestras ${TM()} cartas. Quien gane elige ${J.duelos.puntos_victoria} puntos o un sobre de 1 carta. Cuando ya has cobrado los ${J.duelos.premios_por_dia} premios del día, cada victoria te da ${J.duelos.monedas_victoria} repucoins al momento. Premios de duelo hoy: ${premiosHoy} de ${J.duelos.premios_por_dia}.</p>
-<div class="panels"><div class="panel"><h2>Crear un duelo</h2>${revancha?`<div class="msg" style="margin-bottom:10px"><b>${revancha.bot?'Otra partida contra el bot':'Revancha contra '+esc(nombre(revancha.rival))}</b>: elige tus ${TM()} cartas o un equipo y pulsa el botón.<div class="row" style="margin-top:8px"><button class="pri" id="revGo" ${selec.length===TM()?'':'disabled'}>${revancha.bot?'Jugar contra el bot':'Retar a '+esc(nombre(revancha.rival))}</button><button id="revNo">Cancelar</button></div></div>`:''}${misCartas().length<TM()?`<p>Necesitas al menos ${TM()} cartas. Abre tu sobre diario y vuelve cuando las tengas.</p>`:`${equiposHTML()}<div class="row" style="align-items:center;margin-bottom:4px"><button id="azar">🎲 Equipo aleatorio</button><span class="small muted">Elige ${TM()} cartas (${selec.length}/${TM()}).</span></div><div class="pick" id="pk"></div><div class="row" style="margin-top:10px"><button class="pri" id="crear" ${selec.length===TM()?'':'disabled'}>Crear duelo</button><button class="pri" id="bot" ${selec.length===TM()?'':'disabled'}>Jugar contra el bot</button></div>`}</div>
+<div class="panels"><div class="panel"><h2>Crear un duelo</h2>${revancha?`<div class="msg" style="margin-bottom:10px"><b>${revancha.bot?'Otra partida contra el bot':'Revancha contra '+esc(nombre(revancha.rival))}</b>: elige tus ${TM()} cartas o un equipo y pulsa el botón.<div class="row" style="margin-top:8px"><button class="pri" id="revGo" ${selec.length===TM()?'':'disabled'}>${revancha.bot?'Jugar contra el bot':'Retar a '+esc(nombre(revancha.rival))}</button><button id="revNo">Cancelar</button></div></div>`:''}${misCartas().length<TM()?`<p>Necesitas al menos ${TM()} cartas. Abre tu sobre diario y vuelve cuando las tengas.</p>`:`${equiposHTML()}<div class="row" style="align-items:center;margin-bottom:4px"><button id="azar">🎲 Equipo aleatorio</button><span class="small muted">Elige ${TM()} cartas (${selec.length}/${TM()}).</span></div><input type="search" class="busca" id="buscaDu" value="${esc(buscaDu)}" placeholder="🔍 Buscar entre tus cartas" aria-label="Buscar entre tus cartas" autocomplete="off" enterkeyhint="search"><div class="pick" id="pk"></div><div class="row" style="margin-top:10px"><button class="pri" id="crear" ${selec.length===TM()?'':'disabled'}>Crear duelo</button><button class="pri" id="bot" ${selec.length===TM()?'':'disabled'}>Jugar contra el bot</button></div>`}</div>
 <div class="panel"><h2>Duelos abiertos</h2>${abiertos.length?`<table>${abiertos.map(d=>`<tr><td>${d.invitado===uid?'🔁 Revancha de '+esc(nombre(d.a)):esc(nombre(d.a))}</td><td class="n"><button data-unir="${esc(d.id)}" ${selec.length===TM()?'':'disabled'}>Aceptar</button></td></tr>`).join('')}</table><p class="small muted">Para aceptar, elige antes tus ${TM()} cartas a la izquierda.</p>`:'<p class="muted">No hay ninguno. Crea uno y espera a que alguien lo acepte.</p>'}
 <h2 style="margin-top:18px">Tus duelos</h2>${mios.length?`<table>${mios.map(d=>`<tr><td>${d.bot?'🤖 Bot':d.b?esc(nombre(d.a===uid?d.b:d.a)):d.invitado?'Revancha: esperando a '+esc(nombre(d.invitado)):'Esperando rival'}</td><td>${d.estado==='fin'?(d.ganador===uid?'Ganado':d.ganador==='empate'?'Empate':'Perdido'):d.estado==='jugando'?'En juego':'Abierto'}</td><td class="n"><button data-ver="${esc(d.id)}">${d.estado==='abierto'?'Ver':'Abrir'}</button></td></tr>`).join('')}</table>`:'<p class="muted">Aún no has jugado ninguno.</p>'}</div></div>`;
-  if($('pk')){$('pk').innerHTML=misCartas().map(c=>`<div data-s="${esc(c.id)}" class="${selec.includes(c.id)?'sel':''}">${cardHTML(c)}</div>`).join('');
-    $('pk').querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const id=x.dataset.s;if(selec.includes(id))selec=selec.filter(i=>i!==id);else if(selec.length<TM())selec.push(id);renderDuelos()})}
+  if($('pk')){
+    pintarPick();
+    const b=$('buscaDu');b.oninput=()=>{buscaDu=b.value;pintarPick()};b.onkeydown=e=>{if(e.key==='Enter')b.blur()};
+    if(cursor){b.focus({preventScroll:true});b.setSelectionRange(...cursor)}
+  }
   if($('crear'))$('crear').onclick=crearDuelo;
   if($('azar'))$('azar').onclick=()=>{const l=misCartas().slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}selec=l.slice(0,TM()).map(c=>c.id);renderDuelos()};
   if($('revGo'))$('revGo').onclick=()=>volverAJugar(revancha,selec.slice());
@@ -286,6 +302,12 @@ async function renderDuelos(){
   if($('bot'))$('bot').onclick=async()=>{if(selec.length!==TM())return;try{const id=await rpc('crear_duelo_bot',{mano:selec});selec=[];await cargarDuelos();abrirDuelo(id)}catch(e){alertaEn('t-duelos',msgErr(e,'No se ha podido empezar el duelo.'))}};
   el.querySelectorAll('[data-unir]').forEach(b=>b.onclick=()=>unirse(b.dataset.unir));
   el.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>abrirDuelo(b.dataset.ver));
+}
+/* cartas para elegir el equipo, filtradas por el buscador (las ya elegidas siguen elegidas aunque no se vean) */
+function pintarPick(){
+  const q=buscaDu.trim(),l=misCartas().filter(c=>!q||coincide(c,q));
+  $('pk').innerHTML=l.length?l.map(c=>`<div data-s="${esc(c.id)}" class="${selec.includes(c.id)?'sel':''}">${cardHTML(c)}</div>`).join(''):sinResultados(q);
+  $('pk').querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const id=x.dataset.s;if(selec.includes(id))selec=selec.filter(i=>i!==id);else if(selec.length<TM())selec.push(id);renderDuelos()});
 }
 /* 3 equipos guardados: cada uno son las aves de un equipo para elegirlas de un toque */
 function equiposHTML(){
