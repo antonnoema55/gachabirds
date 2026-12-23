@@ -7086,6 +7086,17 @@
   },
   "sobre_extra": {
    "nombre": "Sobre de premio",
+   "cartas": 5,
+   "prob": {
+    "comun": 62,
+    "rareza": 26,
+    "historica": 9,
+    "nacheira": 3
+   },
+   "portada": "img/EU-008.jpg"
+  },
+  "sobre_suelto": {
+   "nombre": "Sobre de 1 carta",
    "cartas": 1,
    "prob": {
     "comun": 62,
@@ -7093,7 +7104,6 @@
     "historica": 9,
     "nacheira": 3
    },
-   "portada": "img/EU-008.jpg",
    "precio": 20
   },
   "sobre_duelo": {
@@ -7108,7 +7118,7 @@
    "portada": "img/EU-047.jpg"
   },
   "juegos": {
-   "hora": "12:00",
+   "hora": "00:00",
    "duracion_min": 1440,
    "opciones": 6
   },
