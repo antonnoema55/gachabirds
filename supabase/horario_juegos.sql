@@ -1,16 +1,20 @@
--- GachaBirds · juego del día de 12:00 a 12:00 del día siguiente (hora española), y reinicio del juego en curso.
+-- GachaBirds · juego del día de 12:00 a 12:00 del día siguiente (hora española), y reinicio del juego del 22-12-2026.
 -- Pégalo en Supabase → SQL Editor → Run. No toca los datos de las aves ni los premios de los duelos.
--- El reinicio solo se hace la primera vez que se ejecuta; si se vuelve a pegar, no borra nada.
+-- El reinicio solo se hacía si se pegaba antes de las 12:00 del 23-12-2026. Después ya no borra ninguna respuesta:
+-- solo cambia el horario, y se puede pegar más de una vez.
 -- (Quien instale el juego de cero no lo necesita: ya va incluido en instalar.sql.)
 begin;
 
--- Reinicio: borra las respuestas de TODOS los jugadores al juego en curso y saca aves distintas, porque la
+-- Reinicio: borra las respuestas de TODOS los jugadores al juego del 22 y saca aves distintas, porque la
 -- solución ya se había visto. Los sobres de premio ya ganados no se quitan.
 do $$
 declare f date := ((now() at time zone public._tz()) - interval '12 hours')::date; t text; vieja text; n int; intento int;
 begin
   if to_regprocedure('public._juego_ventana()') is not null then
     raise notice 'El horario ya estaba cambiado: no se reinicia nada.'; return;
+  end if;
+  if f <> date '2026-12-22' then
+    raise notice 'El juego del 22 ya ha cerrado: solo se cambia el horario.'; return;
   end if;
   delete from public.respuestas where fecha = f;
   get diagnostics n = row_count;
