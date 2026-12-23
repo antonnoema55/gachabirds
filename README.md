@@ -70,7 +70,7 @@ En las 5 primeras victorias de cada día el ganador elige entre 7 puntos o un so
 
 ## Duelos contra el bot
 
-Con 5 cartas elegidas se puede jugar contra el bot. El bot coge 5 aves cualesquiera del juego y en cada ronda saca la que mejor queda en esa categoría, guardando las que sirven para muchas. Solo conoce la categoría de la ronda en curso, igual que un jugador. Lo que da ganarle se cambia en `aves/cartas.json` → `juego.duelos.bot_premio` (`normal`, `repucoins` o `ninguno`).
+Con 5 cartas elegidas se puede jugar contra el bot. Cada una de las 5 aves del bot tiene un 50 % de probabilidad de ser de las mejores en alguna categoría al azar; el resto son aves cualesquiera. En cada ronda compara los datos de sus aves y saca la que más le conviene, contando con las categorías que aún pueden salir. Solo conoce la categoría de la ronda en curso y las ya jugadas, igual que un jugador. Para hacerlo más fácil o más difícil se añade `juego.duelos.bot_especialistas` en `aves/cartas.json` (de 0 a 1; si no está, 0.5). Lo que da ganarle se cambia en `aves/cartas.json` → `juego.duelos.bot_premio` (`normal`, `repucoins` o `ninguno`).
 
 ## Añadir aves nuevas o expansiones
 
