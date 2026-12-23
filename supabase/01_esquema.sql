@@ -2,7 +2,7 @@
 -- GachaBirds · esquema de la base de datos (Supabase / PostgreSQL)
 --
 -- Todas las reglas del juego viven aquí, en el servidor: el sobre diario,
--- los juegos de las 18:00, los duelos, los cambios y los puntos. Los
+-- los juegos del día (de 12:00 a 12:00), los duelos, los cambios y los puntos. Los
 -- jugadores solo pueden leer lo que les toca y solo pueden cambiar cosas
 -- llamando a estas funciones, así nadie puede hacer trampas desde el móvil.
 --
@@ -227,6 +227,18 @@ create or replace function public._min_ahora() returns int
 language sql stable set search_path = public as $$
   select (extract(hour from now() at time zone _tz()) * 60 + extract(minute from now() at time zone _tz()))::int
 $$;
+
+-- Juego del día en curso: fecha en que abre y, en minutos desde las 00:00 de esa fecha, cuándo abre, cuándo
+-- cierra y qué hora es. Si la ventana cruza la medianoche, hasta que cierre sigue siendo el juego del día anterior.
+create or replace function public._juego_ventana(out fecha date, out ini int, out fin int, out ahora int)
+language plpgsql stable set search_path = public as $$
+declare jc jsonb := _cfg()->'juegos';
+begin
+  fecha := _hoy(); ahora := _min_ahora();
+  ini := split_part(jc->>'hora', ':', 1)::int * 60 + split_part(jc->>'hora', ':', 2)::int;
+  fin := ini + (jc->>'duracion_min')::int;
+  if ahora + 1440 < fin then fecha := fecha - 1; ahora := ahora + 1440; end if;
+end $$;
 
 -- Semana ISO con el mismo formato que el juego: 2026-S51
 create or replace function public._semana(d date) returns text
@@ -548,16 +560,19 @@ end $$;
 -- Estado del juego del día ('silueta' o 'canto'). Con prueba = true, un admin lo ve abierto siempre.
 create or replace function public.juego_hoy(tipo text, prueba boolean default false) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare u uuid := _uid(); f date := _hoy(); m int := _min_ahora(); jc jsonb := _cfg()->'juegos';
-        ini int; fin int; est text; j juegos_dia; r respuestas; adm boolean := _es_admin(u); res jsonb; sol cartas;
+declare u uuid := _uid(); f date; m int; ini int; fin int; est text; j juegos_dia; r respuestas;
+        adm boolean := _es_admin(u); res jsonb; sol cartas; ant jsonb;
 begin
   if tipo not in ('silueta', 'canto') then raise exception 'tipo_invalido'; end if;
-  ini := split_part(jc->>'hora', ':', 1)::int * 60 + split_part(jc->>'hora', ':', 2)::int;
-  fin := ini + (jc->>'duracion_min')::int;
+  select v.fecha, v.ini, v.fin, v.ahora into f, ini, fin, m from _juego_ventana() v;
   prueba := prueba and adm;
   est := case when prueba then 'abierto' when m < ini then 'antes' when m < fin then 'abierto' else 'cerrado' end;
   select * into r from respuestas where jugador = u and fecha = f and respuestas.tipo = juego_hoy.tipo;
-  res := jsonb_build_object('fecha', f, 'tipo', tipo, 'estado', est, 'ini', ini, 'fin', fin, 'ahora', m,
+  -- la solución del juego anterior, que ya está cerrado
+  select jsonb_build_object('solucion', x.solucion, 'elegida', y.elegida, 'ok', y.ok) into ant
+    from juegos_dia x left join respuestas y on y.jugador = u and y.fecha = x.fecha and y.tipo = x.tipo
+   where x.fecha = f - 1 and x.tipo = juego_hoy.tipo;
+  res := jsonb_build_object('fecha', f, 'tipo', tipo, 'anterior', ant, 'estado', est, 'ini', ini, 'fin', fin, 'ahora', m,
            'respuesta', case when r.jugador is null then null else jsonb_build_object('elegida', r.elegida, 'ok', r.ok) end);
   if est = 'antes' and r.jugador is null then return res; end if;
   j := _generar_juego(f, tipo);
@@ -574,11 +589,10 @@ end $$;
 
 create or replace function public.responder_juego(tipo text, carta text) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare u uuid := _uid(); f date := _hoy(); m int := _min_ahora(); jc jsonb := _cfg()->'juegos'; ini int; fin int; j juegos_dia; ok boolean; premio boolean;
+declare u uuid := _uid(); f date; m int; ini int; fin int; j juegos_dia; ok boolean; premio boolean;
 begin
   if tipo not in ('silueta', 'canto') then raise exception 'tipo_invalido'; end if;
-  ini := split_part(jc->>'hora', ':', 1)::int * 60 + split_part(jc->>'hora', ':', 2)::int;
-  fin := ini + (jc->>'duracion_min')::int;
+  select v.fecha, v.ini, v.fin, v.ahora into f, ini, fin, m from _juego_ventana() v;
   if m < ini or m >= fin then raise exception 'juego_cerrado'; end if;
   perform 1 from perfiles where id = u for update;
   if exists (select 1 from respuestas where jugador = u and fecha = f and respuestas.tipo = responder_juego.tipo) then
@@ -924,7 +938,7 @@ declare f record;
 begin
   for f in select p.oid::regprocedure as sig, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and p.proname in (
-              '_cfg','_tz','_hoy','_min_ahora','_semana','_azar','_puntos_rareza','_puntos_carta','_sumar','_tirar',
+              '_cfg','_tz','_hoy','_min_ahora','_juego_ventana','_semana','_azar','_puntos_rareza','_puntos_carta','_sumar','_tirar',
               '_parecido','_generar_juego','_uid','_es_admin','_tiene_carta','_valor','_nuevo_perfil','_mano_valida','_tam_mano',
               'mi_estado','poner_alias','lista_jugadores','abrir_sobre','juego_hoy','responder_juego','crear_duelo',
               'unirse_duelo','cancelar_duelo','jugar_carta','ver_duelo','cobrar_premio','premios_hoy','publicar_cambio',

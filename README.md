@@ -11,7 +11,7 @@ Esta es la versión de GachaBirds que funciona fuera de Claude: cada jugador ent
 | `supabase/` | La base de datos y todas las reglas del juego. |
 | `herramientas/` | Dos programas pequeños: uno construye la app y otro prepara el SQL de las cartas. |
 
-Todas las reglas las comprueba el servidor: el sobre diario (uno al día, hora española), los juegos de silueta y canto de las 18:00, los duelos (la carta del rival se queda en secreto hasta que los dos habéis elegido), los cambios y los puntos. Cambiar la hora del móvil o tocar el código en el navegador no sirve para hacer trampas.
+Todas las reglas las comprueba el servidor: el sobre diario (uno al día, hora española), los juegos de silueta y canto (de 12:00 a 12:00 del día siguiente), los duelos (la carta del rival se queda en secreto hasta que los dos habéis elegido), los cambios y los puntos. Cambiar la hora del móvil o tocar el código en el navegador no sirve para hacer trampas.
 
 ## Paso 1 · Crear la base de datos (una sola vez)
 
@@ -59,6 +59,10 @@ Como administrador ves el **modo prueba** (abrir sobres y jugar a los juegos cua
 - **Tienda:** 3 cartas al día, iguales para todos y elegidas al azar con las probabilidades de los sobres (sin nacheira). Cada jugador puede comprar cada carta una vez. También se venden los dos sobres.
 - **Repucoins** (la moneda del juego, con un zorzal real): se ganan vendiendo repetidas (a mitad de precio) y, cuando ya se han cobrado los 5 premios de duelo del día, con cada victoria.
 - Precios, probabilidades y repucoins por victoria están en `aves/cartas.json` → `juego` (`sobre.precio`, `sobre_extra.precio`, `tienda`, `duelos.monedas_victoria`). Si se cambian, se vuelve a pegar `supabase/instalar.sql`.
+
+## Horario de los juegos del día
+
+Los juegos de silueta y canto abren a las 12:00 y duran hasta las 12:00 del día siguiente, hora española. Se cambia en `aves/cartas.json` → `juego.juegos` (`hora` y `duracion_min`, como mucho 1440).
 
 ## Premios de los duelos
 

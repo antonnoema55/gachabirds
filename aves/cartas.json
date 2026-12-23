@@ -7108,8 +7108,8 @@
    "portada": "img/EU-047.jpg"
   },
   "juegos": {
-   "hora": "18:00",
-   "duracion_min": 60,
+   "hora": "12:00",
+   "duracion_min": 1440,
    "opciones": 6
   },
   "duelos": {
